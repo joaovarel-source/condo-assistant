@@ -28,7 +28,7 @@ export default function ImproxySyncPage() {
   const syncMutation = trpc.improxy.sync.useMutation({
     onSuccess: (data) => {
       setSyncResult(data);
-      toast.success(data.message);
+      toast.success(data.success ? 'Sincronização bem-sucedida!' : `Erro: ${data.error}`);
       setIsSyncing(false);
     },
     onError: (error) => {

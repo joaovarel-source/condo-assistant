@@ -3,6 +3,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { gmailRouter } from "./gmail-router";
 import { improxyRouter } from "./improxy-router";
+import { improxyRouterV3 } from "./improxy-router-v3";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import {
   getCondominiosByUserId,
@@ -535,7 +536,7 @@ Retorne um JSON com:
   gmail: gmailRouter,
 
   // Improxy Integration
-  improxy: improxyRouter,
+  improxy: improxyRouterV3,
 });
 
 export type AppRouter = typeof appRouter;
