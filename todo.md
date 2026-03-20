@@ -33,8 +33,13 @@
 - [x] Write and run unit tests (13 tests passing)
 
 ## Phase 4: Email Analysis Panel
-- [ ] Create email list view with pagination
-- [ ] Implement email categorization using LLM
+- [x] Create Gmail helper with API integration
+- [x] Add OAuth tokens table to database
+- [x] Create Gmail router with sync procedure
+- [x] Implement email categorization using LLM
+- [x] Create Gmail Sync page with UI
+- [x] Integrate Gmail sync with sidebar navigation
+- [x] Add email analysis with IA extraction
 - [ ] Add filters by condomínio, type, urgency
 - [ ] Create email detail view
 - [ ] Display extracted information from email content

@@ -8,6 +8,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import Comunicacoes from "./pages/Comunicacoes";
 import Ocorrencias from "./pages/Ocorrencias";
+import GmailSync from "./pages/GmailSync";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -16,6 +17,7 @@ function Router() {
       <Route path={"/"} component={Home} />
       <Route path={"/comunicacoes"} component={Comunicacoes} />
       <Route path={"/ocorrencias"} component={Ocorrencias} />
+      <Route path={"/gmail-sync"} component={GmailSync} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

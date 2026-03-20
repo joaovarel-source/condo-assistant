@@ -240,3 +240,21 @@ export const historicoAcoes = mysqlTable("historicoAcoes", {
 
 export type HistoricoAcao = typeof historicoAcoes.$inferSelect;
 export type InsertHistoricoAcao = typeof historicoAcoes.$inferInsert;
+
+/**
+ * OAuth Tokens (para armazenar tokens de acesso a serviços externos)
+ */
+export const oauthTokens = mysqlTable("oauthTokens", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  provider: varchar("provider", { length: 50 }).notNull(), // 'gmail', 'improxy', etc
+  accessToken: text("accessToken").notNull(),
+  refreshToken: text("refreshToken"),
+  expiresAt: timestamp("expiresAt"),
+  scope: text("scope"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type OAuthToken = typeof oauthTokens.$inferSelect;
+export type InsertOAuthToken = typeof oauthTokens.$inferInsert;
