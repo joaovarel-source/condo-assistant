@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { LayoutDashboard, LogOut, PanelLeft, Mail, MessageSquare, AlertCircle, Database, Lightbulb, PenTool, Activity, FileText } from "lucide-react";
+import { LayoutDashboard, LogOut, PanelLeft, MessageSquare, AlertCircle, Database, Lightbulb, PenTool, Activity, FileText, ClipboardPaste } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -33,7 +33,7 @@ const menuItems = [
   { icon: AlertCircle, label: "Ocorrencias", path: "/ocorrencias" },
   { icon: Lightbulb, label: "Propostas", path: "/propostas-decisao" },
   { icon: PenTool, label: "Redigir", path: "/editor-comunicacoes" },
-  { icon: Mail, label: "Gmail", path: "/gmail-sync" },
+  { icon: ClipboardPaste, label: "Importar", path: "/gmail-sync" },
   { icon: Database, label: "Improxy", path: "/improxy-sync" },
   { icon: Activity, label: "Sincronizacao", path: "/sync-dashboard" },
   { icon: FileText, label: "Relatorios", path: "/relatorios" },

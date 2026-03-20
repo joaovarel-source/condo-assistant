@@ -42,135 +42,170 @@ function createUnauthContext(): TrpcContext {
   };
 }
 
-describe("gmailOAuth", () => {
-  describe("getAuthUrl", () => {
-    it("generates a Google OAuth URL with correct parameters", async () => {
-      const ctx = createAuthContext();
-      const caller = appRouter.createCaller(ctx);
-
-      const result = await caller.gmailOAuth.getAuthUrl({
-        origin: "https://example.com",
-      });
-
-      expect(result).toBeDefined();
-      expect(result.url).toBeDefined();
-      expect(typeof result.url).toBe("string");
-      // Should point to Google OAuth
-      expect(result.url).toContain("accounts.google.com");
-      // Should contain the redirect URI
-      expect(result.url).toContain("redirect_uri");
-      // Should request offline access
-      expect(result.url).toContain("access_type=offline");
-      // Should include gmail scopes
-      expect(result.url).toContain("gmail.readonly");
-    });
-
-    it("includes state parameter with userId and origin", async () => {
-      const ctx = createAuthContext(42);
-      const caller = appRouter.createCaller(ctx);
-
-      const result = await caller.gmailOAuth.getAuthUrl({
-        origin: "https://myapp.example.com",
-      });
-
-      // State should be base64url encoded
-      expect(result.url).toContain("state=");
-      
-      // Extract state from URL
-      const url = new URL(result.url);
-      const state = url.searchParams.get("state");
-      expect(state).toBeDefined();
-      
-      // Decode state
-      const decoded = JSON.parse(Buffer.from(state!, "base64url").toString("utf-8"));
-      expect(decoded.userId).toBe(42);
-      expect(decoded.origin).toBe("https://myapp.example.com");
-    });
-
-    it("uses the correct redirect URI based on origin", async () => {
-      const ctx = createAuthContext();
-      const caller = appRouter.createCaller(ctx);
-
-      const result = await caller.gmailOAuth.getAuthUrl({
-        origin: "https://condoassist.manus.space",
-      });
-
-      const url = new URL(result.url);
-      const redirectUri = url.searchParams.get("redirect_uri");
-      expect(redirectUri).toBe("https://condoassist.manus.space/api/google/oauth/callback");
-    });
-
+describe("importacao router", () => {
+  describe("analisarTexto", () => {
     it("rejects unauthenticated requests", async () => {
       const ctx = createUnauthContext();
       const caller = appRouter.createCaller(ctx);
 
       await expect(
-        caller.gmailOAuth.getAuthUrl({ origin: "https://example.com" })
+        caller.importacao.analisarTexto({
+          texto: "Prezado administrador, existe uma infiltracao no teto da minha fracao.",
+        })
       ).rejects.toThrow();
     });
-  });
 
-  describe("getStatus", () => {
-    it("returns disconnected status when no token exists", async () => {
-      const ctx = createAuthContext(99999); // User with no tokens
+    it("rejects text shorter than 10 characters", async () => {
+      const ctx = createAuthContext();
       const caller = appRouter.createCaller(ctx);
 
-      const result = await caller.gmailOAuth.getStatus();
+      await expect(
+        caller.importacao.analisarTexto({ texto: "curto" })
+      ).rejects.toThrow();
+    });
+
+    it("accepts valid text input and returns analysis", async () => {
+      const ctx = createAuthContext();
+      const caller = appRouter.createCaller(ctx);
+
+      const result = await caller.importacao.analisarTexto({
+        texto: "Prezado Administrador, venho por este meio informar que existe uma infiltracao no teto da minha fracao (3o Esq). A situacao tem vindo a piorar e ja afeta a parede do quarto. Solicito que seja feita uma inspecao urgente ao telhado. Cumprimentos, Joao Silva, Fracao C.",
+      });
 
       expect(result).toBeDefined();
-      expect(result.connected).toBe(false);
-    });
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.analise).toBeDefined();
+        const a = result.analise as any;
+        expect(a.assunto).toBeDefined();
+        expect(typeof a.assunto).toBe("string");
+        expect(a.urgencia).toBeDefined();
+        expect(["baixa", "media", "alta", "critica"]).toContain(a.urgencia);
+        expect(a.resumo).toBeDefined();
+        expect(typeof a.resumo).toBe("string");
+        expect(Array.isArray(a.acoes_sugeridas)).toBe(true);
+        expect(Array.isArray(a.palavras_chave)).toBe(true);
+      }
+    }, 30000);
 
+    it("accepts optional condominioId", async () => {
+      const ctx = createAuthContext();
+      const caller = appRouter.createCaller(ctx);
+
+      const result = await caller.importacao.analisarTexto({
+        texto: "Informamos que a proxima assembleia de condominios sera no dia 15 de abril as 19h na sala de reunioes do edificio. Ordem de trabalhos: aprovacao de contas, orcamento anual e obras no elevador.",
+        condominioId: 1,
+      });
+
+      expect(result).toBeDefined();
+      expect(result.success).toBe(true);
+    }, 30000);
+  });
+
+  describe("guardar", () => {
     it("rejects unauthenticated requests", async () => {
       const ctx = createUnauthContext();
       const caller = appRouter.createCaller(ctx);
 
-      await expect(caller.gmailOAuth.getStatus()).rejects.toThrow();
+      await expect(
+        caller.importacao.guardar({
+          assunto: "Teste de comunicacao",
+        })
+      ).rejects.toThrow();
+    });
+
+    it("rejects empty assunto", async () => {
+      const ctx = createAuthContext();
+      const caller = appRouter.createCaller(ctx);
+
+      await expect(
+        caller.importacao.guardar({ assunto: "" })
+      ).rejects.toThrow();
+    });
+
+    it("saves a communication with minimal data", async () => {
+      const ctx = createAuthContext();
+      const caller = appRouter.createCaller(ctx);
+
+      const result = await caller.importacao.guardar({
+        assunto: "Teste de importacao manual",
+      });
+
+      expect(result).toBeDefined();
+    });
+
+    it("saves a communication with full data", async () => {
+      const ctx = createAuthContext();
+      const caller = appRouter.createCaller(ctx);
+
+      const result = await caller.importacao.guardar({
+        assunto: "Infiltracao no teto - Fracao C",
+        corpo: "Texto completo do email sobre infiltracao...",
+        remetente: "joao.silva@email.com",
+        destinatario: "admin@condominio.pt",
+        tipo: "email_recebido",
+        urgencia: "alta",
+      });
+
+      expect(result).toBeDefined();
+    });
+
+    it("accepts valid tipo enum values", async () => {
+      const ctx = createAuthContext();
+      const caller = appRouter.createCaller(ctx);
+
+      for (const tipo of ["email_recebido", "email_enviado", "nota_interna"] as const) {
+        const result = await caller.importacao.guardar({
+          assunto: `Teste tipo: ${tipo}`,
+          tipo,
+        });
+        expect(result).toBeDefined();
+      }
+    });
+
+    it("accepts valid urgencia enum values", async () => {
+      const ctx = createAuthContext();
+      const caller = appRouter.createCaller(ctx);
+
+      for (const urgencia of ["baixa", "media", "alta", "critica"] as const) {
+        const result = await caller.importacao.guardar({
+          assunto: `Teste urgencia: ${urgencia}`,
+          urgencia,
+        });
+        expect(result).toBeDefined();
+      }
     });
   });
 
-  describe("disconnect", () => {
+  describe("analisarFicheiro", () => {
     it("rejects unauthenticated requests", async () => {
       const ctx = createUnauthContext();
       const caller = appRouter.createCaller(ctx);
 
-      await expect(caller.gmailOAuth.disconnect()).rejects.toThrow();
+      await expect(
+        caller.importacao.analisarFicheiro({
+          fileName: "test.pdf",
+          fileUrl: "https://example.com/test.pdf",
+          mimeType: "application/pdf",
+        })
+      ).rejects.toThrow();
     });
 
-    it("returns success when disconnecting (even if no token exists)", async () => {
-      const ctx = createAuthContext(99998);
+    it("accepts valid file input parameters", async () => {
+      const ctx = createAuthContext();
       const caller = appRouter.createCaller(ctx);
 
-      const result = await caller.gmailOAuth.disconnect();
-      expect(result).toEqual({ success: true });
-    });
-  });
-});
+      // This will try to call LLM with a fake URL - should return error gracefully
+      const result = await caller.importacao.analisarFicheiro({
+        fileName: "documento.pdf",
+        fileUrl: "https://example.com/fake-document.pdf",
+        mimeType: "application/pdf",
+      });
 
-describe("google-oauth module", () => {
-  it("exports getGoogleAuthUrl function", async () => {
-    const { getGoogleAuthUrl } = await import("./google-oauth");
-    expect(typeof getGoogleAuthUrl).toBe("function");
-  });
-
-  it("exports refreshGoogleToken function", async () => {
-    const { refreshGoogleToken } = await import("./google-oauth");
-    expect(typeof refreshGoogleToken).toBe("function");
-  });
-
-  it("exports registerGoogleOAuthRoutes function", async () => {
-    const { registerGoogleOAuthRoutes } = await import("./google-oauth");
-    expect(typeof registerGoogleOAuthRoutes).toBe("function");
-  });
-
-  it("getGoogleAuthUrl returns a valid URL string", async () => {
-    const { getGoogleAuthUrl } = await import("./google-oauth");
-    const url = getGoogleAuthUrl("https://test.example.com", 1);
-    
-    expect(typeof url).toBe("string");
-    expect(url).toContain("https://accounts.google.com/o/oauth2/v2/auth");
-    expect(url).toContain("response_type=code");
-    expect(url).toContain("prompt=consent");
+      expect(result).toBeDefined();
+      // May succeed or fail depending on LLM, but should not throw
+      expect(typeof result.success).toBe("boolean");
+    }, 30000);
   });
 });
 
@@ -198,7 +233,7 @@ describe("db-oauth module", () => {
       provider: "gmail",
       accessToken: "test",
       refreshToken: null,
-      expiresAt: new Date(Date.now() + 3600000), // 1 hour from now
+      expiresAt: new Date(Date.now() + 3600000),
       scope: null,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -214,7 +249,7 @@ describe("db-oauth module", () => {
       provider: "gmail",
       accessToken: "test",
       refreshToken: null,
-      expiresAt: new Date(Date.now() - 3600000), // 1 hour ago
+      expiresAt: new Date(Date.now() - 3600000),
       scope: null,
       createdAt: new Date(),
       updatedAt: new Date(),

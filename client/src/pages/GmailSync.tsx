@@ -3,336 +3,419 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Loader2, Mail, CheckCircle2, AlertCircle, Download, Link2, Unlink, RefreshCw } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Loader2, FileText, Upload, Brain, CheckCircle2, AlertCircle, Save, Sparkles, FileUp, ClipboardPaste } from "lucide-react";
+import { useState, useRef } from "react";
 import { toast } from "sonner";
-import { useSearch } from "wouter";
 
-export default function GmailSync() {
-  const [selectedCondominioId, setSelectedCondominioId] = useState<number | undefined>();
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [syncType, setSyncType] = useState<'unread' | 'all'>('unread');
-  const [periodMonths, setPeriodMonths] = useState(3);
+type AnaliseResult = {
+  assunto: string;
+  remetente: string;
+  destinatario: string;
+  tipo: string;
+  urgencia: string;
+  categoria: string;
+  resumo: string;
+  acoes_sugeridas: string[];
+  palavras_chave: string[];
+};
 
-  // Query para verificar status da conexao Gmail (via Google OAuth tokens)
-  const { data: gmailOAuthStatus, refetch: refetchGmailStatus } = trpc.gmailOAuth.getStatus.useQuery();
+type ImportMode = 'text' | 'file';
+
+export default function ImportarComunicacoes() {
+  const [mode, setMode] = useState<ImportMode>('text');
+  const [textoInput, setTextoInput] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [analise, setAnalise] = useState<AnaliseResult | null>(null);
+  const [showReviewDialog, setShowReviewDialog] = useState(false);
+  const [selectedCondominioId, setSelectedCondominioId] = useState<string>('');
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Editable fields for review
+  const [editAssunto, setEditAssunto] = useState('');
+  const [editRemetente, setEditRemetente] = useState('');
+  const [editDestinatario, setEditDestinatario] = useState('');
+  const [editTipo, setEditTipo] = useState('email_recebido');
+  const [editUrgencia, setEditUrgencia] = useState('media');
+
   const { data: condominios } = trpc.condominios.list.useQuery();
-  const { data: comunicacoes } = trpc.comunicacoes.list.useQuery({ limit: 10 });
+  const { data: comunicacoes } = trpc.comunicacoes.list.useQuery({ limit: 5 });
 
-  // Mutation para obter URL de autorizacao Google
-  const getAuthUrlMutation = trpc.gmailOAuth.getAuthUrl.useMutation({
+  const analisarTextoMutation = trpc.importacao.analisarTexto.useMutation({
     onSuccess: (data) => {
-      // Redirecionar para Google OAuth consent
-      window.location.href = data.url;
+      if (data.success && data.analise) {
+        const a = data.analise as AnaliseResult;
+        setAnalise(a);
+        setEditAssunto(a.assunto);
+        setEditRemetente(a.remetente);
+        setEditDestinatario(a.destinatario);
+        setEditTipo(a.tipo);
+        setEditUrgencia(a.urgencia);
+        setShowReviewDialog(true);
+      } else {
+        toast.error(`Erro na analise: ${data.error || 'Erro desconhecido'}`);
+      }
+      setIsAnalyzing(false);
     },
-    onError: (error) => {
-      toast.error(`Erro ao conectar Gmail: ${error.message}`);
-    },
-  });
-
-  // Mutation para desconectar Gmail
-  const disconnectMutation = trpc.gmailOAuth.disconnect.useMutation({
-    onSuccess: () => {
-      toast.success("Gmail desconectado com sucesso");
-      refetchGmailStatus();
-    },
-    onError: (error) => {
-      toast.error(`Erro ao desconectar: ${error.message}`);
-    },
-  });
-
-  // Mutation para sincronizar emails
-  const syncMutation = trpc.gmail.sync.useMutation({
-    onSuccess: (data) => {
-      toast.success(data.message);
-      setIsSyncing(false);
-    },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(`Erro: ${error.message}`);
-      setIsSyncing(false);
+      setIsAnalyzing(false);
     },
   });
 
-  // Verificar query params para feedback do callback OAuth
-  const searchString = useSearch();
-  useEffect(() => {
-    const params = new URLSearchParams(searchString);
-    if (params.get("gmail_connected") === "true") {
-      toast.success("Gmail conectado com sucesso! Pode agora sincronizar os seus e-mails.");
-      refetchGmailStatus();
-      // Limpar query params
-      window.history.replaceState({}, "", "/gmail-sync");
-    }
-    if (params.get("gmail_error")) {
-      toast.error(`Erro ao conectar Gmail: ${params.get("gmail_error")}`);
-      window.history.replaceState({}, "", "/gmail-sync");
-    }
-  }, [searchString]);
+  const analisarFicheiroMutation = trpc.importacao.analisarFicheiro.useMutation({
+    onSuccess: (data) => {
+      if (data.success && data.analise) {
+        const a = data.analise as AnaliseResult;
+        setAnalise(a);
+        setEditAssunto(a.assunto);
+        setEditRemetente(a.remetente);
+        setEditDestinatario(a.destinatario);
+        setEditTipo(a.tipo);
+        setEditUrgencia(a.urgencia);
+        setShowReviewDialog(true);
+      } else {
+        toast.error(`Erro na analise: ${data.error || 'Erro desconhecido'}`);
+      }
+      setIsAnalyzing(false);
+    },
+    onError: (error: any) => {
+      toast.error(`Erro: ${error.message}`);
+      setIsAnalyzing(false);
+    },
+  });
 
-  const handleConnectGmail = () => {
-    getAuthUrlMutation.mutate({ origin: window.location.origin });
+  const guardarMutation = trpc.importacao.guardar.useMutation({
+    onSuccess: () => {
+      toast.success("Comunicacao importada e guardada com sucesso!");
+      setShowReviewDialog(false);
+      setAnalise(null);
+      setTextoInput('');
+      setSelectedFile(null);
+      setIsSaving(false);
+    },
+    onError: (error: any) => {
+      toast.error(`Erro ao guardar: ${error.message}`);
+      setIsSaving(false);
+    },
+  });
+
+  const utils = trpc.useUtils();
+
+  const handleAnalisarTexto = () => {
+    if (textoInput.trim().length < 10) {
+      toast.error("O texto deve ter pelo menos 10 caracteres");
+      return;
+    }
+    setIsAnalyzing(true);
+    analisarTextoMutation.mutate({
+      texto: textoInput,
+      condominioId: selectedCondominioId ? parseInt(selectedCondominioId) : undefined,
+    });
   };
 
-  const handleDisconnectGmail = () => {
-    disconnectMutation.mutate();
-  };
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-  const handleSync = async () => {
-    if (!gmailOAuthStatus?.connected) {
-      toast.error("Gmail nao esta conectado. Conecte primeiro.");
+    // Verificar tamanho (max 16MB)
+    if (file.size > 16 * 1024 * 1024) {
+      toast.error("Ficheiro demasiado grande. Maximo 16MB.");
       return;
     }
 
-    setIsSyncing(true);
+    // Verificar tipo
+    const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'text/plain'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error("Tipo de ficheiro nao suportado. Use PDF, imagens (JPG/PNG) ou texto.");
+      return;
+    }
+
+    setSelectedFile(file);
+  };
+
+  const handleAnalisarFicheiro = async () => {
+    if (!selectedFile) {
+      toast.error("Selecione um ficheiro primeiro");
+      return;
+    }
+
+    setIsAnalyzing(true);
+    setIsUploading(true);
+
     try {
-      await syncMutation.mutateAsync({
-        condominioId: selectedCondominioId,
-        syncType,
-        periodMonths,
+      // Converter ficheiro para base64
+      const reader = new FileReader();
+      const base64Data = await new Promise<string>((resolve, reject) => {
+        reader.onload = () => {
+          const result = reader.result as string;
+          // Remover o prefixo data:...;base64,
+          const base64 = result.split(',')[1];
+          resolve(base64);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(selectedFile);
       });
-    } catch (error) {
-      console.error("Erro ao sincronizar:", error);
+
+      // Upload para S3 via API
+      const uploadResponse = await fetch('/api/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fileName: selectedFile.name,
+          mimeType: selectedFile.type,
+          data: base64Data,
+        }),
+      });
+
+      if (!uploadResponse.ok) {
+        const errorData = await uploadResponse.json();
+        throw new Error(errorData.error || 'Erro no upload');
+      }
+
+      const { url: fileUrl } = await uploadResponse.json();
+      setIsUploading(false);
+
+      // Analisar com LLM
+      analisarFicheiroMutation.mutate({
+        fileName: selectedFile.name,
+        fileUrl,
+        mimeType: selectedFile.type,
+        condominioId: selectedCondominioId ? parseInt(selectedCondominioId) : undefined,
+      });
+    } catch (error: any) {
+      toast.error(`Erro no upload: ${error.message}`);
+      setIsAnalyzing(false);
+      setIsUploading(false);
     }
   };
 
-  const isGmailConnected = gmailOAuthStatus?.connected === true;
+  const handleGuardar = () => {
+    setIsSaving(true);
+    guardarMutation.mutate({
+      assunto: editAssunto,
+      corpo: textoInput || `[Importado de ficheiro: ${selectedFile?.name || 'documento'}]`,
+      remetente: editRemetente,
+      destinatario: editDestinatario,
+      tipo: editTipo as 'email_recebido' | 'email_enviado' | 'nota_interna',
+      urgencia: editUrgencia as 'baixa' | 'media' | 'alta' | 'critica',
+      condominioId: selectedCondominioId ? parseInt(selectedCondominioId) : undefined,
+      informacoesExtraidas: analise,
+    }, {
+      onSuccess: () => {
+        utils.comunicacoes.list.invalidate();
+      },
+    });
+  };
+
+  const getUrgencyColor = (urgency: string) => {
+    switch (urgency) {
+      case 'critica': return 'bg-red-100 text-red-800';
+      case 'alta': return 'bg-orange-100 text-orange-800';
+      case 'media': return 'bg-yellow-100 text-yellow-800';
+      default: return 'bg-green-100 text-green-800';
+    }
+  };
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Sincronizacao Gmail</h1>
-          <p className="text-muted-foreground mt-2">
-            Conecte a sua conta Gmail e sincronize e-mails com a plataforma
-          </p>
-        </div>
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Importar Comunicacoes</h1>
+        <p className="text-muted-foreground mt-2">
+          Cole e-mails, cartas ou carregue documentos para analise automatica com IA
+        </p>
       </div>
 
-      {/* Gmail Connection Card */}
+      {/* Import Mode Selector */}
+      <div className="grid grid-cols-2 gap-4">
+        <button
+          onClick={() => setMode('text')}
+          className={`p-4 rounded-xl border-2 transition-all text-left ${
+            mode === 'text'
+              ? 'border-primary bg-primary/5 shadow-sm'
+              : 'border-border hover:border-primary/50'
+          }`}
+        >
+          <div className="flex items-center gap-3 mb-2">
+            <ClipboardPaste className={`h-5 w-5 ${mode === 'text' ? 'text-primary' : 'text-muted-foreground'}`} />
+            <span className="font-semibold">Colar Texto</span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Cole o conteudo de um e-mail, carta ou comunicacao
+          </p>
+        </button>
+
+        <button
+          onClick={() => setMode('file')}
+          className={`p-4 rounded-xl border-2 transition-all text-left ${
+            mode === 'file'
+              ? 'border-primary bg-primary/5 shadow-sm'
+              : 'border-border hover:border-primary/50'
+          }`}
+        >
+          <div className="flex items-center gap-3 mb-2">
+            <FileUp className={`h-5 w-5 ${mode === 'file' ? 'text-primary' : 'text-muted-foreground'}`} />
+            <span className="font-semibold">Carregar Ficheiro</span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Carregue um PDF, imagem ou documento de texto
+          </p>
+        </button>
+      </div>
+
+      {/* Import Card */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Mail className="h-5 w-5" />
-            Conexao Gmail
+            <Brain className="h-5 w-5" />
+            {mode === 'text' ? 'Colar e Analisar Texto' : 'Carregar e Analisar Ficheiro'}
           </CardTitle>
           <CardDescription>
-            Conecte a sua conta Google para permitir a leitura de e-mails
+            {mode === 'text'
+              ? 'Cole o texto de um e-mail ou comunicacao. A IA ira categorizar, resumir e sugerir acoes.'
+              : 'Carregue um PDF ou imagem. A IA ira extrair e analisar o conteudo automaticamente.'
+            }
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          {isGmailConnected ? (
+          {/* Condominio Selector */}
+          <div>
+            <label className="text-sm font-medium mb-2 block">Condominio (opcional)</label>
+            <Select value={selectedCondominioId} onValueChange={setSelectedCondominioId}>
+              <SelectTrigger>
+                <SelectValue placeholder="Selecione um condominio" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Nenhum especifico</SelectItem>
+                {condominios?.map((c: any) => (
+                  <SelectItem key={c.id} value={String(c.id)}>
+                    {c.nome}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {mode === 'text' ? (
             <>
-              <Alert className="border-green-200 bg-green-50">
-                <CheckCircle2 className="h-4 w-4 text-green-600" />
-                <AlertDescription className="text-green-800">
-                  Gmail esta conectado e pronto para sincronizacao.
-                  {gmailOAuthStatus?.lastSync && (
-                    <span className="block text-xs mt-1">
-                      Ultima atualizacao: {new Date(gmailOAuthStatus.lastSync).toLocaleString("pt-PT")}
-                    </span>
+              <Textarea
+                placeholder="Cole aqui o texto do e-mail, carta ou comunicacao...&#10;&#10;Exemplo:&#10;Prezado Administrador,&#10;Venho por este meio informar que existe uma infiltracao no teto da minha fracao (3o Esq.)..."
+                value={textoInput}
+                onChange={(e) => setTextoInput(e.target.value)}
+                className="min-h-[200px] resize-y"
+              />
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-muted-foreground">
+                  {textoInput.length} caracteres
+                </span>
+                <Button
+                  onClick={handleAnalisarTexto}
+                  disabled={isAnalyzing || textoInput.trim().length < 10}
+                  className="gap-2"
+                >
+                  {isAnalyzing ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      A analisar com IA...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="h-4 w-4" />
+                      Analisar com IA
+                    </>
                   )}
-                </AlertDescription>
-              </Alert>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => refetchGmailStatus()}
-                  className="gap-2"
-                >
-                  <RefreshCw className="h-4 w-4" />
-                  Verificar Status
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={handleDisconnectGmail}
-                  disabled={disconnectMutation.isPending}
-                  className="gap-2"
-                >
-                  <Unlink className="h-4 w-4" />
-                  Desconectar Gmail
                 </Button>
               </div>
             </>
           ) : (
             <>
-              <Alert className="border-yellow-200 bg-yellow-50">
-                <AlertCircle className="h-4 w-4 text-yellow-600" />
-                <AlertDescription className="text-yellow-800">
-                  Gmail nao esta conectado. Clique no botao abaixo para autorizar o acesso a leitura dos seus e-mails.
-                </AlertDescription>
-              </Alert>
-
-              {gmailOAuthStatus && 'error' in gmailOAuthStatus && gmailOAuthStatus.error && (
-                <Alert className="border-red-200 bg-red-50">
-                  <AlertCircle className="h-4 w-4 text-red-600" />
-                  <AlertDescription className="text-red-800">
-                    {String(gmailOAuthStatus.error)}
-                  </AlertDescription>
-                </Alert>
-              )}
-
-              <Button
-                onClick={handleConnectGmail}
-                size="lg"
-                disabled={getAuthUrlMutation.isPending}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium gap-2"
+              <div
+                className="border-2 border-dashed rounded-xl p-8 text-center cursor-pointer hover:border-primary/50 hover:bg-accent/30 transition-all"
+                onClick={() => fileInputRef.current?.click()}
               >
-                {getAuthUrlMutation.isPending ? (
-                  <Loader2 className="h-5 w-5 animate-spin" />
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png,.webp,.txt"
+                  onChange={handleFileSelect}
+                  className="hidden"
+                />
+                {selectedFile ? (
+                  <div className="space-y-2">
+                    <FileText className="h-10 w-10 mx-auto text-primary" />
+                    <p className="font-medium">{selectedFile.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {(selectedFile.size / 1024).toFixed(1)} KB - {selectedFile.type}
+                    </p>
+                    <Button variant="outline" size="sm" onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedFile(null);
+                      if (fileInputRef.current) fileInputRef.current.value = '';
+                    }}>
+                      Remover
+                    </Button>
+                  </div>
                 ) : (
-                  <Link2 className="h-5 w-5" />
+                  <div className="space-y-2">
+                    <Upload className="h-10 w-10 mx-auto text-muted-foreground" />
+                    <p className="font-medium">Clique para selecionar um ficheiro</p>
+                    <p className="text-xs text-muted-foreground">
+                      PDF, imagens (JPG, PNG) ou texto - Max 16MB
+                    </p>
+                  </div>
                 )}
-                Conectar Conta Gmail
-              </Button>
+              </div>
 
-              <div className="bg-muted/50 rounded-lg p-3">
-                <p className="text-xs text-muted-foreground">
-                  <strong>Nota:</strong> Sera redirecionado para o Google para autorizar o acesso. Apenas pedimos permissao de leitura dos seus e-mails. Nao enviamos nem modificamos nenhum e-mail.
-                </p>
+              <div className="flex justify-end">
+                <Button
+                  onClick={handleAnalisarFicheiro}
+                  disabled={isAnalyzing || !selectedFile}
+                  className="gap-2"
+                >
+                  {isAnalyzing ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      {isUploading ? 'A carregar...' : 'A analisar com IA...'}
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="h-4 w-4" />
+                      Analisar com IA
+                    </>
+                  )}
+                </Button>
               </div>
             </>
           )}
         </CardContent>
       </Card>
 
-      {/* Sync Controls - Only show when Gmail is connected */}
-      {isGmailConnected && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Download className="h-5 w-5" />
-              Sincronizar E-mails
-            </CardTitle>
-            <CardDescription>
-              Escolha o tipo de sincronizacao e inicie o processo
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {/* Tipo de Sincronizacao */}
-            <div>
-              <label className="text-sm font-medium mb-3 block">
-                Tipo de Sincronizacao
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  onClick={() => setSyncType('unread')}
-                  className={`p-3 rounded-lg border-2 transition-all ${
-                    syncType === 'unread'
-                      ? 'border-primary bg-primary/10'
-                      : 'border-border hover:border-primary/50'
-                  }`}
-                >
-                  <div className="text-sm font-medium">Nao Lidos</div>
-                  <div className="text-xs text-muted-foreground mt-1">
-                    Apenas e-mails nao lidos
-                  </div>
-                </button>
-                <button
-                  onClick={() => setSyncType('all')}
-                  className={`p-3 rounded-lg border-2 transition-all ${
-                    syncType === 'all'
-                      ? 'border-primary bg-primary/10'
-                      : 'border-border hover:border-primary/50'
-                  }`}
-                >
-                  <div className="text-sm font-medium">Todos</div>
-                  <div className="text-xs text-muted-foreground mt-1">
-                    Primeira sincronizacao
-                  </div>
-                </button>
-              </div>
-            </div>
-
-            {/* Periodo para sincronizacao completa */}
-            {syncType === 'all' && (
-              <div>
-                <label className="text-sm font-medium mb-2 block">
-                  Periodo (meses)
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="range"
-                    min="1"
-                    max="36"
-                    value={periodMonths}
-                    onChange={(e) => setPeriodMonths(parseInt(e.target.value))}
-                    className="flex-1"
-                  />
-                  <span className="text-sm font-medium w-12 text-right">
-                    {periodMonths}m
-                  </span>
-                </div>
-                <p className="text-xs text-muted-foreground mt-2">
-                  Sincronizara e-mails dos ultimos {periodMonths} meses
-                </p>
-              </div>
-            )}
-
-            {/* Condominio */}
-            <div>
-              <label className="text-sm font-medium mb-2 block">
-                Condominio (opcional)
-              </label>
-              <select
-                value={selectedCondominioId || ""}
-                onChange={(e) =>
-                  setSelectedCondominioId(e.target.value ? parseInt(e.target.value) : undefined)
-                }
-                className="w-full px-3 py-2 border rounded-md bg-background"
-              >
-                <option value="">Todos os condominios</option>
-                {condominios?.map((c: any) => (
-                  <option key={c.id} value={c.id}>
-                    {c.nome}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Info Alert */}
-            {syncType === 'all' && (
-              <Alert className="border-blue-200 bg-blue-50">
-                <AlertCircle className="h-4 w-4 text-blue-600" />
-                <AlertDescription className="text-blue-800 text-sm">
-                  <strong>Primeira Sincronizacao:</strong> Isto pode levar alguns minutos. Apos a primeira sincronizacao, as proximas sincronizacoes usarao apenas e-mails nao lidos para ser mais rapido.
-                </AlertDescription>
-              </Alert>
-            )}
-
-            <Button
-              onClick={handleSync}
-              disabled={!isGmailConnected || isSyncing}
-              className="w-full"
-              size="lg"
-            >
-              {isSyncing ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Sincronizando...
-                </>
-              ) : (
-                <>
-                  <Download className="mr-2 h-4 w-4" />
-                  {syncType === 'all' 
-                    ? `Sincronizar Todos (${periodMonths}m)`
-                    : 'Sincronizar Nao Lidos'
-                  }
-                </>
-              )}
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Recent Synced Emails */}
+      {/* Recent Imports */}
       <Card>
         <CardHeader>
-          <CardTitle>E-mails Recentes</CardTitle>
+          <CardTitle>Comunicacoes Recentes</CardTitle>
           <CardDescription>
-            Ultimos e-mails sincronizados da sua caixa de entrada
+            Ultimas comunicacoes importadas
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -345,71 +428,202 @@ export default function GmailSync() {
                 >
                   <div className="flex items-start justify-between mb-1">
                     <p className="font-medium text-sm">{com.assunto}</p>
-                    <Badge className="text-xs">
-                      {com.tipo === "email_recebido" ? "Recebido" : com.tipo}
+                    <Badge className={`text-xs ${getUrgencyColor(com.urgencia || 'media')}`}>
+                      {com.urgencia || 'media'}
                     </Badge>
                   </div>
-                  <p className="text-xs text-muted-foreground mb-2">
-                    De: {com.remetente || "Desconhecido"}
+                  <p className="text-xs text-muted-foreground">
+                    De: {com.remetente || "Desconhecido"} - {com.dataRecepcao ? new Date(com.dataRecepcao).toLocaleDateString("pt-PT") : "Sem data"}
                   </p>
-                  <div className="text-xs text-muted-foreground">
-                    <p>
-                      Categoria:{" "}
-                      <Badge variant="outline" className="text-xs">
-                        {(com.informacoesExtraidas as any)?.categoria || "outro"}
-                      </Badge>
-                    </p>
-                  </div>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground text-center py-8">
-              Nenhum e-mail sincronizado ainda
-            </p>
+            <div className="text-center py-8 space-y-2">
+              <FileText className="h-10 w-10 mx-auto text-muted-foreground/50" />
+              <p className="text-sm text-muted-foreground">
+                Nenhuma comunicacao importada ainda
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Cole um e-mail ou carregue um documento acima para comecar
+              </p>
+            </div>
           )}
         </CardContent>
       </Card>
 
-      {/* Information Card */}
+      {/* How it Works */}
       <Card>
         <CardHeader>
           <CardTitle>Como Funciona</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
-          <div>
-            <h4 className="font-medium mb-2">1. Conectar Gmail</h4>
-            <p className="text-muted-foreground">
-              Clique em "Conectar Conta Gmail" para autorizar o acesso de leitura. Este passo e separado do login na plataforma e usa a sua conta Google.
-            </p>
-          </div>
-          
-          <div>
-            <h4 className="font-medium mb-2">2. Primeira Sincronizacao</h4>
-            <p className="text-muted-foreground">
-              Selecione "Todos" para sincronizar todos os e-mails do periodo escolhido. Isto permite ter um historico completo de comunicacoes.
-            </p>
-          </div>
-
-          <div>
-            <h4 className="font-medium mb-2">3. Sincronizacoes Posteriores</h4>
-            <p className="text-muted-foreground">
-              Use "Nao Lidos" para sincronizar apenas e-mails novos. Isto e muito mais rapido e eficiente.
-            </p>
-          </div>
-
-          <div>
-            <h4 className="font-medium mb-2">O que Acontece</h4>
-            <ul className="list-disc list-inside space-y-1 text-muted-foreground">
-              <li>E-mails sao lidos do Gmail automaticamente</li>
-              <li>Categorizacao automatica usando IA (obras, quotas, reclamacoes, etc.)</li>
-              <li>Extracao de informacoes-chave de cada comunicacao</li>
-              <li>Organizacao centralizada na plataforma</li>
-              <li>Geracao de propostas de decisao baseadas nos e-mails</li>
-            </ul>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-4 bg-accent/30 rounded-lg">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">1</span>
+                <h4 className="font-medium">Importar</h4>
+              </div>
+              <p className="text-muted-foreground text-xs">
+                Cole o texto de um e-mail ou carregue um documento (PDF, imagem)
+              </p>
+            </div>
+            <div className="p-4 bg-accent/30 rounded-lg">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">2</span>
+                <h4 className="font-medium">Analise IA</h4>
+              </div>
+              <p className="text-muted-foreground text-xs">
+                A IA categoriza, resume e sugere acoes automaticamente
+              </p>
+            </div>
+            <div className="p-4 bg-accent/30 rounded-lg">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">3</span>
+                <h4 className="font-medium">Guardar</h4>
+              </div>
+              <p className="text-muted-foreground text-xs">
+                Revise a analise, ajuste se necessario e guarde na plataforma
+              </p>
+            </div>
           </div>
         </CardContent>
       </Card>
+
+      {/* Review & Save Dialog */}
+      <Dialog open={showReviewDialog} onOpenChange={setShowReviewDialog}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-green-600" />
+              Analise Concluida
+            </DialogTitle>
+            <DialogDescription>
+              Revise os dados extraidos pela IA e ajuste se necessario antes de guardar.
+            </DialogDescription>
+          </DialogHeader>
+
+          {analise && (
+            <div className="space-y-4">
+              {/* Resumo da IA */}
+              <Alert className="border-blue-200 bg-blue-50">
+                <Brain className="h-4 w-4 text-blue-600" />
+                <AlertDescription className="text-blue-800">
+                  <strong>Resumo IA:</strong> {analise.resumo}
+                </AlertDescription>
+              </Alert>
+
+              {/* Editable fields */}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm font-medium mb-1 block">Assunto</label>
+                  <Input
+                    value={editAssunto}
+                    onChange={(e) => setEditAssunto(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">Categoria</label>
+                  <Badge className="mt-1">{analise.categoria}</Badge>
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">Remetente</label>
+                  <Input
+                    value={editRemetente}
+                    onChange={(e) => setEditRemetente(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">Destinatario</label>
+                  <Input
+                    value={editDestinatario}
+                    onChange={(e) => setEditDestinatario(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">Tipo</label>
+                  <Select value={editTipo} onValueChange={setEditTipo}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="email_recebido">E-mail Recebido</SelectItem>
+                      <SelectItem value="email_enviado">E-mail Enviado</SelectItem>
+                      <SelectItem value="nota_interna">Nota Interna</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-1 block">Urgencia</label>
+                  <Select value={editUrgencia} onValueChange={setEditUrgencia}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="baixa">Baixa</SelectItem>
+                      <SelectItem value="media">Media</SelectItem>
+                      <SelectItem value="alta">Alta</SelectItem>
+                      <SelectItem value="critica">Critica</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              {/* Acoes Sugeridas */}
+              {analise.acoes_sugeridas && analise.acoes_sugeridas.length > 0 && (
+                <div>
+                  <label className="text-sm font-medium mb-2 block">Acoes Sugeridas pela IA</label>
+                  <div className="space-y-1">
+                    {analise.acoes_sugeridas.map((acao, i) => (
+                      <div key={i} className="flex items-start gap-2 text-sm p-2 bg-accent/30 rounded">
+                        <Sparkles className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                        <span>{acao}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Palavras-chave */}
+              {analise.palavras_chave && analise.palavras_chave.length > 0 && (
+                <div>
+                  <label className="text-sm font-medium mb-2 block">Palavras-chave</label>
+                  <div className="flex flex-wrap gap-1">
+                    {analise.palavras_chave.map((kw, i) => (
+                      <Badge key={i} variant="outline" className="text-xs">
+                        {kw}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setShowReviewDialog(false)}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleGuardar}
+              disabled={isSaving}
+              className="gap-2"
+            >
+              {isSaving ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  A guardar...
+                </>
+              ) : (
+                <>
+                  <Save className="h-4 w-4" />
+                  Guardar Comunicacao
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

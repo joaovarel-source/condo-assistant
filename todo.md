@@ -189,3 +189,18 @@
 - [x] Atualizar SetupWizard.tsx para refletir nova separacao
 - [x] Atualizar DashboardLayout para redirecionar via Manus OAuth
 - [x] Criar gmail-oauth.test.ts com 18 testes (50 total passando)
+
+
+## Reestruturar para funcionar sem Google OAuth (CONCLUIDO)
+- [x] Remover dependência Google OAuth do backend (routers.ts, index.ts)
+- [x] Criar sistema importacao.analisarTexto com LLM do Manus
+- [x] Criar sistema importacao.guardar para persistir comunicacoes
+- [x] Criar sistema importacao.analisarFicheiro com upload S3 + LLM
+- [x] Criar rota /api/upload para upload de ficheiros via base64
+- [x] Reescrever GmailSync.tsx como pagina de Importacao Manual
+- [x] Reescrever SetupWizard.tsx sem Google OAuth
+- [x] Atualizar navegacao no DashboardLayout (Gmail -> Importar)
+- [x] Corrigir Comunicacoes.tsx (SelectItem value vazio, botao importar)
+- [x] Reescrever testes (18 testes importacao, 50 total passando)
+- [x] Remover Google OAuth callback do servidor Express
+- [x] Simplificar fluxo de login (apenas Manus OAuth)

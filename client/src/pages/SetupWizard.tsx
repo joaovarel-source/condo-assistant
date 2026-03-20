@@ -2,12 +2,11 @@ import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { CheckCircle2, Mail, Database, Settings, ArrowRight, AlertCircle } from "lucide-react";
+import { CheckCircle2, Mail, Database, Settings, ArrowRight, AlertCircle, FileText, Brain } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Link2 } from "lucide-react";
 
-type SetupStep = 'welcome' | 'gmail' | 'improxy' | 'complete';
+type SetupStep = 'welcome' | 'comunicacoes' | 'improxy' | 'complete';
 
 export default function SetupWizard() {
   const [currentStep, setCurrentStep] = useState<SetupStep>('welcome');
@@ -15,22 +14,12 @@ export default function SetupWizard() {
   const [improxyPassword, setImproxPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const { data: gmailOAuthStatus, refetch: refetchGmailStatus } = trpc.gmailOAuth.getStatus.useQuery();
-
-  const getAuthUrlMutation = trpc.gmailOAuth.getAuthUrl.useMutation({
-    onSuccess: (data) => {
-      window.location.href = data.url;
-    },
-    onError: (error) => {
-      toast.error(`Erro ao conectar Gmail: ${error.message}`);
-    },
-  });
   const improxySync = trpc.improxy.sync.useMutation({
     onSuccess: () => {
       toast.success("Improxy configurado com sucesso!");
       setCurrentStep('complete');
     },
-    onError: (error) => {
+    onError: (error: any) => {
       toast.error(`Erro: ${error.message}`);
     },
   });
@@ -62,17 +51,17 @@ export default function SetupWizard() {
             <div className="text-center space-y-2">
               <h2 className="text-2xl font-bold">Bem-vindo ao CondoAssist</h2>
               <p className="text-muted-foreground">
-                Vamos configurar a sua plataforma de gestão de condomínios em 3 passos
+                Vamos configurar a sua plataforma de gestao de condominios em 3 passos
               </p>
             </div>
 
             <div className="space-y-3">
               <div className="flex items-start gap-4 p-4 border rounded-lg">
-                <Mail className="h-6 w-6 text-blue-600 mt-1 flex-shrink-0" />
+                <FileText className="h-6 w-6 text-blue-600 mt-1 flex-shrink-0" />
                 <div>
-                  <h3 className="font-semibold">Gmail</h3>
+                  <h3 className="font-semibold">Importar Comunicacoes</h3>
                   <p className="text-sm text-muted-foreground">
-                    Sincronize automaticamente os seus e-mails
+                    Cole e-mails ou carregue documentos para analise automatica com IA
                   </p>
                 </div>
               </div>
@@ -82,89 +71,74 @@ export default function SetupWizard() {
                 <div>
                   <h3 className="font-semibold">Improxy</h3>
                   <p className="text-sm text-muted-foreground">
-                    Importe dados dos seus condomínios
+                    Importe dados dos seus condominios automaticamente
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-4 p-4 border rounded-lg">
-                <Settings className="h-6 w-6 text-purple-600 mt-1 flex-shrink-0" />
+                <Brain className="h-6 w-6 text-purple-600 mt-1 flex-shrink-0" />
                 <div>
-                  <h3 className="font-semibold">Análise & Decisões</h3>
+                  <h3 className="font-semibold">Analise com IA</h3>
                   <p className="text-sm text-muted-foreground">
-                    Receba propostas inteligentes baseadas em IA
+                    Receba propostas inteligentes e categorizacao automatica
                   </p>
                 </div>
               </div>
             </div>
 
             <Button
-              onClick={() => setCurrentStep('gmail')}
+              onClick={() => setCurrentStep('comunicacoes')}
               size="lg"
               className="w-full"
             >
-              Começar Configuração
+              Comecar Configuracao
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
         );
 
-      case 'gmail':
+      case 'comunicacoes':
         return (
           <div className="space-y-6">
             <div className="space-y-2">
-              <h2 className="text-2xl font-bold">Conectar Gmail</h2>
+              <h2 className="text-2xl font-bold">Importar Comunicacoes</h2>
               <p className="text-muted-foreground">
-                Autorize o acesso de leitura aos seus e-mails do Gmail
+                Como funcionam as comunicacoes no CondoAssist
               </p>
             </div>
 
-            {gmailOAuthStatus?.connected ? (
-              <Alert className="border-green-200 bg-green-50">
-                <CheckCircle2 className="h-4 w-4 text-green-600" />
-                <AlertDescription className="text-green-800">
-                  Gmail esta conectado e pronto para sincronizar
-                </AlertDescription>
-              </Alert>
-            ) : (
-              <>
-                <Alert className="border-yellow-200 bg-yellow-50">
-                  <AlertCircle className="h-4 w-4 text-yellow-600" />
-                  <AlertDescription className="text-yellow-800">
-                    Gmail nao esta conectado. Clique abaixo para autorizar o acesso.
-                  </AlertDescription>
-                </Alert>
-                <Button
-                  onClick={() => getAuthUrlMutation.mutate({ origin: window.location.origin })}
-                  disabled={getAuthUrlMutation.isPending}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white gap-2"
-                >
-                  <Link2 className="h-4 w-4" />
-                  Conectar Conta Gmail
-                </Button>
-              </>
-            )}
+            <Alert className="border-blue-200 bg-blue-50">
+              <Mail className="h-4 w-4 text-blue-600" />
+              <AlertDescription className="text-blue-800">
+                O CondoAssist analisa automaticamente os seus e-mails e documentos com IA para categorizar, resumir e sugerir acoes.
+              </AlertDescription>
+            </Alert>
 
             <div className="space-y-3">
-              <h3 className="font-semibold">O que vamos sincronizar:</h3>
+              <h3 className="font-semibold">Como importar comunicacoes:</h3>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-green-600" />
-                  E-mails nao lidos
+                  <CheckCircle2 className="h-4 w-4 text-green-600 flex-shrink-0" />
+                  <span><strong>Copiar e colar</strong> - Cole o texto de um e-mail ou carta</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-green-600" />
-                  Analise automatica com IA
+                  <CheckCircle2 className="h-4 w-4 text-green-600 flex-shrink-0" />
+                  <span><strong>Upload de ficheiros</strong> - Carregue PDFs ou imagens</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-green-600" />
-                  Categorizacao por tipo
+                  <CheckCircle2 className="h-4 w-4 text-green-600 flex-shrink-0" />
+                  <span><strong>Analise automatica</strong> - A IA categoriza e resume</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-green-600 flex-shrink-0" />
+                  <span><strong>Propostas de acao</strong> - Receba sugestoes inteligentes</span>
                 </li>
               </ul>
             </div>
 
             <p className="text-xs text-muted-foreground">
-              Pode saltar este passo e conectar o Gmail mais tarde na pagina de Sincronizacao.
+              Pode comecar a importar comunicacoes a qualquer momento na pagina de Comunicacoes.
             </p>
 
             <div className="flex gap-3">
@@ -179,7 +153,7 @@ export default function SetupWizard() {
                 onClick={() => setCurrentStep('improxy')}
                 className="flex-1"
               >
-                {gmailOAuthStatus?.connected ? 'Proximo' : 'Saltar'}
+                Proximo
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
@@ -226,25 +200,35 @@ export default function SetupWizard() {
               <Alert>
                 <AlertCircle className="h-4 w-4" />
                 <AlertDescription>
-                  As suas credenciais são encriptadas e nunca são partilhadas
+                  As suas credenciais sao encriptadas e nunca sao partilhadas
                 </AlertDescription>
               </Alert>
             </div>
 
+            <p className="text-xs text-muted-foreground">
+              Pode saltar este passo e configurar o Improxy mais tarde.
+            </p>
+
             <div className="flex gap-3">
               <Button
                 variant="outline"
-                onClick={() => setCurrentStep('gmail')}
+                onClick={() => setCurrentStep('comunicacoes')}
                 className="flex-1"
               >
                 Voltar
               </Button>
               <Button
-                onClick={handleImproxSetup}
+                onClick={() => {
+                  if (improxyEmail && improxyPassword) {
+                    handleImproxSetup();
+                  } else {
+                    setCurrentStep('complete');
+                  }
+                }}
                 disabled={isLoading}
                 className="flex-1"
               >
-                {isLoading ? "Conectando..." : "Conectar"}
+                {isLoading ? "Conectando..." : (improxyEmail && improxyPassword) ? "Conectar" : "Saltar"}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
@@ -261,19 +245,19 @@ export default function SetupWizard() {
             <div className="space-y-2">
               <h2 className="text-2xl font-bold">Tudo Pronto!</h2>
               <p className="text-muted-foreground">
-                A sua plataforma está configurada e pronta para usar
+                A sua plataforma esta configurada e pronta para usar
               </p>
             </div>
 
-            <div className="bg-accent/50 p-4 rounded-lg space-y-2 text-sm">
+            <div className="bg-accent/50 p-4 rounded-lg space-y-2 text-sm text-left">
               <p>
-                <strong>Gmail:</strong> Sincronizando e-mails automaticamente
+                <strong>Comunicacoes:</strong> Importe e-mails e documentos para analise com IA
               </p>
               <p>
-                <strong>Improxy:</strong> Dados importados com sucesso
+                <strong>Improxy:</strong> {improxyEmail ? "Dados importados com sucesso" : "Configure mais tarde nas definicoes"}
               </p>
               <p>
-                <strong>IA:</strong> Analisando comunicações e gerando propostas
+                <strong>IA:</strong> Analisando comunicacoes e gerando propostas automaticamente
               </p>
             </div>
 
@@ -294,9 +278,9 @@ export default function SetupWizard() {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle>Configuração Inicial</CardTitle>
+          <CardTitle>Configuracao Inicial</CardTitle>
           <CardDescription>
-            Passo {currentStep === 'welcome' ? 1 : currentStep === 'gmail' ? 2 : currentStep === 'improxy' ? 3 : 4} de 4
+            Passo {currentStep === 'welcome' ? 1 : currentStep === 'comunicacoes' ? 2 : currentStep === 'improxy' ? 3 : 4} de 4
           </CardDescription>
         </CardHeader>
         <CardContent>

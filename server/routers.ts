@@ -40,8 +40,7 @@ import {
 import { ImproxyClient } from "./improxy-axios";
 import { z } from "zod";
 import { invokeLLM } from "./_core/llm";
-import { getGoogleAuthUrl, refreshGoogleToken } from "./google-oauth";
-import { getOAuthToken, upsertOAuthToken } from "./db-oauth";
+// Google OAuth removido - usando importação manual de emails
 
 export const appRouter = router({
   system: systemRouter,
@@ -57,63 +56,189 @@ export const appRouter = router({
   }),
 
   // ============================================
-  // Gmail OAuth (Conectar Gmail - separado do login Manus)
+  // Importação Manual de Comunicações (com análise LLM)
   // ============================================
-  gmailOAuth: router({
-    getAuthUrl: protectedProcedure
-      .input(z.object({ origin: z.string() }))
+  importacao: router({
+    // Analisar texto colado (email, carta, etc.) com LLM do Manus
+    analisarTexto: protectedProcedure
+      .input(z.object({
+        texto: z.string().min(10, "O texto deve ter pelo menos 10 caracteres"),
+        condominioId: z.number().optional(),
+      }))
       .mutation(async ({ ctx, input }) => {
-        const url = getGoogleAuthUrl(input.origin, ctx.user.id);
-        return { url };
+        try {
+          const response = await invokeLLM({
+            messages: [
+              {
+                role: "system",
+                content: `Você é um assistente especializado em gestão de condomínios em Portugal. Analise o seguinte texto (que pode ser um e-mail, carta, reclamação, aviso, etc.) e extraia as informações relevantes.
+
+Retorne um JSON com:
+- assunto: resumo breve do assunto principal (max 100 caracteres)
+- remetente: quem enviou/escreveu (se identificável)
+- destinatario: a quem se destina (se identificável)
+- tipo: classificação (email_recebido, email_enviado, nota_interna)
+- urgencia: nível de urgência (baixa, media, alta, critica)
+- categoria: categoria principal (obra, quota, reclamacao, fornecedor, assembleia, manutencao, seguro, legal, outro)
+- resumo: resumo detalhado em 2-3 frases
+- acoes_sugeridas: lista de até 3 ações recomendadas
+- palavras_chave: lista de até 5 palavras-chave relevantes`,
+              },
+              {
+                role: "user",
+                content: input.texto,
+              },
+            ],
+            response_format: {
+              type: "json_schema" as const,
+              json_schema: {
+                name: "analise_comunicacao",
+                strict: true,
+                schema: {
+                  type: "object",
+                  properties: {
+                    assunto: { type: "string" },
+                    remetente: { type: "string" },
+                    destinatario: { type: "string" },
+                    tipo: { type: "string" },
+                    urgencia: { type: "string" },
+                    categoria: { type: "string" },
+                    resumo: { type: "string" },
+                    acoes_sugeridas: { type: "array", items: { type: "string" } },
+                    palavras_chave: { type: "array", items: { type: "string" } },
+                  },
+                  required: ["assunto", "remetente", "destinatario", "tipo", "urgencia", "categoria", "resumo", "acoes_sugeridas", "palavras_chave"],
+                  additionalProperties: false,
+                },
+              },
+            },
+          });
+
+          const content = response.choices[0]?.message.content;
+          const analise = typeof content === "string" ? JSON.parse(content) : content;
+
+          return { success: true, analise };
+        } catch (error: any) {
+          console.error("[Importação] Erro na análise LLM:", error);
+          return { success: false, error: error.message };
+        }
       }),
 
-    getStatus: protectedProcedure.query(async ({ ctx }) => {
-      try {
-        const token = await getOAuthToken(ctx.user.id, "gmail");
-        if (!token) {
-          return { connected: false, email: null, lastSync: null };
-        }
-        // Verificar se o token está expirado e tentar refresh
-        const isExpired = token.expiresAt && new Date() > new Date(token.expiresAt);
-        if (isExpired && token.refreshToken) {
-          try {
-            const newTokens = await refreshGoogleToken(token.refreshToken);
-            const expiresAt = new Date(Date.now() + newTokens.expires_in * 1000);
-            await upsertOAuthToken({
-              userId: ctx.user.id,
-              provider: "gmail",
-              accessToken: newTokens.access_token,
-              refreshToken: token.refreshToken,
-              expiresAt,
-              scope: newTokens.scope,
-            });
-          } catch (refreshErr) {
-            console.error("[Gmail OAuth] Token refresh failed:", refreshErr);
-            return { connected: false, email: null, lastSync: null, error: "Token expirado. Reconecte o Gmail." };
-          }
-        }
-        return {
-          connected: true,
-          lastSync: token.updatedAt,
-          scope: token.scope,
-        };
-      } catch (error) {
-        console.error("[Gmail OAuth] Status check failed:", error);
-        return { connected: false, email: null, lastSync: null };
-      }
-    }),
+    // Guardar comunicação analisada na BD
+    guardar: protectedProcedure
+      .input(z.object({
+        assunto: z.string().min(1),
+        corpo: z.string().optional(),
+        remetente: z.string().optional(),
+        destinatario: z.string().optional(),
+        tipo: z.enum(["email_recebido", "email_enviado", "nota_interna"]).optional(),
+        urgencia: z.enum(["baixa", "media", "alta", "critica"]).optional(),
+        condominioId: z.number().optional(),
+        informacoesExtraidas: z.any().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const result = await createComunicacao({
+          userId: ctx.user.id,
+          assunto: input.assunto,
+          corpo: input.corpo,
+          remetente: input.remetente,
+          destinatario: input.destinatario,
+          tipo: input.tipo || "email_recebido",
+          urgencia: input.urgencia || "media",
+          condominioId: input.condominioId,
+          dataRecepcao: new Date(),
+        });
 
-    disconnect: protectedProcedure.mutation(async ({ ctx }) => {
-      const { getDb } = await import("./db");
-      const db = await getDb();
-      if (!db) throw new Error("Database not available");
-      const { oauthTokens } = await import("../drizzle/schema");
-      const { eq, and } = await import("drizzle-orm");
-      await db.delete(oauthTokens).where(
-        and(eq(oauthTokens.userId, ctx.user.id), eq(oauthTokens.provider, "gmail"))
-      );
-      return { success: true };
-    }),
+        await createHistoricoAcao({
+          userId: ctx.user.id,
+          acao: "importar_comunicacao",
+          descricao: `Comunicação importada manualmente: ${input.assunto}`,
+          tipoEntidade: "comunicacao",
+          dadosDepois: input,
+        });
+
+        return result;
+      }),
+
+    // Upload de ficheiro (PDF, imagem) e análise com LLM
+    analisarFicheiro: protectedProcedure
+      .input(z.object({
+        fileName: z.string(),
+        fileUrl: z.string(),
+        mimeType: z.string(),
+        condominioId: z.number().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        try {
+          // Usar LLM com capacidade de ficheiros
+          const response = await invokeLLM({
+            messages: [
+              {
+                role: "system",
+                content: `Você é um assistente especializado em gestão de condomínios em Portugal. Analise o documento anexo e extraia as informações relevantes para gestão de condomínios.
+
+Retorne um JSON com:
+- assunto: resumo breve do assunto principal (max 100 caracteres)
+- remetente: quem enviou/escreveu (se identificável)
+- destinatario: a quem se destina (se identificável)
+- tipo: classificação (email_recebido, email_enviado, nota_interna)
+- urgencia: nível de urgência (baixa, media, alta, critica)
+- categoria: categoria principal (obra, quota, reclamacao, fornecedor, assembleia, manutencao, seguro, legal, outro)
+- resumo: resumo detalhado em 2-3 frases
+- acoes_sugeridas: lista de até 3 ações recomendadas
+- palavras_chave: lista de até 5 palavras-chave relevantes`,
+              },
+              {
+                role: "user",
+                content: [
+                  {
+                    type: "text" as const,
+                    text: `Analise este documento: ${input.fileName}`,
+                  },
+                  input.mimeType.startsWith("image/") ? {
+                    type: "image_url" as const,
+                    image_url: { url: input.fileUrl },
+                  } : {
+                    type: "file_url" as const,
+                    file_url: { url: input.fileUrl, mime_type: input.mimeType as any },
+                  },
+                ],
+              },
+            ],
+            response_format: {
+              type: "json_schema" as const,
+              json_schema: {
+                name: "analise_documento",
+                strict: true,
+                schema: {
+                  type: "object",
+                  properties: {
+                    assunto: { type: "string" },
+                    remetente: { type: "string" },
+                    destinatario: { type: "string" },
+                    tipo: { type: "string" },
+                    urgencia: { type: "string" },
+                    categoria: { type: "string" },
+                    resumo: { type: "string" },
+                    acoes_sugeridas: { type: "array", items: { type: "string" } },
+                    palavras_chave: { type: "array", items: { type: "string" } },
+                  },
+                  required: ["assunto", "remetente", "destinatario", "tipo", "urgencia", "categoria", "resumo", "acoes_sugeridas", "palavras_chave"],
+                  additionalProperties: false,
+                },
+              },
+            },
+          });
+
+          const content = response.choices[0]?.message.content;
+          const analise = typeof content === "string" ? JSON.parse(content) : content;
+
+          return { success: true, analise };
+        } catch (error: any) {
+          console.error("[Importação] Erro na análise de ficheiro:", error);
+          return { success: false, error: error.message };
+        }
+      }),
   }),
 
   // ============================================

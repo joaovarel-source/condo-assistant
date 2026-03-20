@@ -14,11 +14,13 @@ import {
 import { Mail, Plus, Archive, Eye } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useLocation } from "wouter";
 
 export default function Comunicacoes() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [urgencyFilter, setUrgencyFilter] = useState<string>("");
+  const [, setLocation] = useLocation();
 
   const { data: comunicacoes, isLoading } = trpc.comunicacoes.list.useQuery({
     limit: 100,
@@ -64,8 +66,8 @@ export default function Comunicacoes() {
   const filteredComunicacoes = comunicacoes?.filter(com => {
     const matchesSearch = com.assunto.toLowerCase().includes(searchTerm.toLowerCase()) ||
       com.remetente?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = !statusFilter || com.status === statusFilter;
-    const matchesUrgency = !urgencyFilter || com.urgencia === urgencyFilter;
+    const matchesStatus = !statusFilter || statusFilter === 'all' || com.status === statusFilter;
+    const matchesUrgency = !urgencyFilter || urgencyFilter === 'all' || com.urgencia === urgencyFilter;
     return matchesSearch && matchesStatus && matchesUrgency;
   }) || [];
 
@@ -79,9 +81,9 @@ export default function Comunicacoes() {
             Gerencie e-mails e comunicações com condóminos
           </p>
         </div>
-        <Button>
+        <Button onClick={() => setLocation('/gmail-sync')}>
           <Plus className="mr-2 h-4 w-4" />
-          Nova Comunicação
+          Importar Comunicacao
         </Button>
       </div>
 
@@ -107,7 +109,7 @@ export default function Comunicacoes() {
                   <SelectValue placeholder="Todos os status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Todos</SelectItem>
+                  <SelectItem value="all">Todos</SelectItem>
                   <SelectItem value="nao_lido">Não Lido</SelectItem>
                   <SelectItem value="lido">Lido</SelectItem>
                   <SelectItem value="respondido">Respondido</SelectItem>
@@ -122,7 +124,7 @@ export default function Comunicacoes() {
                   <SelectValue placeholder="Todas as urgências" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Todas</SelectItem>
+                  <SelectItem value="all">Todas</SelectItem>
                   <SelectItem value="critica">Crítica</SelectItem>
                   <SelectItem value="alta">Alta</SelectItem>
                   <SelectItem value="media">Média</SelectItem>
