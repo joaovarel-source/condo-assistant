@@ -3,19 +3,22 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Loader2, Mail, CheckCircle2, AlertCircle } from "lucide-react";
+import { Loader2, Mail, CheckCircle2, AlertCircle, Download } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function GmailSync() {
   const [selectedCondominioId, setSelectedCondominioId] = useState<number | undefined>();
   const [isSyncing, setIsSyncing] = useState(false);
+  const [syncType, setSyncType] = useState<'unread' | 'all'>('unread');
+  const [periodMonths, setPeriodMonths] = useState(3);
 
   const { data: gmailStatus } = trpc.gmail.getStatus.useQuery();
   const { data: condominios } = trpc.condominios.list.useQuery();
   const { data: comunicacoes } = trpc.comunicacoes.list.useQuery({ limit: 10 });
 
-  const syncMutation = trpc.gmail.syncUnread.useMutation({
+  const syncMutation = trpc.gmail.sync.useMutation({
     onSuccess: (data) => {
       toast.success(data.message);
       setIsSyncing(false);
@@ -36,6 +39,8 @@ export default function GmailSync() {
     try {
       await syncMutation.mutateAsync({
         condominioId: selectedCondominioId,
+        syncType,
+        periodMonths,
       });
     } catch (error) {
       console.error("Erro ao sincronizar:", error);
@@ -80,6 +85,67 @@ export default function GmailSync() {
           )}
 
           <div className="pt-4 space-y-4">
+            {/* Tipo de Sincronização */}
+            <div>
+              <label className="text-sm font-medium mb-3 block">
+                Tipo de Sincronização
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  onClick={() => setSyncType('unread')}
+                  className={`p-3 rounded-lg border-2 transition-all ${
+                    syncType === 'unread'
+                      ? 'border-primary bg-primary/10'
+                      : 'border-border hover:border-primary/50'
+                  }`}
+                >
+                  <div className="text-sm font-medium">Não Lidos</div>
+                  <div className="text-xs text-muted-foreground mt-1">
+                    Apenas e-mails não lidos
+                  </div>
+                </button>
+                <button
+                  onClick={() => setSyncType('all')}
+                  className={`p-3 rounded-lg border-2 transition-all ${
+                    syncType === 'all'
+                      ? 'border-primary bg-primary/10'
+                      : 'border-border hover:border-primary/50'
+                  }`}
+                >
+                  <div className="text-sm font-medium">Todos</div>
+                  <div className="text-xs text-muted-foreground mt-1">
+                    Primeira sincronização
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            {/* Período para sincronização completa */}
+            {syncType === 'all' && (
+              <div>
+                <label className="text-sm font-medium mb-2 block">
+                  Período (meses)
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="range"
+                    min="1"
+                    max="36"
+                    value={periodMonths}
+                    onChange={(e) => setPeriodMonths(parseInt(e.target.value))}
+                    className="flex-1"
+                  />
+                  <span className="text-sm font-medium w-12 text-right">
+                    {periodMonths}m
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground mt-2">
+                  Sincronizará e-mails dos últimos {periodMonths} meses
+                </p>
+              </div>
+            )}
+
+            {/* Condomínio */}
             <div>
               <label className="text-sm font-medium mb-2 block">
                 Condomínio (opcional)
@@ -89,16 +155,26 @@ export default function GmailSync() {
                 onChange={(e) =>
                   setSelectedCondominioId(e.target.value ? parseInt(e.target.value) : undefined)
                 }
-                className="w-full px-3 py-2 border rounded-md"
+                className="w-full px-3 py-2 border rounded-md bg-background"
               >
                 <option value="">Todos os condomínios</option>
-                {condominios?.map(c => (
+                {condominios?.map((c: any) => (
                   <option key={c.id} value={c.id}>
                     {c.nome}
                   </option>
                 ))}
               </select>
             </div>
+
+            {/* Info Alert */}
+            {syncType === 'all' && (
+              <Alert className="border-blue-200 bg-blue-50">
+                <AlertCircle className="h-4 w-4 text-blue-600" />
+                <AlertDescription className="text-blue-800 text-sm">
+                  <strong>Primeira Sincronização:</strong> Isto pode levar alguns minutos. Após a primeira sincronização, as próximas sincronizações usarão apenas e-mails não lidos para ser mais rápido.
+                </AlertDescription>
+              </Alert>
+            )}
 
             <Button
               onClick={handleSync}
@@ -113,8 +189,11 @@ export default function GmailSync() {
                 </>
               ) : (
                 <>
-                  <Mail className="mr-2 h-4 w-4" />
-                  Sincronizar E-mails Não Lidos
+                  <Download className="mr-2 h-4 w-4" />
+                  {syncType === 'all' 
+                    ? `Sincronizar Todos (${periodMonths}m)`
+                    : 'Sincronizar Não Lidos'
+                  }
                 </>
               )}
             </Button>
@@ -171,21 +250,31 @@ export default function GmailSync() {
         <CardHeader>
           <CardTitle>Como Funciona</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3 text-sm">
-          <p>
-            A sincronização do Gmail permite que você:
-          </p>
-          <ul className="list-disc list-inside space-y-2 text-muted-foreground">
-            <li>Leia automaticamente e-mails não lidos do seu Gmail</li>
-            <li>Categorize e-mails usando IA (obras, quotas, reclamações, etc.)</li>
-            <li>Extraia informações-chave de cada comunicação</li>
-            <li>Organize tudo centralizado na plataforma</li>
-            <li>Gere propostas de decisão baseadas nos e-mails</li>
-          </ul>
-          <p className="pt-2">
-            Clique em "Sincronizar E-mails Não Lidos" para trazer os últimos e-mails do Gmail para
-            a plataforma. A IA analisará automaticamente cada um.
-          </p>
+        <CardContent className="space-y-4 text-sm">
+          <div>
+            <h4 className="font-medium mb-2">Primeira Sincronização</h4>
+            <p className="text-muted-foreground">
+              Selecione "Todos" para sincronizar todos os e-mails do período escolhido. Isto permite que você tenha um histórico completo de comunicações desde o início.
+            </p>
+          </div>
+          
+          <div>
+            <h4 className="font-medium mb-2">Sincronizações Posteriores</h4>
+            <p className="text-muted-foreground">
+              Use "Não Lidos" para sincronizar apenas e-mails novos. Isto é muito mais rápido e eficiente.
+            </p>
+          </div>
+
+          <div>
+            <h4 className="font-medium mb-2">O que Acontece</h4>
+            <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+              <li>E-mails são lidos do Gmail automaticamente</li>
+              <li>Categorização automática usando IA (obras, quotas, reclamações, etc.)</li>
+              <li>Extração de informações-chave de cada comunicação</li>
+              <li>Organização centralizada na plataforma</li>
+              <li>Geração de propostas de decisão baseadas nos e-mails</li>
+            </ul>
+          </div>
         </CardContent>
       </Card>
     </div>

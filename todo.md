@@ -102,3 +102,11 @@
 
 ## Known Issues & Bugs
 (To be populated as issues are discovered)
+
+## Bug Fixes & Improvements
+- [x] Add option to sync all emails on first run (then only unread)
+- [x] Implement period selection for initial email sync (1-36 months)
+- [x] Update Gmail router with sync type parameter
+- [x] Update Gmail Sync page with UI for sync type selection
+- [ ] Implement email sync history tracking
+- [ ] Add sync statistics dashboard

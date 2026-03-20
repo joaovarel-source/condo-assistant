@@ -157,12 +157,15 @@ export function extractBody(message: GmailMessage): string {
 
 /**
  * Sincroniza e-mails do Gmail com a base de dados
+ * syncType: 'all' para todos, 'unread' para nao lidos
+ * periodMonths: meses a sincronizar (para 'all')
  */
 export async function syncGmailMessages(
   accessToken: string,
   userId: number,
   condominioId?: number,
-  query = "is:unread"
+  syncType: 'all' | 'unread' = 'unread',
+  periodMonths: number = 3
 ): Promise<
   Array<{
     gmailId: string;
@@ -173,7 +176,17 @@ export async function syncGmailMessages(
   }>
 > {
   try {
-    const messages = await listGmailMessages(accessToken, query, 50);
+    // Construir query baseada no tipo de sincronizacao
+    let query = 'is:unread';
+    
+    if (syncType === 'all') {
+      const startDate = new Date();
+      startDate.setMonth(startDate.getMonth() - periodMonths);
+      const formattedDate = startDate.toISOString().split('T')[0];
+      query = `after:${formattedDate}`;
+    }
+
+    const messages = await listGmailMessages(accessToken, query, 100);
 
     const syncedMessages = messages.map(msg => ({
       gmailId: msg.id,
