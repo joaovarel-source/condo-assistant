@@ -204,3 +204,18 @@
 - [x] Reescrever testes (18 testes importacao, 50 total passando)
 - [x] Remover Google OAuth callback do servidor Express
 - [x] Simplificar fluxo de login (apenas Manus OAuth)
+
+
+## Extras Diferenciadores (CONCLUIDO)
+- [x] Limpeza de ficheiros legados (google-oauth.ts, gmail.ts, gmail-router.ts, improxy-router.ts, improxy-playwright.ts, gmail-v2.ts, improxy-v2.ts, improxy.ts)
+- [x] Assistente IA Conversacional (AIChatBox com contexto dos condominios)
+- [x] Criar procedimento tRPC assistente.chat com contexto do utilizador
+- [x] Adicionar rota /assistente e entrada no menu lateral
+- [x] Graficos no Dashboard (tendencias comunicacoes, distribuicao ocorrencias)
+- [x] Instalar recharts para graficos interativos
+- [x] Criar graficos de comunicacoes por mes, ocorrencias por tipo, urgencia, tarefas por status
+- [x] Export CSV/Excel para comunicacoes, ocorrencias, condominios, tarefas
+- [x] Criar procedimentos tRPC exportar.* para dados formatados
+- [x] Adicionar botoes de export CSV nas paginas Comunicacoes e Ocorrencias
+- [x] Criar exportar.dashboardStats para alimentar graficos
+- [x] Criar extras.test.ts com 17 testes (67 total passando)

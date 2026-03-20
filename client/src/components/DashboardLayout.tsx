@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { LayoutDashboard, LogOut, PanelLeft, MessageSquare, AlertCircle, Database, Lightbulb, PenTool, Activity, FileText, ClipboardPaste } from "lucide-react";
+import { LayoutDashboard, LogOut, PanelLeft, MessageSquare, AlertCircle, Database, Lightbulb, PenTool, Activity, FileText, ClipboardPaste, Bot } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -29,6 +29,7 @@ import { Button } from "./ui/button";
 
 const menuItems = [
   { icon: LayoutDashboard, label: "Dashboard", path: "/" },
+  { icon: Bot, label: "Assistente IA", path: "/assistente" },
   { icon: MessageSquare, label: "Comunicacoes", path: "/comunicacoes" },
   { icon: AlertCircle, label: "Ocorrencias", path: "/ocorrencias" },
   { icon: Lightbulb, label: "Propostas", path: "/propostas-decisao" },

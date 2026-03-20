@@ -11,7 +11,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Mail, Plus, Archive, Eye } from "lucide-react";
+import { Mail, Plus, Archive, Eye, Download } from "lucide-react";
+import { exportToCsv } from "@/lib/exportCsv";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
@@ -81,10 +82,24 @@ export default function Comunicacoes() {
             Gerencie e-mails e comunicações com condóminos
           </p>
         </div>
-        <Button onClick={() => setLocation('/gmail-sync')}>
-          <Plus className="mr-2 h-4 w-4" />
-          Importar Comunicacao
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => {
+            if (filteredComunicacoes.length === 0) { toast.info("Sem dados para exportar"); return; }
+            exportToCsv("comunicacoes", filteredComunicacoes.map(c => ({
+              Assunto: c.assunto, Remetente: c.remetente || '', Destinatario: c.destinatario || '',
+              Tipo: c.tipo || '', Urgencia: c.urgencia || '', Status: c.status || '',
+              Data: c.dataRecepcao ? new Date(c.dataRecepcao).toLocaleDateString('pt-PT') : '',
+            })));
+            toast.success("CSV exportado com sucesso");
+          }}>
+            <Download className="mr-2 h-4 w-4" />
+            Exportar CSV
+          </Button>
+          <Button onClick={() => setLocation('/gmail-sync')}>
+            <Plus className="mr-2 h-4 w-4" />
+            Importar
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}

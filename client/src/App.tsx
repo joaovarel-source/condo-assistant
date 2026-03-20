@@ -16,6 +16,7 @@ import PropostasDecisao from "./pages/PropostasDecisao";
 import EditorComunicacoes from "@/pages/EditorComunicacoes";
 import SetupWizard from "@/pages/SetupWizard";
 import Relatorios from "@/pages/Relatorios";
+import Assistente from "@/pages/Assistente";
 
 function Router() {
   return (
@@ -30,6 +31,7 @@ function Router() {
       <Route path={"/propostas-decisao"} component={PropostasDecisao} />
       <Route path={"/editor-comunicacoes"} component={EditorComunicacoes} />
       <Route path={"/sync-dashboard"} component={SyncDashboard} />
+      <Route path={"/assistente"} component={Assistente} />
       <Route path={"/relatorios"} component={Relatorios} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}

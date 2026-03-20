@@ -1,8 +1,6 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { gmailRouter } from "./gmail-router";
-import { improxyRouter } from "./improxy-router";
 import { improxyRouterV3 } from "./improxy-router-v3";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import {
@@ -730,8 +728,226 @@ Retorne um JSON com:
       }),
   }),
 
-  // Gmail Integration
-  gmail: gmailRouter,
+  // ============================================
+  // Assistente IA Conversacional
+  // ============================================
+  assistente: router({
+    chat: protectedProcedure
+      .input(z.object({
+        messages: z.array(z.object({
+          role: z.enum(["system", "user", "assistant"]),
+          content: z.string(),
+        })),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        try {
+          // Fetch user context data for the AI
+          const userCondominios = await getCondominiosByUserId(ctx.user.id);
+          const userOcorrencias = await getOcorrenciasByUserId(ctx.user.id, 20, 0);
+          const userComunicacoes = await getComunicacoesByUserId(ctx.user.id, 20, 0);
+          const userTarefas = await getTarefasByUserId(ctx.user.id, 20, 0);
+          const userPropostas = await getPropostasDecisaoByUserId(ctx.user.id, 10, 0);
+          const improxyConds = await getImproxyCondominiosByUserId(ctx.user.id);
+
+          const contextSummary = `
+DADOS DO UTILIZADOR (${ctx.user.name || 'Gestor'}):
+
+CONDOMINIOS LOCAIS (${userCondominios.length}):
+${userCondominios.map(c => `- ${c.nome} (${c.endereco || 'sem endereco'}, ${c.cidade || ''}) - ${c.numeroFracoes || '?'} fracoes`).join('\n')}
+
+CONDOMINIOS IMPROXY (${improxyConds.length}):
+${improxyConds.map(c => `- ${c.name} (${c.address || 'sem endereco'}, ${c.city || ''}) - NIF: ${c.vatNumber || 'N/A'}`).join('\n')}
+
+OCORRENCIAS RECENTES (${userOcorrencias.length}):
+${userOcorrencias.slice(0, 10).map(o => `- [${o.urgencia}/${o.status}] ${o.titulo}: ${(o.descricao || '').substring(0, 100)}`).join('\n')}
+
+COMUNICACOES RECENTES (${userComunicacoes.length}):
+${userComunicacoes.slice(0, 10).map(c => `- [${c.urgencia}/${c.status}] ${c.assunto} (de: ${c.remetente || 'desconhecido'})`).join('\n')}
+
+TAREFAS (${userTarefas.length}):
+${userTarefas.slice(0, 10).map(t => `- [${t.prioridade}/${t.status}] ${t.titulo}${t.dataVencimento ? ' - Vence: ' + new Date(t.dataVencimento).toLocaleDateString('pt-PT') : ''}`).join('\n')}
+
+PROPOSTAS DE DECISAO (${userPropostas.length}):
+${userPropostas.slice(0, 5).map(p => `- [${p.status}] ${p.titulo}: ${(p.proposta || '').substring(0, 100)}`).join('\n')}
+`;
+
+          const systemMessage = {
+            role: "system" as const,
+            content: `Voce e o CondoAssist, um assistente inteligente especializado em gestao de condominios em Portugal. Responde sempre em portugues europeu.
+
+O seu papel e:
+- Ajudar o gestor a entender o estado dos seus condominios
+- Responder a perguntas sobre comunicacoes, ocorrencias, tarefas e propostas
+- Sugerir acoes e prioridades com base nos dados
+- Redigir rascunhos de comunicacoes quando pedido
+- Explicar legislacao relevante de condominios em Portugal
+- Nunca tomar decisoes autonomamente - apenas sugerir e informar
+
+Dados atuais do gestor:
+${contextSummary}
+
+Responda de forma concisa, profissional e util. Use markdown para formatar as respostas.`,
+          };
+
+          // Build messages array with system context
+          const llmMessages = [
+            systemMessage,
+            ...input.messages.filter(m => m.role !== "system"),
+          ];
+
+          const response = await invokeLLM({ messages: llmMessages });
+          const rawContent = response.choices[0]?.message.content;
+          const content = typeof rawContent === 'string' ? rawContent : (rawContent ? JSON.stringify(rawContent) : "Desculpe, nao consegui processar o seu pedido.");
+          return { content };
+        } catch (error: any) {
+          console.error("[Assistente] Erro no chat:", error);
+          return { content: "Ocorreu um erro ao processar o seu pedido. Por favor tente novamente." };
+        }
+      }),
+  }),
+
+  // ============================================
+  // Export CSV
+  // ============================================
+  exportar: router({
+    comunicacoes: protectedProcedure
+      .input(z.object({ limit: z.number().default(500) }))
+      .query(async ({ ctx, input }) => {
+        const data = await getComunicacoesByUserId(ctx.user.id, input.limit, 0);
+        return data.map(c => ({
+          id: c.id,
+          assunto: c.assunto,
+          remetente: c.remetente || '',
+          destinatario: c.destinatario || '',
+          tipo: c.tipo || '',
+          urgencia: c.urgencia || '',
+          status: c.status || '',
+          dataRecepcao: c.dataRecepcao ? new Date(c.dataRecepcao).toLocaleDateString('pt-PT') : '',
+          corpo: (c.corpo || '').substring(0, 200),
+        }));
+      }),
+
+    ocorrencias: protectedProcedure
+      .input(z.object({ limit: z.number().default(500) }))
+      .query(async ({ ctx, input }) => {
+        const data = await getOcorrenciasByUserId(ctx.user.id, input.limit, 0);
+        return data.map(o => ({
+          id: o.id,
+          titulo: o.titulo,
+          descricao: (o.descricao || '').substring(0, 200),
+          tipo: o.tipo || '',
+          urgencia: o.urgencia || '',
+          status: o.status || '',
+          responsavel: o.responsavel || '',
+          dataAbertura: o.dataAbertura ? new Date(o.dataAbertura).toLocaleDateString('pt-PT') : '',
+          dataResolucao: o.dataResolucao ? new Date(o.dataResolucao).toLocaleDateString('pt-PT') : '',
+        }));
+      }),
+
+    condominios: protectedProcedure
+      .query(async ({ ctx }) => {
+        const data = await getCondominiosByUserId(ctx.user.id);
+        return data.map(c => ({
+          id: c.id,
+          nome: c.nome,
+          endereco: c.endereco || '',
+          cidade: c.cidade || '',
+          codigoPostal: c.codigoPostal || '',
+          email: c.emailCondominio || '',
+          telefone: c.telefonePrincipal || '',
+          fracoes: c.numeroFracoes || 0,
+        }));
+      }),
+
+    tarefas: protectedProcedure
+      .input(z.object({ limit: z.number().default(500) }))
+      .query(async ({ ctx, input }) => {
+        const data = await getTarefasByUserId(ctx.user.id, input.limit, 0);
+        return data.map(t => ({
+          id: t.id,
+          titulo: t.titulo,
+          descricao: (t.descricao || '').substring(0, 200),
+          prioridade: t.prioridade || '',
+          status: t.status || '',
+          dataVencimento: t.dataVencimento ? new Date(t.dataVencimento).toLocaleDateString('pt-PT') : '',
+        }));
+      }),
+
+    // Dashboard stats for charts
+    dashboardStats: protectedProcedure
+      .query(async ({ ctx }) => {
+        const comunicacoes = await getComunicacoesByUserId(ctx.user.id, 500, 0);
+        const ocorrencias = await getOcorrenciasByUserId(ctx.user.id, 500, 0);
+        const tarefas = await getTarefasByUserId(ctx.user.id, 500, 0);
+
+        // Comunicações por mês (últimos 6 meses)
+        const now = new Date();
+        const monthlyComms: { month: string; total: number }[] = [];
+        for (let i = 5; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const monthKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          const monthLabel = d.toLocaleDateString('pt-PT', { month: 'short', year: '2-digit' });
+          const count = comunicacoes.filter(c => {
+            if (!c.dataRecepcao) return false;
+            const cd = new Date(c.dataRecepcao);
+            return cd.getFullYear() === d.getFullYear() && cd.getMonth() === d.getMonth();
+          }).length;
+          monthlyComms.push({ month: monthLabel, total: count });
+        }
+
+        // Ocorrências por tipo
+        const occByType: Record<string, number> = {};
+        ocorrencias.forEach(o => {
+          const tipo = o.tipo || 'outro';
+          occByType[tipo] = (occByType[tipo] || 0) + 1;
+        });
+
+        // Ocorrências por urgência
+        const occByUrgency: Record<string, number> = {};
+        ocorrencias.forEach(o => {
+          const urg = o.urgencia || 'media';
+          occByUrgency[urg] = (occByUrgency[urg] || 0) + 1;
+        });
+
+        // Comunicações por urgência
+        const commByUrgency: Record<string, number> = {};
+        comunicacoes.forEach(c => {
+          const urg = c.urgencia || 'media';
+          commByUrgency[urg] = (commByUrgency[urg] || 0) + 1;
+        });
+
+        // Tarefas por status
+        const tasksByStatus: Record<string, number> = {};
+        tarefas.forEach(t => {
+          const st = t.status || 'aberta';
+          tasksByStatus[st] = (tasksByStatus[st] || 0) + 1;
+        });
+
+        // Comunicações por status
+        const commByStatus: Record<string, number> = {};
+        comunicacoes.forEach(c => {
+          const st = c.status || 'nao_lido';
+          commByStatus[st] = (commByStatus[st] || 0) + 1;
+        });
+
+        return {
+          monthlyComms,
+          occByType: Object.entries(occByType).map(([name, value]) => ({ name, value })),
+          occByUrgency: Object.entries(occByUrgency).map(([name, value]) => ({ name, value })),
+          commByUrgency: Object.entries(commByUrgency).map(([name, value]) => ({ name, value })),
+          tasksByStatus: Object.entries(tasksByStatus).map(([name, value]) => ({ name, value })),
+          commByStatus: Object.entries(commByStatus).map(([name, value]) => ({ name, value })),
+          totals: {
+            comunicacoes: comunicacoes.length,
+            ocorrencias: ocorrencias.length,
+            tarefas: tarefas.length,
+            ocorrenciasAbertas: ocorrencias.filter(o => o.status === 'aberta' || o.status === 'em_progresso').length,
+            tarefasPendentes: tarefas.filter(t => t.status === 'aberta' || t.status === 'em_progresso').length,
+            comunicacoesNaoLidas: comunicacoes.filter(c => c.status === 'nao_lido').length,
+          },
+        };
+      }),
+  }),
 
   // Improxy Integration
   improxy: improxyRouterV3,

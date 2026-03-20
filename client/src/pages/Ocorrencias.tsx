@@ -20,7 +20,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { AlertCircle, Plus } from "lucide-react";
+import { AlertCircle, Plus, Download } from "lucide-react";
+import { exportToCsv } from "@/lib/exportCsv";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
@@ -113,13 +114,27 @@ export default function Ocorrencias() {
             Gerencie problemas e incidentes nos condomínios
           </p>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="mr-2 h-4 w-4" />
-              Nova Ocorrência
-            </Button>
-          </DialogTrigger>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => {
+            if (!ocorrencias || ocorrencias.length === 0) { toast.info("Sem dados para exportar"); return; }
+            exportToCsv("ocorrencias", ocorrencias.map(o => ({
+              Titulo: o.titulo, Descricao: (o.descricao || '').substring(0, 200),
+              Tipo: o.tipo || '', Urgencia: o.urgencia || '', Status: o.status || '',
+              Responsavel: o.responsavel || '',
+              DataAbertura: o.dataAbertura ? new Date(o.dataAbertura).toLocaleDateString('pt-PT') : '',
+            })));
+            toast.success("CSV exportado com sucesso");
+          }}>
+            <Download className="mr-2 h-4 w-4" />
+            Exportar CSV
+          </Button>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="mr-2 h-4 w-4" />
+                Nova Ocorrencia
+              </Button>
+            </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Criar Nova Ocorrência</DialogTitle>
@@ -206,7 +221,8 @@ export default function Ocorrencias() {
               </div>
             </form>
           </DialogContent>
-        </Dialog>
+          </Dialog>
+        </div>
       </div>
 
       {/* Ocorrências List */}
