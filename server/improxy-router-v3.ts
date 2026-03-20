@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { protectedProcedure, router } from './_core/trpc';
-import { syncImproxyWithPlaywright } from './improxy-playwright';
+import { syncImproxyWithAxios } from './improxy-axios';
 import { invokeLLM } from './_core/llm';
 
 export const improxyRouterV3 = router({
@@ -13,7 +13,7 @@ export const improxyRouterV3 = router({
     )
     .mutation(async ({ input }) => {
       try {
-        const result = await syncImproxyWithPlaywright(input.email, input.password);
+        const result = await syncImproxyWithAxios(input.email, input.password);
         
         if (!result.success) {
           return {
