@@ -122,3 +122,19 @@
 - [x] Implement Improxy v2 helper with cookie jar
 - [x] Create Gmail router v2 with retry logic
 - [x] Create SyncDashboard page with monitoring
+
+
+## URGENT: Login & OAuth Implementation
+- [ ] Implement Google OAuth login flow
+- [ ] Create login page with Gmail button
+- [ ] Store Google OAuth tokens securely
+- [ ] Create setup wizard for initial configuration
+- [ ] Add Gmail permission scopes (read emails, manage labels)
+- [ ] Test OAuth flow end-to-end
+
+## Manus 1.6 Max Features to Implement
+- [ ] Generate PDF reports with Manus 1.6 Max
+- [ ] Create video presentations for assemblies
+- [ ] Implement advanced notifications
+- [ ] Create data visualizations and charts
+- [ ] Generate automated insights with LLM
