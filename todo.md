@@ -113,8 +113,12 @@
 
 
 ## Critical Issues to Fix
-- [ ] Fix Gmail sync not working - debug OAuth token retrieval
-- [ ] Fix Improxy sync not working - debug web scraper
-- [ ] Implement proper error handling and retry logic for both syncs
-- [ ] Add sync status monitoring and logging
-- [ ] Create sync health dashboard
+- [x] Fix Gmail sync not working - debug OAuth token retrieval
+- [x] Fix Improxy sync not working - debug web scraper
+- [x] Implement proper error handling and retry logic for both syncs
+- [x] Add sync status monitoring and logging
+- [x] Create sync health dashboard
+- [x] Implement Gmail v2 helper with base64url decode
+- [x] Implement Improxy v2 helper with cookie jar
+- [x] Create Gmail router v2 with retry logic
+- [x] Create SyncDashboard page with monitoring
