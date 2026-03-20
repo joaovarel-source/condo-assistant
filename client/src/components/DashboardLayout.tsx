@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { LayoutDashboard, LogOut, PanelLeft, Mail, MessageSquare, AlertCircle, Database, Lightbulb, PenTool } from "lucide-react";
+import { LayoutDashboard, LogOut, PanelLeft, Mail, MessageSquare, AlertCircle, Database, Lightbulb, PenTool, Activity } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -35,6 +35,7 @@ const menuItems = [
   { icon: PenTool, label: "Redigir", path: "/editor-comunicacoes" },
   { icon: Mail, label: "Gmail", path: "/gmail-sync" },
   { icon: Database, label: "Improxy", path: "/improxy-sync" },
+  { icon: Activity, label: "Sincronizacao", path: "/sync-dashboard" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";

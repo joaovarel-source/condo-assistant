@@ -2,6 +2,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import DashboardLayout from "./components/DashboardLayout";
 import NotFound from "@/pages/NotFound";
+import SyncDashboard from "@/pages/SyncDashboard";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -24,6 +25,7 @@ function Router() {
       <Route path={"/improxy-sync"} component={ImproxySyncPage} />
       <Route path={"/propostas-decisao"} component={PropostasDecisao} />
       <Route path={"/editor-comunicacoes"} component={EditorComunicacoes} />
+      <Route path={"/sync-dashboard"} component={SyncDashboard} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
