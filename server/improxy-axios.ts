@@ -10,26 +10,88 @@ interface SyncLog {
   details?: unknown;
 }
 
-class ImproxyAxiosHelper {
-  private client: AxiosInstance;
+interface ImproxyCondominium {
+  id: number;
+  code: string;
+  name: string;
+  vatNumber: string;
+  isPremiumCondominium: boolean;
+  address?: {
+    address: string;
+    boxNumber: string;
+    zipCode: string;
+    zipLocation: string;
+  };
+  managers?: Array<{
+    id: number;
+    name: string;
+    contacts: Array<{
+      typeId: number;
+      contact: string;
+      isMain: boolean;
+    }>;
+  }>;
+}
+
+interface ImproxyOccurrence {
+  id: number;
+  subsidiary_id: number;
+  internal_sequential_number: number;
+  condominium_id: number;
+  subject: string;
+  description: string;
+  start_date: string;
+  close_date: string | null;
+  reported_by: Array<{
+    entity_id: number;
+    name: string;
+    email: string;
+    cell_phone: string;
+    tags: string[];
+  }>;
+  assigned_to: Array<{
+    entity_id: number;
+    name: string;
+    email: string;
+    cell_phone: string;
+    tags: string[];
+  }>;
+  type_id: number;
+  type_description: string;
+  equipment_id: number | null;
+  equipment_name: string | null;
+  intervention_obs: string | null;
+  intervention_type: number | null;
+  intervention_start_date: string | null;
+  intervention_close_date: string | null;
+  conclude_until_date: string | null;
+  attachments: unknown[];
+  zone: unknown;
+}
+
+class ImproxyClient {
+  private handlerClient: AxiosInstance;
+  private apiClient: AxiosInstance | null = null;
   private cookieJar: CookieJar;
   private logs: SyncLog[] = [];
   private baseUrl = 'https://admin1.improxy.com';
+  private apiUrl = 'https://adminapi.improxy.com';
+  private apiToken: string | null = null;
 
   constructor() {
     this.cookieJar = new CookieJar();
-    this.client = wrapper(
+    this.handlerClient = wrapper(
       axios.create({
         baseURL: this.baseUrl,
         jar: this.cookieJar,
         withCredentials: true,
         timeout: 30000,
         headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-          'Accept-Language': 'pt-PT,pt;q=0.9,en;q=0.8',
-          'Connection': 'keep-alive',
-          'Upgrade-Insecure-Requests': '1',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+          'Accept': 'application/json, text/javascript, */*; q=0.01',
+          'Accept-Language': 'pt-PT,pt;q=0.9,en-US;q=0.8,en;q=0.7',
+          'X-Requested-With': 'XMLHttpRequest',
+          'Referer': 'https://admin1.improxy.com/',
         },
       })
     );
@@ -44,70 +106,114 @@ class ImproxyAxiosHelper {
       details,
     };
     this.logs.push(log);
-    console.log(`[${action}] ${status.toUpperCase()}: ${message}`);
+    console.log(`[Improxy][${action}] ${status.toUpperCase()}: ${message}`);
   }
 
-  async loginToImproxy(email: string, password: string): Promise<boolean> {
+  /**
+   * Login no Improxy usando o fluxo correto:
+   * 1. GET / -> Obter cookie ASP.NET_SessionId
+   * 2. GET /App_Modules/core/login/handlers/login.ashx?action=0 -> Login com token JSON
+   * 3. GET /App_Modules/core/login/handlers/login.ashx?action=1 -> Setup (obter redirect URL)
+   * 4. GET /default.aspx -> Entrar na aplicação e obter CoreApiToken
+   */
+  async login(email: string, password: string): Promise<boolean> {
     try {
-      this.addLog('Login', 'success', 'Iniciando login no Improxy');
-
-      // 1. Fazer GET para obter a página de login e possíveis tokens CSRF
-      this.addLog('Login', 'success', 'Obtendo página de login');
-      const loginPageResponse = await this.client.get('/', {
-        validateStatus: () => true, // Aceitar qualquer status
-      });
-
-      this.addLog('Login', 'success', `Status da página de login: ${loginPageResponse.status}`);
-
-      // Extrair CSRF token se existir
-      let csrfToken = '';
-      const csrfMatch = loginPageResponse.data.match(/csrf["\']?\s*:\s*["\']([^"\']+)/i);
-      if (csrfMatch) {
-        csrfToken = csrfMatch[1];
-        this.addLog('Login', 'success', `CSRF token encontrado: ${csrfToken.substring(0, 20)}...`);
-      }
-
-      // 2. Tentar fazer login com form-encoded
-      this.addLog('Login', 'success', 'Enviando credenciais de login');
+      this.addLog('Login', 'success', 'Passo 1: Obtendo cookie de sessão...');
       
-      const loginData = new URLSearchParams();
-      loginData.append('email', email);
-      loginData.append('password', password);
-      if (csrfToken) {
-        loginData.append('csrf', csrfToken);
-      }
-
-      const loginResponse = await this.client.post('/App_Modules/core/login/login.php', loginData, {
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        validateStatus: () => true,
-        maxRedirects: 10,
-      });
-
-      this.addLog('Login', 'success', `Resposta de login: ${loginResponse.status}`);
-
-      // 3. Verificar se login foi bem-sucedido
-      const finalUrl = loginResponse.request?.res?.responseUrl || loginResponse.config.url;
-      this.addLog('Login', 'success', `URL final: ${finalUrl}`);
-
-      // Fazer GET para verificar se está autenticado
-      const verifyResponse = await this.client.get('/', {
+      // Step 1: Get session cookie
+      await this.handlerClient.get('/', {
+        headers: { 'Accept': 'text/html', 'X-Requested-With': undefined },
         validateStatus: () => true,
       });
+      this.addLog('Login', 'success', 'Cookie de sessão obtido');
 
-      const isLoggedIn = 
-        !verifyResponse.data.includes('login') &&
-        !verifyResponse.data.includes('password') &&
-        verifyResponse.data.includes('condominio');
+      // Step 2: Login with token JSON via GET
+      this.addLog('Login', 'success', 'Passo 2: Enviando credenciais...');
+      const token = {
+        Type: 0,
+        Culture: 'pt-PT',
+        Guid: '',
+        Company: '',
+        UserName: email,
+        Password: password,
+        ExpireDate: null,
+        Link: null,
+        Error: 0,
+        PageTitle: '',
+        KeepToken: false,
+        UserID: 0,
+        FeedBackUrl: null,
+        Default: '',
+        RedirectUrl: '',
+        Retry: 2,
+        UserNameRecover: '',
+      };
 
-      if (isLoggedIn) {
-        this.addLog('Login', 'success', 'Login bem-sucedido!');
-        return true;
-      } else {
-        this.addLog('Login', 'error', 'Login falhou - página de login ainda visível');
+      const loginResp = await this.handlerClient.get(
+        '/App_Modules/core/login/handlers/login.ashx',
+        {
+          params: {
+            action: '0',
+            checkmultiaccess: 'true',
+            closesession: 'true',
+            token: JSON.stringify(token),
+            is_deco: 'false',
+            screen_width: '1920',
+          },
+          validateStatus: () => true,
+        }
+      );
+
+      const loginData = loginResp.data;
+      if (!loginData?.success) {
+        this.addLog('Login', 'error', 'Login falhou - credenciais inválidas', loginData);
         return false;
       }
+      this.addLog('Login', 'success', 'Credenciais aceites!');
+
+      // Step 3: Setup - get redirect URL
+      this.addLog('Login', 'success', 'Passo 3: Obtendo URL de redirecionamento...');
+      const setupResp = await this.handlerClient.get(
+        '/App_Modules/core/login/handlers/login.ashx',
+        { params: { action: '1' }, validateStatus: () => true }
+      );
+      
+      const setupData = setupResp.data;
+      if (!setupData?.success) {
+        this.addLog('Login', 'error', 'Setup falhou', setupData);
+        return false;
+      }
+      this.addLog('Login', 'success', `URL de redirecionamento: ${setupData.url}`);
+
+      // Step 4: Navigate to app and extract CoreApiToken
+      this.addLog('Login', 'success', 'Passo 4: Entrando na aplicação...');
+      const appResp = await this.handlerClient.get(`/${setupData.url}`, {
+        headers: { 'Accept': 'text/html', 'X-Requested-With': undefined },
+        validateStatus: () => true,
+      });
+
+      // Extract CoreApiToken from page HTML
+      const tokenMatch = appResp.data?.match(/"CoreApiToken":"([^"]+)"/);
+      if (tokenMatch) {
+        this.apiToken = tokenMatch[1];
+        this.addLog('Login', 'success', 'CoreApiToken extraído com sucesso!');
+        
+        // Create API client with JWT token
+        this.apiClient = axios.create({
+          baseURL: this.apiUrl,
+          timeout: 30000,
+          headers: {
+            'Authorization': `Bearer ${this.apiToken}`,
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+          },
+        });
+      } else {
+        this.addLog('Login', 'warning', 'CoreApiToken não encontrado - usar apenas handler API');
+      }
+
+      this.addLog('Login', 'success', 'Login completo com sucesso!');
+      return true;
 
     } catch (error) {
       this.addLog('Login', 'error', `Erro durante login: ${error instanceof Error ? error.message : String(error)}`);
@@ -115,55 +221,28 @@ class ImproxyAxiosHelper {
     }
   }
 
-  async getCondominios(): Promise<any[]> {
+  /**
+   * Obter lista de condomínios via REST API
+   */
+  async getCondominios(): Promise<ImproxyCondominium[]> {
     try {
-      this.addLog('GetCondominios', 'success', 'Obtendo lista de condomínios');
+      this.addLog('GetCondominios', 'success', 'Obtendo lista de condomínios via REST API...');
 
-      const response = await this.client.get('/', {
-        validateStatus: () => true,
-      });
-
-      // Extrair condomínios da página HTML
-      const condominios: any[] = [];
-      
-      // Padrão 1: Links com href contendo condominio
-      const condominioLinks = response.data.match(/href=["\']([^"\']*condominio[^"\']*)["\'][^>]*>([^<]+)</gi);
-      if (condominioLinks) {
-        condominioLinks.forEach((link: string) => {
-          const match = link.match(/href=["\']([^"\']*)["\'][^>]*>([^<]+)/i);
-          if (match) {
-            const href = match[1];
-            const nome = match[2].trim();
-            const idMatch = href.match(/id[=\/](\d+)|condominio[=\/](\d+)/i);
-            const id = idMatch ? (idMatch[1] || idMatch[2]) : href;
-            
-            if (nome && nome.length > 0 && nome.length < 200) {
-              condominios.push({ id, nome, href });
-            }
-          }
-        });
+      if (!this.apiClient) {
+        this.addLog('GetCondominios', 'error', 'API client não inicializado - faça login primeiro');
+        return [];
       }
 
-      // Padrão 2: Tabelas com condomínios
-      const tableRows = response.data.match(/<tr[^>]*>[\s\S]*?<\/tr>/gi);
-      if (tableRows && condominios.length === 0) {
-        tableRows.forEach((row: string) => {
-          const cells = row.match(/<td[^>]*>([^<]*)<\/td>/gi);
-          if (cells && cells.length > 0) {
-            const nome = cells[0].replace(/<[^>]*>/g, '').trim();
-            if (nome && nome.length > 0 && nome.length < 200 && !nome.includes('login')) {
-              condominios.push({
-                id: `cond-${condominios.length}`,
-                nome,
-                href: '',
-              });
-            }
-          }
-        });
+      const resp = await this.apiClient.get('/api/gecond/condominiums');
+      const condominios = resp.data;
+
+      if (Array.isArray(condominios)) {
+        this.addLog('GetCondominios', 'success', `${condominios.length} condomínios encontrados`);
+        return condominios;
       }
 
-      this.addLog('GetCondominios', 'success', `${condominios.length} condomínios encontrados`);
-      return condominios;
+      this.addLog('GetCondominios', 'warning', 'Resposta inesperada da API', condominios);
+      return [];
 
     } catch (error) {
       this.addLog('GetCondominios', 'error', `Erro ao obter condomínios: ${error instanceof Error ? error.message : String(error)}`);
@@ -171,76 +250,67 @@ class ImproxyAxiosHelper {
     }
   }
 
-  async getFracoes(condominioId: string): Promise<any[]> {
+  /**
+   * Obter detalhes completos de um condomínio via REST API
+   */
+  async getCondominioDetails(condominioId: number): Promise<ImproxyCondominium | null> {
     try {
-      this.addLog('GetFracoes', 'success', `Obtendo frações para condomínio ${condominioId}`);
+      if (!this.apiClient) return null;
 
-      const response = await this.client.get(`/?id=${condominioId}`, {
-        validateStatus: () => true,
-      });
-
-      const fracoes: any[] = [];
-      
-      // Extrair frações da página
-      const fractionRows = response.data.match(/<tr[^>]*>[\s\S]*?<\/tr>/gi);
-      if (fractionRows) {
-        fractionRows.forEach((row: string) => {
-          const cells = row.match(/<td[^>]*>([^<]*)<\/td>/gi);
-          if (cells && cells.length > 0) {
-            const numero = cells[0].replace(/<[^>]*>/g, '').trim();
-            if (numero && numero.length > 0 && numero.length < 50) {
-              fracoes.push({
-                numero,
-                condominio_id: condominioId,
-              });
-            }
-          }
-        });
-      }
-
-      this.addLog('GetFracoes', 'success', `${fracoes.length} frações encontradas`);
-      return fracoes;
+      const resp = await this.apiClient.get(`/api/gecond/condominiums/${condominioId}`);
+      return resp.data;
 
     } catch (error) {
-      this.addLog('GetFracoes', 'error', `Erro ao obter frações: ${error instanceof Error ? error.message : String(error)}`);
+      this.addLog('GetCondominioDetails', 'error', `Erro ao obter detalhes do condomínio ${condominioId}: ${error instanceof Error ? error.message : String(error)}`);
+      return null;
+    }
+  }
+
+  /**
+   * Obter ocorrências via Handler API
+   */
+  async getOcorrencias(): Promise<ImproxyOccurrence[]> {
+    try {
+      this.addLog('GetOcorrencias', 'success', 'Obtendo ocorrências via Handler API...');
+
+      const resp = await this.handlerClient.get(
+        '/App_Modules/applications/control_panel/maintenance/occurrences/handlers/occurrences.ashx',
+        { params: { action: '3' }, validateStatus: () => true }
+      );
+
+      const data = resp.data;
+      if (data?.success && Array.isArray(data.occurrences)) {
+        this.addLog('GetOcorrencias', 'success', `${data.occurrences.length} ocorrências encontradas`);
+        return data.occurrences;
+      }
+
+      this.addLog('GetOcorrencias', 'warning', 'Resposta inesperada', data);
+      return [];
+
+    } catch (error) {
+      this.addLog('GetOcorrencias', 'error', `Erro ao obter ocorrências: ${error instanceof Error ? error.message : String(error)}`);
       return [];
     }
   }
 
-  async getOcorrencias(condominioId: string): Promise<any[]> {
+  /**
+   * Obter tipos de ocorrências
+   */
+  async getOccurrenceTypes(): Promise<any[]> {
     try {
-      this.addLog('GetOcorrencias', 'success', `Obtendo ocorrências para condomínio ${condominioId}`);
+      const resp = await this.handlerClient.get(
+        '/App_Modules/applications/control_panel/maintenance/occurrences/handlers/occurrences.ashx',
+        { params: { action: '0' }, validateStatus: () => true }
+      );
 
-      const response = await this.client.get(`/?section=ocorrencias&id=${condominioId}`, {
-        validateStatus: () => true,
-      });
-
-      const ocorrencias: any[] = [];
-      
-      // Extrair ocorrências da página
-      const occurrenceRows = response.data.match(/<tr[^>]*>[\s\S]*?<\/tr>/gi);
-      if (occurrenceRows) {
-        occurrenceRows.forEach((row: string) => {
-          const cells = row.match(/<td[^>]*>([^<]*)<\/td>/gi);
-          if (cells && cells.length > 0) {
-            const titulo = cells[0].replace(/<[^>]*>/g, '').trim();
-            if (titulo && titulo.length > 0 && titulo.length < 200) {
-              ocorrencias.push({
-                titulo,
-                tipo: 'geral',
-                urgencia: 'media',
-                condominio_id: condominioId,
-              });
-            }
-          }
-        });
+      const data = resp.data;
+      if (data?.success && Array.isArray(data.occurrencestypes)) {
+        return data.occurrencestypes;
       }
-
-      this.addLog('GetOcorrencias', 'success', `${ocorrencias.length} ocorrências encontradas`);
-      return ocorrencias;
+      return [];
 
     } catch (error) {
-      this.addLog('GetOcorrencias', 'error', `Erro ao obter ocorrências: ${error instanceof Error ? error.message : String(error)}`);
+      this.addLog('GetOccurrenceTypes', 'error', `Erro: ${error instanceof Error ? error.message : String(error)}`);
       return [];
     }
   }
@@ -254,47 +324,77 @@ class ImproxyAxiosHelper {
       .map(log => `[${log.timestamp}] [${log.action}] ${log.status.toUpperCase()}: ${log.message}`)
       .join('\n');
   }
+
+  getApiToken(): string | null {
+    return this.apiToken;
+  }
 }
 
+/**
+ * Sincronizar todos os dados do Improxy
+ */
 export async function syncImproxyWithAxios(email: string, password: string) {
-  const helper = new ImproxyAxiosHelper();
-  
+  const client = new ImproxyClient();
+
   try {
-    const loginSuccess = await helper.loginToImproxy(email, password);
+    // Step 1: Login
+    const loginSuccess = await client.login(email, password);
     if (!loginSuccess) {
       return {
         success: false,
-        error: 'Login falhou',
-        logs: helper.getLogs(),
+        error: 'Login falhou - verifique as credenciais',
+        logs: client.getLogs(),
+        data: { condominios: [], ocorrencias: [], occurrenceTypes: [] },
       };
     }
 
-    const condominios = await helper.getCondominios();
-    const allFracoes: any[] = [];
-    const allOcorrencias: any[] = [];
+    // Step 2: Get condominiums
+    const condominios = await client.getCondominios();
 
-    for (const cond of condominios) {
-      const fracoes = await helper.getFracoes(cond.id);
-      const ocorrencias = await helper.getOcorrencias(cond.id);
-      
-      allFracoes.push(...fracoes);
-      allOcorrencias.push(...ocorrencias);
+    // Step 3: Get full details for each condominium
+    const condominiosDetails: any[] = [];
+    for (const condo of condominios) {
+      const details = await client.getCondominioDetails(condo.id);
+      if (details) {
+        condominiosDetails.push({
+          ...condo,
+          ...details,
+        });
+      } else {
+        condominiosDetails.push(condo);
+      }
     }
+
+    // Step 4: Get occurrences
+    const ocorrencias = await client.getOcorrencias();
+
+    // Step 5: Get occurrence types
+    const occurrenceTypes = await client.getOccurrenceTypes();
 
     return {
       success: true,
       data: {
-        condominios,
-        fracoes: allFracoes,
-        ocorrencias: allOcorrencias,
+        condominios: condominiosDetails,
+        ocorrencias,
+        occurrenceTypes,
       },
-      logs: helper.getLogs(),
+      logs: client.getLogs(),
+      summary: {
+        totalCondominios: condominiosDetails.length,
+        totalOcorrencias: ocorrencias.length,
+        totalOccurrenceTypes: occurrenceTypes.length,
+        syncDate: new Date().toISOString(),
+      },
     };
+
   } catch (error) {
     return {
       success: false,
       error: String(error),
-      logs: helper.getLogs(),
+      logs: client.getLogs(),
+      data: { condominios: [], ocorrencias: [], occurrenceTypes: [] },
     };
   }
 }
+
+export { ImproxyClient };

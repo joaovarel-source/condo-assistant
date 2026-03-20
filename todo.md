@@ -150,3 +150,16 @@
 - [ ] Implementar scheduler para sincronização automática
 - [ ] Criar dashboard de monitoramento em tempo real
 - [ ] Gerar relatórios PDF/Video com dados (Manus 1.6 Max)
+
+
+## Improxy REST API Discovery (MAJOR BREAKTHROUGH)
+- [x] Descobrir REST API oficial do Improxy (adminapi.improxy.com)
+- [x] Implementar login correto com token JSON via GET
+- [x] Extrair CoreApiToken JWT para acesso à API REST
+- [x] Obter 35 condomínios via /api/gecond/condominiums
+- [x] Obter detalhes completos de cada condomínio (endereço, gestores, etc.)
+- [x] Obter 18 ocorrências via handler API
+- [x] Reescrever improxy-axios.ts com endpoints corretos
+- [x] Reescrever ImproxySyncPage.tsx com tabs, análise IA e logs
+- [x] Atualizar improxy-router-v3.ts com dados corretos
+- [x] Todos os 13 testes passando
