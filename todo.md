@@ -40,12 +40,18 @@
 - [x] Create Gmail Sync page with UI
 - [x] Integrate Gmail sync with sidebar navigation
 - [x] Add email analysis with IA extraction
-- [ ] Add filters by condomínio, type, urgency
-- [ ] Create email detail view
-- [ ] Display extracted information from email content
-- [ ] Add manual categorization override option
 
-## Phase 5: Decision Proposals Module
+## Phase 5: Improxy Integration
+- [x] Create Improxy web scraper helper
+- [x] Implement login and data extraction
+- [x] Create procedures for condominios, fracoes, ocorrencias
+- [x] Create Improxy router with sync procedure
+- [x] Implement email-condominio cross-matching
+- [x] Create Improxy Sync page with UI
+- [x] Integrate Improxy sync with sidebar navigation
+- [x] Add decision proposal generation with LLM
+
+## Phase 6: Decision Proposals Module
 - [ ] Create procedure to analyze patterns in ocorrências
 - [ ] Implement LLM-based decision suggestion engine
 - [ ] Build UI for viewing proposals
