@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { LayoutDashboard, LogOut, PanelLeft, Mail, MessageSquare, AlertCircle, Database } from "lucide-react";
+import { LayoutDashboard, LogOut, PanelLeft, Mail, MessageSquare, AlertCircle, Database, Lightbulb, PenTool } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -29,10 +29,12 @@ import { Button } from "./ui/button";
 
 const menuItems = [
   { icon: LayoutDashboard, label: "Dashboard", path: "/" },
-  { icon: MessageSquare, label: "Comunicações", path: "/comunicacoes" },
-  { icon: AlertCircle, label: "Ocorrências", path: "/ocorrencias" },
-  { icon: Mail, label: "Sincronizar Gmail", path: "/gmail-sync" },
-  { icon: Database, label: "Sincronizar Improxy", path: "/improxy-sync" },
+  { icon: MessageSquare, label: "Comunicacoes", path: "/comunicacoes" },
+  { icon: AlertCircle, label: "Ocorrencias", path: "/ocorrencias" },
+  { icon: Lightbulb, label: "Propostas", path: "/propostas-decisao" },
+  { icon: PenTool, label: "Redigir", path: "/editor-comunicacoes" },
+  { icon: Mail, label: "Gmail", path: "/gmail-sync" },
+  { icon: Database, label: "Improxy", path: "/improxy-sync" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";

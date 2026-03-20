@@ -10,6 +10,8 @@ import Comunicacoes from "./pages/Comunicacoes";
 import Ocorrencias from "./pages/Ocorrencias";
 import GmailSync from "./pages/GmailSync";
 import ImproxySyncPage from "./pages/ImproxySyncPage";
+import PropostasDecisao from "./pages/PropostasDecisao";
+import EditorComunicacoes from "./pages/EditorComunicacoes";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -20,6 +22,8 @@ function Router() {
       <Route path={"/ocorrencias"} component={Ocorrencias} />
       <Route path={"/gmail-sync"} component={GmailSync} />
       <Route path={"/improxy-sync"} component={ImproxySyncPage} />
+      <Route path={"/propostas-decisao"} component={PropostasDecisao} />
+      <Route path={"/editor-comunicacoes"} component={EditorComunicacoes} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

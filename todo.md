@@ -52,19 +52,22 @@
 - [x] Add decision proposal generation with LLM
 
 ## Phase 6: Decision Proposals Module
-- [ ] Create procedure to analyze patterns in ocorrências
-- [ ] Implement LLM-based decision suggestion engine
-- [ ] Build UI for viewing proposals
-- [ ] Add "Accept", "Reject", "Edit" options for proposals
-- [ ] Store decision history and reasoning
+- [x] Create procedure to analyze patterns in ocorrencias
+- [x] Implement LLM-based decision suggestion engine
+- [x] Build UI for viewing proposals
+- [x] Add Accept, Reject, Edit options for proposals
+- [x] Store decision history and reasoning
+- [x] Create Propostas de Decisao page with full workflow
+- [x] Add status tracking (pendente, aceita, rejeitada, em_progresso)
 
-## Phase 6: Communication Editor
-- [ ] Create communication template system
-- [ ] Build email draft editor
-- [ ] Implement LLM-based writing suggestions
-- [ ] Add template selection and customization
-- [ ] Create preview before sending
-- [ ] Implement draft saving and history
+## Phase 7: Communication Editor
+- [x] Create communication template system (3 templates)
+- [x] Build email draft editor
+- [x] Implement LLM-based writing suggestions
+- [x] Add template selection and customization
+- [x] Create preview before sending
+- [x] Implement draft saving and history
+- [x] Create Editor de Comunicacoes page with full workflow
 
 ## Phase 7: Task Management System
 - [ ] Create task creation interface
