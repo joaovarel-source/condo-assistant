@@ -74,11 +74,16 @@ class ImproxyClient {
   private apiClient: AxiosInstance | null = null;
   private cookieJar: CookieJar;
   private logs: SyncLog[] = [];
-  private baseUrl = 'https://admin1.improxy.com';
+  private baseUrl: string;
   private apiUrl = 'https://adminapi.improxy.com';
   private apiToken: string | null = null;
+  private email: string;
+  private password: string;
 
-  constructor() {
+  constructor(baseUrl?: string, email?: string, password?: string) {
+    this.baseUrl = baseUrl || 'https://admin1.improxy.com';
+    this.email = email || '';
+    this.password = password || '';
     this.cookieJar = new CookieJar();
     this.handlerClient = wrapper(
       axios.create({
@@ -116,7 +121,12 @@ class ImproxyClient {
    * 3. GET /App_Modules/core/login/handlers/login.ashx?action=1 -> Setup (obter redirect URL)
    * 4. GET /default.aspx -> Entrar na aplicação e obter CoreApiToken
    */
-  async login(email: string, password: string): Promise<boolean> {
+  async login(emailParam?: string, passwordParam?: string): Promise<{ success: boolean; error?: string }> {
+    const email = emailParam || this.email;
+    const password = passwordParam || this.password;
+    if (!email || !password) {
+      return { success: false, error: 'Email e password são obrigatórios' };
+    }
     try {
       this.addLog('Login', 'success', 'Passo 1: Obtendo cookie de sessão...');
       
@@ -167,7 +177,7 @@ class ImproxyClient {
       const loginData = loginResp.data;
       if (!loginData?.success) {
         this.addLog('Login', 'error', 'Login falhou - credenciais inválidas', loginData);
-        return false;
+        return { success: false, error: 'Credenciais inválidas' };
       }
       this.addLog('Login', 'success', 'Credenciais aceites!');
 
@@ -181,7 +191,7 @@ class ImproxyClient {
       const setupData = setupResp.data;
       if (!setupData?.success) {
         this.addLog('Login', 'error', 'Setup falhou', setupData);
-        return false;
+        return { success: false, error: 'Setup falhou' };
       }
       this.addLog('Login', 'success', `URL de redirecionamento: ${setupData.url}`);
 
@@ -213,11 +223,12 @@ class ImproxyClient {
       }
 
       this.addLog('Login', 'success', 'Login completo com sucesso!');
-      return true;
+      return { success: true };
 
     } catch (error) {
-      this.addLog('Login', 'error', `Erro durante login: ${error instanceof Error ? error.message : String(error)}`);
-      return false;
+      const msg = error instanceof Error ? error.message : String(error);
+      this.addLog('Login', 'error', `Erro durante login: ${msg}`);
+      return { success: false, error: msg };
     }
   }
 
@@ -338,11 +349,11 @@ export async function syncImproxyWithAxios(email: string, password: string) {
 
   try {
     // Step 1: Login
-    const loginSuccess = await client.login(email, password);
-    if (!loginSuccess) {
+    const loginResult = await client.login(email, password);
+    if (!loginResult.success) {
       return {
         success: false,
-        error: 'Login falhou - verifique as credenciais',
+        error: loginResult.error || 'Login falhou - verifique as credenciais',
         logs: client.getLogs(),
         data: { condominios: [], ocorrencias: [], occurrenceTypes: [] },
       };

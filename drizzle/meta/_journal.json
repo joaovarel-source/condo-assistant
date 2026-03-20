@@ -29,6 +29,13 @@
       "when": 1774005639189,
       "tag": "0003_polite_eternals",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1774044044388,
+      "tag": "0004_oval_spot",
+      "breakpoints": true
     }
   ]
 }

@@ -407,3 +407,197 @@ export async function createCategoriaComunicacao(data: {
   const result = await db.insert(categoriasComunicacao).values(data);
   return result;
 }
+
+// ============================================
+// User Settings queries (credenciais encriptadas)
+// ============================================
+
+import { userSettings, syncLog, improxyCondominios, improxyOcorrencias } from "../drizzle/schema";
+
+export async function getUserSetting(userId: number, key: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(userSettings)
+    .where(and(eq(userSettings.userId, userId), eq(userSettings.settingKey, key)))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function setUserSetting(userId: number, key: string, value: string, encrypted = false) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const existing = await getUserSetting(userId, key);
+  if (existing) {
+    await db.update(userSettings)
+      .set({ settingValue: value, encrypted })
+      .where(and(eq(userSettings.userId, userId), eq(userSettings.settingKey, key)));
+  } else {
+    await db.insert(userSettings).values({ userId, settingKey: key, settingValue: value, encrypted });
+  }
+}
+
+export async function deleteUserSetting(userId: number, key: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.delete(userSettings)
+    .where(and(eq(userSettings.userId, userId), eq(userSettings.settingKey, key)));
+}
+
+// ============================================
+// Sync Log queries
+// ============================================
+
+export async function createSyncLogEntry(data: {
+  userId: number;
+  provider: string;
+  status?: 'success' | 'error' | 'partial';
+  totalItems?: number;
+  newItems?: number;
+  updatedItems?: number;
+  errorMessage?: string;
+  details?: any;
+  duration?: number;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.insert(syncLog).values(data);
+}
+
+export async function getSyncLogByUserId(userId: number, provider?: string, limit = 20) {
+  const db = await getDb();
+  if (!db) return [];
+
+  if (provider) {
+    return await db.select().from(syncLog)
+      .where(and(eq(syncLog.userId, userId), eq(syncLog.provider, provider)))
+      .orderBy(desc(syncLog.createdAt))
+      .limit(limit);
+  }
+  return await db.select().from(syncLog)
+    .where(eq(syncLog.userId, userId))
+    .orderBy(desc(syncLog.createdAt))
+    .limit(limit);
+}
+
+export async function getLastSync(userId: number, provider: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(syncLog)
+    .where(and(eq(syncLog.userId, userId), eq(syncLog.provider, provider), eq(syncLog.status, 'success')))
+    .orderBy(desc(syncLog.createdAt))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
+}
+
+// ============================================
+// Improxy Condominios (cached data)
+// ============================================
+
+export async function upsertImproxyCondominio(data: {
+  userId: number;
+  improxyId: number;
+  code?: string;
+  name: string;
+  vatNumber?: string;
+  address?: string;
+  zipCode?: string;
+  city?: string;
+  isPremium?: boolean;
+  managers?: any;
+  rawData?: any;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const existing = await db.select().from(improxyCondominios)
+    .where(and(eq(improxyCondominios.userId, data.userId), eq(improxyCondominios.improxyId, data.improxyId)))
+    .limit(1);
+
+  if (existing.length > 0) {
+    await db.update(improxyCondominios)
+      .set({
+        code: data.code,
+        name: data.name,
+        vatNumber: data.vatNumber,
+        address: data.address,
+        zipCode: data.zipCode,
+        city: data.city,
+        isPremium: data.isPremium,
+        managers: data.managers,
+        rawData: data.rawData,
+      })
+      .where(and(eq(improxyCondominios.userId, data.userId), eq(improxyCondominios.improxyId, data.improxyId)));
+    return existing[0].id;
+  } else {
+    const result = await db.insert(improxyCondominios).values(data);
+    return result[0].insertId;
+  }
+}
+
+export async function getImproxyCondominiosByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(improxyCondominios)
+    .where(eq(improxyCondominios.userId, userId))
+    .orderBy(asc(improxyCondominios.name));
+}
+
+// ============================================
+// Improxy Ocorrencias (cached data)
+// ============================================
+
+export async function upsertImproxyOcorrencia(data: {
+  userId: number;
+  improxyId: number;
+  improxyCondominioId?: number;
+  subject?: string;
+  description?: string;
+  typeDescription?: string;
+  startDate?: Date;
+  closeDate?: Date;
+  reportedBy?: any;
+  rawData?: any;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const existing = await db.select().from(improxyOcorrencias)
+    .where(and(eq(improxyOcorrencias.userId, data.userId), eq(improxyOcorrencias.improxyId, data.improxyId)))
+    .limit(1);
+
+  if (existing.length > 0) {
+    await db.update(improxyOcorrencias)
+      .set({
+        improxyCondominioId: data.improxyCondominioId,
+        subject: data.subject,
+        description: data.description,
+        typeDescription: data.typeDescription,
+        startDate: data.startDate,
+        closeDate: data.closeDate,
+        reportedBy: data.reportedBy,
+        rawData: data.rawData,
+      })
+      .where(and(eq(improxyOcorrencias.userId, data.userId), eq(improxyOcorrencias.improxyId, data.improxyId)));
+    return existing[0].id;
+  } else {
+    const result = await db.insert(improxyOcorrencias).values(data);
+    return result[0].insertId;
+  }
+}
+
+export async function getImproxyOcorrenciasByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(improxyOcorrencias)
+    .where(eq(improxyOcorrencias.userId, userId))
+    .orderBy(desc(improxyOcorrencias.startDate));
+}

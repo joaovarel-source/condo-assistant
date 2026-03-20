@@ -6,39 +6,53 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, Database, CheckCircle2, AlertCircle, Building2, AlertTriangle, FileText, RefreshCw } from "lucide-react";
-import { useState } from "react";
+import { Loader2, Database, CheckCircle2, AlertCircle, Building2, AlertTriangle, FileText, RefreshCw, Save, Key, Shield } from "lucide-react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Streamdown } from "streamdown";
-
-const syncSchema = z.object({
-  email: z.string().email("Email inválido"),
-  password: z.string().min(1, "Senha é obrigatória"),
-});
-
-type SyncInput = z.infer<typeof syncSchema>;
 
 export default function ImproxySyncPage() {
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncResult, setSyncResult] = useState<any>(null);
   const [activeTab, setActiveTab] = useState("overview");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isSavingCreds, setIsSavingCreds] = useState(false);
 
-  const { register, handleSubmit, formState: { errors } } = useForm<SyncInput>({
-    resolver: zodResolver(syncSchema),
-    defaultValues: {
-      email: "",
-      password: "",
+  // Check if credentials are saved
+  const credentialsQuery = trpc.settings.getImproxyCredentials.useQuery();
+
+  // Get cached data
+  const cachedCondominios = trpc.improxyData.condominios.useQuery();
+  const cachedOcorrencias = trpc.improxyData.ocorrencias.useQuery();
+
+  // Sync log
+  const syncLogQuery = trpc.syncLog.list.useQuery({ provider: "improxy", limit: 5 });
+  const lastSyncQuery = trpc.syncLog.lastSync.useQuery({ provider: "improxy" });
+
+  // Save credentials mutation
+  const saveCredsMutation = trpc.settings.saveImproxyCredentials.useMutation({
+    onSuccess: () => {
+      toast.success("Credenciais guardadas com sucesso!");
+      credentialsQuery.refetch();
+      setIsSavingCreds(false);
+    },
+    onError: (error) => {
+      toast.error(`Erro ao guardar credenciais: ${error.message}`);
+      setIsSavingCreds(false);
     },
   });
 
-  const syncMutation = trpc.improxy.sync.useMutation({
+  // Sync mutation (uses saved credentials)
+  const syncMutation = trpc.improxyData.syncNow.useMutation({
     onSuccess: (data) => {
       setSyncResult(data);
       if (data.success) {
-        toast.success(`Sincronização concluída! ${data.summary?.totalCondominios || 0} condomínios e ${data.summary?.totalOcorrencias || 0} ocorrências sincronizados.`);
+        toast.success(`Sincronização concluída! ${data.condominios} condomínios e ${data.ocorrencias} ocorrências.`);
+        cachedCondominios.refetch();
+        cachedOcorrencias.refetch();
+        syncLogQuery.refetch();
+        lastSyncQuery.refetch();
       } else {
         toast.error(`Erro: ${data.error}`);
       }
@@ -50,11 +64,47 @@ export default function ImproxySyncPage() {
     },
   });
 
-  const onSubmit = (data: SyncInput) => {
+  // Legacy sync (for first time with manual credentials)
+  const legacySyncMutation = trpc.improxy.sync.useMutation({
+    onSuccess: (data) => {
+      setSyncResult(data);
+      if (data.success) {
+        toast.success(`Sincronização concluída! ${data.summary?.totalCondominios || 0} condomínios e ${data.summary?.totalOcorrencias || 0} ocorrências.`);
+      } else {
+        toast.error(`Erro: ${data.error}`);
+      }
+      setIsSyncing(false);
+    },
+    onError: (error) => {
+      toast.error(`Erro: ${error.message}`);
+      setIsSyncing(false);
+    },
+  });
+
+  const handleSaveCredentials = () => {
+    if (!email || !password) {
+      toast.error("Preencha o email e a senha");
+      return;
+    }
+    setIsSavingCreds(true);
+    saveCredsMutation.mutate({ email, password });
+  };
+
+  const handleSync = () => {
     setIsSyncing(true);
     setSyncResult(null);
-    syncMutation.mutate(data);
+    if (credentialsQuery.data?.hasCredentials) {
+      syncMutation.mutate();
+    } else if (email && password) {
+      legacySyncMutation.mutate({ email, password });
+    } else {
+      toast.error("Configure as credenciais primeiro");
+      setIsSyncing(false);
+    }
   };
+
+  const hasCredentials = credentialsQuery.data?.hasCredentials;
+  const hasCachedData = (cachedCondominios.data?.length || 0) > 0;
 
   return (
     <div className="space-y-6">
@@ -63,321 +113,371 @@ export default function ImproxySyncPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Sincronização Improxy</h1>
           <p className="text-muted-foreground mt-2">
-            Sincronize condomínios e ocorrências diretamente da API do Improxy
+            Sincronize condomínios e ocorrências diretamente da API REST do Improxy
           </p>
         </div>
-        {syncResult?.success && (
-          <Badge variant="outline" className="text-green-600 border-green-600">
-            <CheckCircle2 className="h-3 w-3 mr-1" />
-            Sincronizado
-          </Badge>
-        )}
+        <div className="flex items-center gap-2">
+          {hasCredentials && (
+            <Badge variant="outline" className="text-green-600 border-green-600">
+              <Key className="h-3 w-3 mr-1" />
+              Credenciais Guardadas
+            </Badge>
+          )}
+          {lastSyncQuery.data && (
+            <Badge variant="outline" className="text-blue-600 border-blue-600">
+              <CheckCircle2 className="h-3 w-3 mr-1" />
+              Última sync: {new Date(lastSyncQuery.data.createdAt).toLocaleString('pt-PT')}
+            </Badge>
+          )}
+        </div>
       </div>
 
-      {/* Login Form */}
+      {/* Credentials Card */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Database className="h-5 w-5" />
+            <Shield className="h-5 w-5" />
             Credenciais do Improxy
           </CardTitle>
           <CardDescription>
-            Insira as suas credenciais do Improxy (admin1.improxy.com) para sincronizar os dados
+            {hasCredentials
+              ? `Credenciais guardadas para ${credentialsQuery.data?.email}. Pode atualizar abaixo.`
+              : "Insira as suas credenciais do Improxy (admin1.improxy.com) para sincronizar os dados"}
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="text-sm font-medium mb-2 block">Email</label>
                 <Input
-                  {...register("email")}
                   type="email"
-                  placeholder="seu.email@gmail.com"
+                  placeholder={hasCredentials ? credentialsQuery.data?.email : "seu.email@gmail.com"}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                 />
-                {errors.email && (
-                  <p className="text-xs text-red-500 mt-1">{errors.email.message}</p>
-                )}
               </div>
               <div>
                 <label className="text-sm font-medium mb-2 block">Senha</label>
                 <Input
-                  {...register("password")}
                   type="password"
-                  placeholder="A sua senha do Improxy"
+                  placeholder={hasCredentials ? "••••••••" : "A sua senha do Improxy"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                 />
-                {errors.password && (
-                  <p className="text-xs text-red-500 mt-1">{errors.password.message}</p>
-                )}
               </div>
             </div>
 
-            <Alert className="border-blue-500/30 bg-blue-500/10">
-              <AlertCircle className="h-4 w-4 text-blue-400" />
-              <AlertDescription className="text-blue-300">
-                As credenciais são usadas apenas para autenticação na API do Improxy. Não são armazenadas permanentemente.
-              </AlertDescription>
-            </Alert>
-
-            <Button
-              type="submit"
-              disabled={isSyncing}
-              className="w-full"
-              size="lg"
-            >
-              {isSyncing ? (
-                <>
+            <div className="flex gap-3">
+              <Button
+                onClick={handleSaveCredentials}
+                disabled={isSavingCreds || !email || !password}
+                variant="outline"
+              >
+                {isSavingCreds ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  A sincronizar... (pode demorar até 2 minutos)
-                </>
-              ) : (
-                <>
-                  <RefreshCw className="mr-2 h-4 w-4" />
-                  Sincronizar Dados do Improxy
-                </>
-              )}
-            </Button>
-          </form>
+                ) : (
+                  <Save className="mr-2 h-4 w-4" />
+                )}
+                Guardar Credenciais
+              </Button>
+
+              <Button
+                onClick={handleSync}
+                disabled={isSyncing || (!hasCredentials && (!email || !password))}
+                className="flex-1"
+                size="lg"
+              >
+                {isSyncing ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    A sincronizar... (pode demorar até 2 minutos)
+                  </>
+                ) : (
+                  <>
+                    <RefreshCw className="mr-2 h-4 w-4" />
+                    {hasCredentials ? "Sincronizar Agora" : "Sincronizar com Credenciais Manuais"}
+                  </>
+                )}
+              </Button>
+            </div>
+
+            {!hasCredentials && (
+              <Alert className="border-blue-500/30 bg-blue-500/10">
+                <AlertCircle className="h-4 w-4 text-blue-400" />
+                <AlertDescription className="text-blue-300">
+                  Guarde as suas credenciais para poder sincronizar automaticamente sem ter de as inserir sempre.
+                </AlertDescription>
+              </Alert>
+            )}
+          </div>
         </CardContent>
       </Card>
 
-      {/* Sync Results */}
-      {syncResult?.success && (
-        <>
-          {/* Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-3">
-                  <div className="p-3 rounded-lg bg-blue-500/10">
-                    <Building2 className="h-6 w-6 text-blue-400" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Condomínios</p>
-                    <p className="text-3xl font-bold">{syncResult.summary?.totalCondominios || 0}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-3">
-                  <div className="p-3 rounded-lg bg-amber-500/10">
-                    <AlertTriangle className="h-6 w-6 text-amber-400" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Ocorrências</p>
-                    <p className="text-3xl font-bold">{syncResult.summary?.totalOcorrencias || 0}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-3">
-                  <div className="p-3 rounded-lg bg-green-500/10">
-                    <FileText className="h-6 w-6 text-green-400" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Tipos de Ocorrência</p>
-                    <p className="text-3xl font-bold">{syncResult.summary?.totalOccurrenceTypes || 0}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Tabs with Data */}
+      {/* Summary Cards - from cached data or sync result */}
+      {(hasCachedData || syncResult?.success) && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Card>
             <CardContent className="pt-6">
-              <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-4">
-                  <TabsTrigger value="overview">Análise IA</TabsTrigger>
-                  <TabsTrigger value="condominios">Condomínios</TabsTrigger>
-                  <TabsTrigger value="ocorrencias">Ocorrências</TabsTrigger>
-                  <TabsTrigger value="logs">Logs</TabsTrigger>
-                </TabsList>
+              <div className="flex items-center gap-3">
+                <div className="p-3 rounded-lg bg-blue-500/10">
+                  <Building2 className="h-6 w-6 text-blue-400" />
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">Condomínios</p>
+                  <p className="text-3xl font-bold">
+                    {syncResult?.condominios || cachedCondominios.data?.length || 0}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-3">
+                <div className="p-3 rounded-lg bg-amber-500/10">
+                  <AlertTriangle className="h-6 w-6 text-amber-400" />
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">Ocorrências</p>
+                  <p className="text-3xl font-bold">
+                    {syncResult?.ocorrencias || cachedOcorrencias.data?.length || 0}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-3">
+                <div className="p-3 rounded-lg bg-green-500/10">
+                  <FileText className="h-6 w-6 text-green-400" />
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">Sincronizações</p>
+                  <p className="text-3xl font-bold">{syncLogQuery.data?.length || 0}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
-                {/* AI Analysis */}
-                <TabsContent value="overview" className="mt-4">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="text-lg">Análise Inteligente</CardTitle>
-                      <CardDescription>Análise automática dos dados sincronizados</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="prose prose-invert max-w-none">
-                        <Streamdown>{syncResult.analysis || "Análise não disponível"}</Streamdown>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </TabsContent>
+      {/* Tabs with Data */}
+      {(hasCachedData || syncResult) && (
+        <Card>
+          <CardContent className="pt-6">
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
+              <TabsList className="grid w-full grid-cols-4">
+                <TabsTrigger value="overview">Resumo</TabsTrigger>
+                <TabsTrigger value="condominios">Condomínios</TabsTrigger>
+                <TabsTrigger value="ocorrencias">Ocorrências</TabsTrigger>
+                <TabsTrigger value="logs">Logs</TabsTrigger>
+              </TabsList>
 
-                {/* Condominiums List */}
-                <TabsContent value="condominios" className="mt-4">
-                  <ScrollArea className="h-[500px]">
-                    <div className="space-y-2">
-                      {syncResult.data?.condominios?.map((condo: any, i: number) => (
-                        <Card key={condo.id || i}>
-                          <CardContent className="py-4">
-                            <div className="flex items-start justify-between">
-                              <div className="space-y-1">
-                                <div className="flex items-center gap-2">
-                                  <Badge variant="outline" className="text-xs">{condo.code}</Badge>
-                                  <h3 className="font-semibold">{condo.name}</h3>
-                                </div>
-                                <p className="text-sm text-muted-foreground">
-                                  NIF: {condo.vatNumber}
-                                </p>
-                                {condo.address && (
-                                  <p className="text-sm text-muted-foreground">
-                                    {condo.address.address} {condo.address.boxNumber}, {condo.address.zipCode} {condo.address.zipLocation}
-                                  </p>
+              {/* Overview */}
+              <TabsContent value="overview" className="mt-4">
+                <div className="space-y-4">
+                  {syncResult?.logs && (
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-lg">Resultado da Última Sincronização</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <ScrollArea className="h-[300px]">
+                          <div className="space-y-1 font-mono text-sm">
+                            {syncResult.logs.map((log: string, i: number) => (
+                              <div
+                                key={i}
+                                className={`py-1 px-2 rounded ${
+                                  log.includes("[OK]") ? "text-green-400 bg-green-500/5" :
+                                  log.includes("[ERROR]") ? "text-red-400 bg-red-500/5" :
+                                  log.includes("[WARN]") ? "text-amber-400 bg-amber-500/5" :
+                                  "text-muted-foreground"
+                                }`}
+                              >
+                                {log}
+                              </div>
+                            ))}
+                          </div>
+                        </ScrollArea>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* Sync History */}
+                  {syncLogQuery.data && syncLogQuery.data.length > 0 && (
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-lg">Histórico de Sincronizações</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-2">
+                          {syncLogQuery.data.map((log: any) => (
+                            <div key={log.id} className="flex items-center justify-between py-2 border-b border-border/50 last:border-0">
+                              <div className="flex items-center gap-2">
+                                {log.status === 'success' ? (
+                                  <CheckCircle2 className="h-4 w-4 text-green-400" />
+                                ) : (
+                                  <AlertCircle className="h-4 w-4 text-red-400" />
                                 )}
-                                {condo.managers && condo.managers.length > 0 && (
-                                  <p className="text-xs text-muted-foreground">
-                                    Gestores: {condo.managers.map((m: any) => m.name).join(', ')}
-                                  </p>
+                                <span className="text-sm">
+                                  {new Date(log.createdAt).toLocaleString('pt-PT')}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                {log.totalItems && (
+                                  <Badge variant="outline" className="text-xs">
+                                    {log.totalItems} items
+                                  </Badge>
+                                )}
+                                <Badge variant={log.status === 'success' ? 'default' : 'destructive'} className="text-xs">
+                                  {log.status === 'success' ? 'Sucesso' : 'Erro'}
+                                </Badge>
+                                {log.duration && (
+                                  <span className="text-xs text-muted-foreground">
+                                    {(log.duration / 1000).toFixed(1)}s
+                                  </span>
                                 )}
                               </div>
-                              <Badge className={condo.isPremiumCondominium ? "bg-amber-500/20 text-amber-400" : "bg-gray-500/20 text-gray-400"}>
-                                {condo.isPremiumCondominium ? "Premium" : "Standard"}
+                            </div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+                </div>
+              </TabsContent>
+
+              {/* Condominiums List */}
+              <TabsContent value="condominios" className="mt-4">
+                <ScrollArea className="h-[500px]">
+                  <div className="space-y-2">
+                    {(cachedCondominios.data || []).map((condo: any) => (
+                      <Card key={condo.id}>
+                        <CardContent className="py-4">
+                          <div className="flex items-start justify-between">
+                            <div className="space-y-1">
+                              <div className="flex items-center gap-2">
+                                <Badge variant="outline" className="text-xs">{condo.code}</Badge>
+                                <h3 className="font-semibold">{condo.name}</h3>
+                              </div>
+                              {condo.vatNumber && (
+                                <p className="text-sm text-muted-foreground">NIF: {condo.vatNumber}</p>
+                              )}
+                              {condo.address && (
+                                <p className="text-sm text-muted-foreground">
+                                  {condo.address}{condo.zipCode ? `, ${condo.zipCode}` : ''}{condo.city ? ` ${condo.city}` : ''}
+                                </p>
+                              )}
+                            </div>
+                            <Badge className={condo.isPremium ? "bg-amber-500/20 text-amber-400" : "bg-gray-500/20 text-gray-400"}>
+                              {condo.isPremium ? "Premium" : "Standard"}
+                            </Badge>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                    {(!cachedCondominios.data || cachedCondominios.data.length === 0) && (
+                      <div className="text-center py-8 text-muted-foreground">
+                        <Database className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                        <p>Nenhum condomínio sincronizado. Clique em "Sincronizar Agora".</p>
+                      </div>
+                    )}
+                  </div>
+                </ScrollArea>
+              </TabsContent>
+
+              {/* Occurrences List */}
+              <TabsContent value="ocorrencias" className="mt-4">
+                <ScrollArea className="h-[500px]">
+                  <div className="space-y-2">
+                    {(cachedOcorrencias.data || []).map((occ: any) => (
+                      <Card key={occ.id}>
+                        <CardContent className="py-4">
+                          <div className="space-y-2">
+                            <div className="flex items-start justify-between">
+                              <div>
+                                <h3 className="font-semibold">{occ.subject}</h3>
+                                <p className="text-sm text-muted-foreground line-clamp-2">{occ.description}</p>
+                              </div>
+                              <Badge variant="outline" className="text-xs shrink-0">
+                                {occ.typeDescription || "Geral"}
                               </Badge>
                             </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                    </div>
-                  </ScrollArea>
-                </TabsContent>
-
-                {/* Occurrences List */}
-                <TabsContent value="ocorrencias" className="mt-4">
-                  <ScrollArea className="h-[500px]">
-                    <div className="space-y-2">
-                      {syncResult.data?.ocorrencias?.map((occ: any, i: number) => (
-                        <Card key={occ.id || i}>
-                          <CardContent className="py-4">
-                            <div className="space-y-2">
-                              <div className="flex items-start justify-between">
-                                <div>
-                                  <h3 className="font-semibold">{occ.subject}</h3>
-                                  <p className="text-sm text-muted-foreground">{occ.description}</p>
-                                </div>
-                                <Badge className={occ.close_date ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"}>
-                                  {occ.close_date ? "Fechada" : "Aberta"}
-                                </Badge>
-                              </div>
-                              <div className="flex gap-4 text-xs text-muted-foreground">
-                                <span>Tipo: {occ.type_description || "N/A"}</span>
-                                <span>Início: {occ.start_date ? new Date(occ.start_date).toLocaleDateString('pt-PT') : "N/A"}</span>
-                                {occ.reported_by && occ.reported_by.length > 0 && (
-                                  <span>Reportado por: {occ.reported_by.map((r: any) => r.name).join(', ')}</span>
-                                )}
-                                <span>Condomínio ID: {occ.condominium_id}</span>
-                              </div>
+                            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                              {occ.startDate && (
+                                <span>Início: {new Date(occ.startDate).toLocaleDateString('pt-PT')}</span>
+                              )}
+                              {occ.closeDate && (
+                                <span>Fecho: {new Date(occ.closeDate).toLocaleDateString('pt-PT')}</span>
+                              )}
+                              {occ.reportedBy && (
+                                <span>Reportado por: {occ.reportedBy}</span>
+                              )}
                             </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                      {(!syncResult.data?.ocorrencias || syncResult.data.ocorrencias.length === 0) && (
-                        <p className="text-center text-muted-foreground py-8">Nenhuma ocorrência encontrada</p>
-                      )}
-                    </div>
-                  </ScrollArea>
-                </TabsContent>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                    {(!cachedOcorrencias.data || cachedOcorrencias.data.length === 0) && (
+                      <div className="text-center py-8 text-muted-foreground">
+                        <AlertTriangle className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                        <p>Nenhuma ocorrência sincronizada. Clique em "Sincronizar Agora".</p>
+                      </div>
+                    )}
+                  </div>
+                </ScrollArea>
+              </TabsContent>
 
-                {/* Logs */}
-                <TabsContent value="logs" className="mt-4">
-                  <ScrollArea className="h-[500px]">
-                    <div className="space-y-1 font-mono text-xs">
-                      {syncResult.logs?.map((log: any, i: number) => (
+              {/* Logs */}
+              <TabsContent value="logs" className="mt-4">
+                <ScrollArea className="h-[500px]">
+                  {syncResult?.logs ? (
+                    <div className="space-y-1 font-mono text-sm">
+                      {syncResult.logs.map((log: string, i: number) => (
                         <div
                           key={i}
-                          className={`p-2 rounded ${
-                            log.status === 'error' ? 'bg-red-500/10 text-red-400' :
-                            log.status === 'warning' ? 'bg-amber-500/10 text-amber-400' :
-                            'bg-green-500/10 text-green-400'
+                          className={`py-1 px-2 rounded ${
+                            log.includes("[OK]") ? "text-green-400 bg-green-500/5" :
+                            log.includes("[ERROR]") ? "text-red-400 bg-red-500/5" :
+                            log.includes("[WARN]") ? "text-amber-400 bg-amber-500/5" :
+                            "text-muted-foreground"
                           }`}
                         >
-                          [{log.timestamp}] [{log.action}] {log.status.toUpperCase()}: {log.message}
+                          {log}
                         </div>
                       ))}
                     </div>
-                  </ScrollArea>
-                </TabsContent>
-              </Tabs>
-            </CardContent>
-          </Card>
-        </>
-      )}
-
-      {/* Error Result */}
-      {syncResult && !syncResult.success && (
-        <Card>
-          <CardContent className="pt-6">
-            <Alert className="border-red-500/30 bg-red-500/10">
-              <AlertCircle className="h-4 w-4 text-red-400" />
-              <AlertDescription className="text-red-300">
-                {syncResult.error || "Erro desconhecido durante a sincronização"}
-              </AlertDescription>
-            </Alert>
-            {syncResult.logs && syncResult.logs.length > 0 && (
-              <div className="mt-4">
-                <h3 className="text-sm font-medium mb-2">Logs de Diagnóstico:</h3>
-                <ScrollArea className="h-[200px]">
-                  <div className="space-y-1 font-mono text-xs">
-                    {syncResult.logs.map((log: any, i: number) => (
-                      <div
-                        key={i}
-                        className={`p-2 rounded ${
-                          log.status === 'error' ? 'bg-red-500/10 text-red-400' :
-                          log.status === 'warning' ? 'bg-amber-500/10 text-amber-400' :
-                          'bg-green-500/10 text-green-400'
-                        }`}
-                      >
-                        [{log.action}] {log.status.toUpperCase()}: {log.message}
-                      </div>
-                    ))}
-                  </div>
+                  ) : (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <FileText className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                      <p>Execute uma sincronização para ver os logs.</p>
+                    </div>
+                  )}
                 </ScrollArea>
-              </div>
-            )}
+              </TabsContent>
+            </Tabs>
           </CardContent>
         </Card>
       )}
 
-      {/* How It Works */}
-      {!syncResult && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Como Funciona</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4 text-sm text-muted-foreground">
-            <p>
-              A sincronização do Improxy utiliza a <strong className="text-foreground">API REST oficial</strong> do Improxy
-              para extrair dados de forma segura e eficiente. O processo segue 4 passos:
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 border rounded-lg space-y-2">
-                <h4 className="font-medium text-foreground">1. Autenticação</h4>
-                <p>Login seguro no Improxy com as suas credenciais para obter token de acesso à API.</p>
-              </div>
-              <div className="p-4 border rounded-lg space-y-2">
-                <h4 className="font-medium text-foreground">2. Extração de Dados</h4>
-                <p>Obtém lista completa de condomínios, detalhes e ocorrências via API REST.</p>
-              </div>
-              <div className="p-4 border rounded-lg space-y-2">
-                <h4 className="font-medium text-foreground">3. Análise Inteligente</h4>
-                <p>IA analisa os dados e identifica problemas urgentes, padrões e recomendações.</p>
-              </div>
-              <div className="p-4 border rounded-lg space-y-2">
-                <h4 className="font-medium text-foreground">4. Apresentação</h4>
-                <p>Dados organizados por condomínio, ocorrência e tipo, com análise executiva.</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      {/* Error Display */}
+      {syncResult && !syncResult.success && (
+        <Alert className="border-red-500/30 bg-red-500/10">
+          <AlertCircle className="h-4 w-4 text-red-400" />
+          <AlertDescription className="text-red-300">
+            <strong>Erro na sincronização:</strong> {syncResult.error}
+            {syncResult.logs && (
+              <details className="mt-2">
+                <summary className="cursor-pointer text-sm">Ver logs detalhados</summary>
+                <pre className="mt-2 text-xs whitespace-pre-wrap">
+                  {syncResult.logs.join('\n')}
+                </pre>
+              </details>
+            )}
+          </AlertDescription>
+        </Alert>
       )}
     </div>
   );

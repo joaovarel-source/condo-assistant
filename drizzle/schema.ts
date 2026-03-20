@@ -258,3 +258,89 @@ export const oauthTokens = mysqlTable("oauthTokens", {
 
 export type OAuthToken = typeof oauthTokens.$inferSelect;
 export type InsertOAuthToken = typeof oauthTokens.$inferInsert;
+
+/**
+ * Configurações do Utilizador (User Settings)
+ * Armazena credenciais encriptadas e preferências de sincronização
+ */
+export const userSettings = mysqlTable("userSettings", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  settingKey: varchar("settingKey", { length: 100 }).notNull(),
+  settingValue: text("settingValue"),
+  encrypted: boolean("encrypted").default(false),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type UserSetting = typeof userSettings.$inferSelect;
+export type InsertUserSetting = typeof userSettings.$inferInsert;
+
+/**
+ * Registo de Sincronizações (Sync Log)
+ * Rastreia todas as sincronizações realizadas
+ */
+export const syncLog = mysqlTable("syncLog", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  provider: varchar("provider", { length: 50 }).notNull(), // 'gmail', 'improxy'
+  status: mysqlEnum("status", ["success", "error", "partial"]).default("success"),
+  totalItems: int("totalItems").default(0),
+  newItems: int("newItems").default(0),
+  updatedItems: int("updatedItems").default(0),
+  errorMessage: text("errorMessage"),
+  details: json("details"),
+  duration: int("duration"), // milliseconds
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type SyncLogEntry = typeof syncLog.$inferSelect;
+export type InsertSyncLogEntry = typeof syncLog.$inferInsert;
+
+/**
+ * Dados do Improxy (cached data from Improxy API)
+ * Armazena dados sincronizados do Improxy para acesso rápido
+ */
+export const improxyCondominios = mysqlTable("improxyCondominios", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  improxyId: int("improxyId").notNull(),
+  code: varchar("code", { length: 50 }),
+  name: varchar("name", { length: 500 }).notNull(),
+  vatNumber: varchar("vatNumber", { length: 50 }),
+  address: text("address"),
+  zipCode: varchar("zipCode", { length: 20 }),
+  city: varchar("city", { length: 100 }),
+  isPremium: boolean("isPremium").default(false),
+  managers: json("managers"),
+  rawData: json("rawData"),
+  localCondominioId: int("localCondominioId"), // link to condominios table
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type ImproxyCondominio = typeof improxyCondominios.$inferSelect;
+export type InsertImproxyCondominio = typeof improxyCondominios.$inferInsert;
+
+/**
+ * Ocorrências do Improxy (cached occurrences from Improxy API)
+ */
+export const improxyOcorrencias = mysqlTable("improxyOcorrencias", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  improxyId: int("improxyId").notNull(),
+  improxyCondominioId: int("improxyCondominioId"),
+  subject: varchar("subject", { length: 500 }),
+  description: text("description"),
+  typeDescription: varchar("typeDescription", { length: 255 }),
+  startDate: timestamp("startDate"),
+  closeDate: timestamp("closeDate"),
+  reportedBy: json("reportedBy"),
+  rawData: json("rawData"),
+  localOcorrenciaId: int("localOcorrenciaId"), // link to ocorrencias table
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type ImproxyOcorrencia = typeof improxyOcorrencias.$inferSelect;
+export type InsertImproxyOcorrencia = typeof improxyOcorrencias.$inferInsert;

@@ -163,3 +163,14 @@
 - [x] Reescrever ImproxySyncPage.tsx com tabs, análise IA e logs
 - [x] Atualizar improxy-router-v3.ts com dados corretos
 - [x] Todos os 13 testes passando
+
+
+## New Features Requested
+- [x] Guardar credenciais do Improxy na BD (encriptadas) para não pedir sempre
+- [x] Cruzamento automático Gmail + Improxy (associar emails a condomínios)
+- [x] Criar settings.test.ts com 10 testes (32 total passando)
+- [x] Criar tabelas userSettings, syncLog, improxyCondominios, improxyOcorrencias
+- [x] Criar procedimentos settings, syncLog, improxyData, cruzamento
+- [x] Reescrever ImproxySyncPage com credenciais guardadas
+- [ ] Sincronização automática agendada a cada hora (Gmail + Improxy)
+- [ ] Atualizar UI para mostrar status de sincronização automática

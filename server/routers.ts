@@ -26,7 +26,18 @@ import {
   createNotificacao,
   getCategoriasComunicacao,
   createHistoricoAcao,
+  getUserSetting,
+  setUserSetting,
+  deleteUserSetting,
+  createSyncLogEntry,
+  getSyncLogByUserId,
+  getLastSync,
+  upsertImproxyCondominio,
+  getImproxyCondominiosByUserId,
+  upsertImproxyOcorrencia,
+  getImproxyOcorrenciasByUserId,
 } from "./db";
+import { ImproxyClient } from "./improxy-axios";
 import { z } from "zod";
 import { invokeLLM } from "./_core/llm";
 
@@ -537,6 +548,313 @@ Retorne um JSON com:
 
   // Improxy Integration
   improxy: improxyRouterV3,
+
+  // ============================================
+  // Settings (credenciais guardadas)
+  // ============================================
+  settings: router({
+    get: protectedProcedure
+      .input(z.object({ key: z.string() }))
+      .query(async ({ ctx, input }) => {
+        const setting = await getUserSetting(ctx.user.id, input.key);
+        if (!setting) return null;
+        // Don't return encrypted values directly
+        if (setting.encrypted) return { key: setting.settingKey, hasValue: true };
+        return { key: setting.settingKey, value: setting.settingValue, hasValue: true };
+      }),
+
+    set: protectedProcedure
+      .input(z.object({
+        key: z.string(),
+        value: z.string(),
+        encrypted: z.boolean().default(false),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        await setUserSetting(ctx.user.id, input.key, input.value, input.encrypted);
+        return { success: true };
+      }),
+
+    delete: protectedProcedure
+      .input(z.object({ key: z.string() }))
+      .mutation(async ({ ctx, input }) => {
+        await deleteUserSetting(ctx.user.id, input.key);
+        return { success: true };
+      }),
+
+    getImproxyCredentials: protectedProcedure
+      .query(async ({ ctx }) => {
+        const email = await getUserSetting(ctx.user.id, 'improxy_email');
+        const password = await getUserSetting(ctx.user.id, 'improxy_password');
+        return {
+          hasCredentials: !!(email?.settingValue && password?.settingValue),
+          email: email?.settingValue || '',
+        };
+      }),
+
+    saveImproxyCredentials: protectedProcedure
+      .input(z.object({
+        email: z.string().email(),
+        password: z.string().min(1),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        await setUserSetting(ctx.user.id, 'improxy_email', input.email, false);
+        await setUserSetting(ctx.user.id, 'improxy_password', input.password, true);
+        return { success: true };
+      }),
+  }),
+
+  // ============================================
+  // Sync Log
+  // ============================================
+  syncLog: router({
+    list: protectedProcedure
+      .input(z.object({
+        provider: z.string().optional(),
+        limit: z.number().default(20),
+      }))
+      .query(async ({ ctx, input }) => {
+        return await getSyncLogByUserId(ctx.user.id, input.provider, input.limit);
+      }),
+
+    lastSync: protectedProcedure
+      .input(z.object({ provider: z.string() }))
+      .query(async ({ ctx, input }) => {
+        return await getLastSync(ctx.user.id, input.provider);
+      }),
+  }),
+
+  // ============================================
+  // Improxy Data (cached)
+  // ============================================
+  improxyData: router({
+    condominios: protectedProcedure
+      .query(async ({ ctx }) => {
+        return await getImproxyCondominiosByUserId(ctx.user.id);
+      }),
+
+    ocorrencias: protectedProcedure
+      .query(async ({ ctx }) => {
+        return await getImproxyOcorrenciasByUserId(ctx.user.id);
+      }),
+
+    syncNow: protectedProcedure
+      .mutation(async ({ ctx }) => {
+        const startTime = Date.now();
+        const logs: string[] = [];
+
+        try {
+          // Get saved credentials
+          const emailSetting = await getUserSetting(ctx.user.id, 'improxy_email');
+          const passwordSetting = await getUserSetting(ctx.user.id, 'improxy_password');
+
+          if (!emailSetting?.settingValue || !passwordSetting?.settingValue) {
+            throw new Error('Credenciais do Improxy não configuradas. Vá a Definições para configurar.');
+          }
+
+          logs.push(`[INFO] Iniciando sincronização com Improxy...`);
+          logs.push(`[INFO] Email: ${emailSetting.settingValue}`);
+
+          const client = new ImproxyClient(
+            'https://admin1.improxy.com',
+            emailSetting.settingValue,
+            passwordSetting.settingValue
+          );
+
+          // Login
+          logs.push(`[INFO] Fazendo login no Improxy...`);
+          const loginResult = await client.login();
+          if (!loginResult.success) {
+            throw new Error(`Login falhou: ${loginResult.error}`);
+          }
+          logs.push(`[OK] Login bem-sucedido!`);
+
+          // Sync condominios
+          logs.push(`[INFO] Obtendo condomínios...`);
+          const condominiosData = await client.getCondominios();
+          logs.push(`[OK] ${condominiosData.length} condomínios encontrados`);
+
+          let newCondominios = 0;
+          let updatedCondominios = 0;
+          for (const c of condominiosData) {
+            try {
+              await upsertImproxyCondominio({
+                userId: ctx.user.id,
+                improxyId: c.id,
+                code: c.code,
+                name: c.name || 'Sem nome',
+                vatNumber: c.vatNumber,
+                address: c.address?.address,
+                zipCode: c.address?.zipCode,
+                city: c.address?.zipLocation,
+                isPremium: c.isPremiumCondominium || false,
+                managers: c.managers,
+                rawData: c,
+              });
+              newCondominios++;
+            } catch (e: any) {
+              logs.push(`[WARN] Erro ao guardar condomínio ${c.name}: ${e.message}`);
+            }
+          }
+          logs.push(`[OK] ${newCondominios} condomínios sincronizados`);
+
+          // Sync ocorrencias
+          logs.push(`[INFO] Obtendo ocorrências...`);
+          const ocorrenciasData = await client.getOcorrencias();
+          logs.push(`[OK] ${ocorrenciasData.length} ocorrências encontradas`);
+
+          let newOcorrencias = 0;
+          for (const o of ocorrenciasData) {
+            try {
+              await upsertImproxyOcorrencia({
+                userId: ctx.user.id,
+                improxyId: o.id,
+                improxyCondominioId: o.condominium_id,
+                subject: o.subject,
+                description: o.description,
+                typeDescription: o.type_description,
+                startDate: o.start_date ? new Date(o.start_date) : undefined,
+                closeDate: o.close_date ? new Date(o.close_date) : undefined,
+                reportedBy: o.reported_by?.map((r: any) => r.name).join(', '),
+                rawData: o,
+              });
+              newOcorrencias++;
+            } catch (e: any) {
+              logs.push(`[WARN] Erro ao guardar ocorrência ${o.subject}: ${e.message}`);
+            }
+          }
+          logs.push(`[OK] ${newOcorrencias} ocorrências sincronizadas`);
+
+          const duration = Date.now() - startTime;
+          logs.push(`[OK] Sincronização concluída em ${duration}ms`);
+
+          // Save sync log
+          await createSyncLogEntry({
+            userId: ctx.user.id,
+            provider: 'improxy',
+            status: 'success',
+            totalItems: condominiosData.length + ocorrenciasData.length,
+            newItems: newCondominios + newOcorrencias,
+            duration,
+            details: { condominios: condominiosData.length, ocorrencias: ocorrenciasData.length },
+          });
+
+          return {
+            success: true,
+            condominios: condominiosData.length,
+            ocorrencias: ocorrenciasData.length,
+            duration,
+            logs,
+          };
+        } catch (error: any) {
+          const duration = Date.now() - startTime;
+          logs.push(`[ERROR] ${error.message}`);
+
+          await createSyncLogEntry({
+            userId: ctx.user.id,
+            provider: 'improxy',
+            status: 'error',
+            errorMessage: error.message,
+            duration,
+          });
+
+          return {
+            success: false,
+            error: error.message,
+            duration,
+            logs,
+          };
+        }
+      }),
+  }),
+
+  // ============================================
+  // Cruzamento Gmail + Improxy
+  // ============================================
+  cruzamento: router({
+    analisar: protectedProcedure
+      .mutation(async ({ ctx }) => {
+        try {
+          // Get all communications and improxy condominios
+          const comunicacoesData = await getComunicacoesByUserId(ctx.user.id, 200, 0);
+          const improxyConds = await getImproxyCondominiosByUserId(ctx.user.id);
+
+          if (comunicacoesData.length === 0) {
+            return { success: false, message: 'Sem comunicações para cruzar. Sincronize o Gmail primeiro.' };
+          }
+          if (improxyConds.length === 0) {
+            return { success: false, message: 'Sem condomínios do Improxy. Sincronize o Improxy primeiro.' };
+          }
+
+          // Build condominio names list for LLM
+          const condNames = improxyConds.map(c => `ID:${c.improxyId} - ${c.name} (${c.address || 'sem endereço'})`);
+
+          // Analyze each unlinked communication
+          const unlinked = comunicacoesData.filter(c => !c.condominioId);
+          let matched = 0;
+          const results: any[] = [];
+
+          for (const com of unlinked.slice(0, 20)) { // Process max 20 at a time
+            try {
+              const response = await invokeLLM({
+                messages: [
+                  {
+                    role: 'system',
+                    content: `Você é um assistente de gestão de condomínios. Analise o email e identifique a qual condomínio pertence.\n\nCondomínios disponíveis:\n${condNames.join('\n')}\n\nRetorne o ID do condomínio mais provável ou 0 se não conseguir identificar.`,
+                  },
+                  {
+                    role: 'user',
+                    content: `Assunto: ${com.assunto}\nDe: ${com.remetente || 'desconhecido'}\nCorpo: ${(com.corpo || '').substring(0, 500)}`,
+                  },
+                ],
+                response_format: {
+                  type: 'json_schema' as const,
+                  json_schema: {
+                    name: 'cruzamento_resultado',
+                    strict: true,
+                    schema: {
+                      type: 'object',
+                      properties: {
+                        condominioId: { type: 'number', description: 'ID do condomínio Improxy ou 0' },
+                        confianca: { type: 'string', description: 'alta, media ou baixa' },
+                        razao: { type: 'string', description: 'Razão da associação' },
+                      },
+                      required: ['condominioId', 'confianca', 'razao'],
+                      additionalProperties: false,
+                    },
+                  },
+                },
+              });
+
+              const content = response.choices[0]?.message.content;
+              const parsed = typeof content === 'string' ? JSON.parse(content) : content;
+
+              if (parsed.condominioId > 0) {
+                matched++;
+                results.push({
+                  comunicacaoId: com.id,
+                  assunto: com.assunto,
+                  condominioId: parsed.condominioId,
+                  confianca: parsed.confianca,
+                  razao: parsed.razao,
+                });
+              }
+            } catch (e) {
+              // Skip individual errors
+            }
+          }
+
+          return {
+            success: true,
+            totalEmails: comunicacoesData.length,
+            unlinkedEmails: unlinked.length,
+            matched,
+            results,
+          };
+        } catch (error: any) {
+          return { success: false, message: error.message };
+        }
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;
