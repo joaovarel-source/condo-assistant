@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CheckCircle2, Mail, Database, Settings, ArrowRight, AlertCircle } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { Link2 } from "lucide-react";
 
 type SetupStep = 'welcome' | 'gmail' | 'improxy' | 'complete';
 
@@ -14,7 +15,16 @@ export default function SetupWizard() {
   const [improxyPassword, setImproxPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const gmailStatus = trpc.gmail.getStatus.useQuery();
+  const { data: gmailOAuthStatus, refetch: refetchGmailStatus } = trpc.gmailOAuth.getStatus.useQuery();
+
+  const getAuthUrlMutation = trpc.gmailOAuth.getAuthUrl.useMutation({
+    onSuccess: (data) => {
+      window.location.href = data.url;
+    },
+    onError: (error) => {
+      toast.error(`Erro ao conectar Gmail: ${error.message}`);
+    },
+  });
   const improxySync = trpc.improxy.sync.useMutation({
     onSuccess: () => {
       toast.success("Improxy configurado com sucesso!");
@@ -103,26 +113,36 @@ export default function SetupWizard() {
         return (
           <div className="space-y-6">
             <div className="space-y-2">
-              <h2 className="text-2xl font-bold">Gmail</h2>
+              <h2 className="text-2xl font-bold">Conectar Gmail</h2>
               <p className="text-muted-foreground">
-                Já fez login com a sua conta Google
+                Autorize o acesso de leitura aos seus e-mails do Gmail
               </p>
             </div>
 
-            {gmailStatus.data?.configured ? (
+            {gmailOAuthStatus?.connected ? (
               <Alert className="border-green-200 bg-green-50">
                 <CheckCircle2 className="h-4 w-4 text-green-600" />
                 <AlertDescription className="text-green-800">
-                  Gmail está configurado e pronto para sincronizar
+                  Gmail esta conectado e pronto para sincronizar
                 </AlertDescription>
               </Alert>
             ) : (
-              <Alert className="border-yellow-200 bg-yellow-50">
-                <AlertCircle className="h-4 w-4 text-yellow-600" />
-                <AlertDescription className="text-yellow-800">
-                  Faça login novamente com a sua conta Google para ativar o Gmail
-                </AlertDescription>
-              </Alert>
+              <>
+                <Alert className="border-yellow-200 bg-yellow-50">
+                  <AlertCircle className="h-4 w-4 text-yellow-600" />
+                  <AlertDescription className="text-yellow-800">
+                    Gmail nao esta conectado. Clique abaixo para autorizar o acesso.
+                  </AlertDescription>
+                </Alert>
+                <Button
+                  onClick={() => getAuthUrlMutation.mutate({ origin: window.location.origin })}
+                  disabled={getAuthUrlMutation.isPending}
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white gap-2"
+                >
+                  <Link2 className="h-4 w-4" />
+                  Conectar Conta Gmail
+                </Button>
+              </>
             )}
 
             <div className="space-y-3">
@@ -130,18 +150,22 @@ export default function SetupWizard() {
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600" />
-                  E-mails não lidos
+                  E-mails nao lidos
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600" />
-                  Análise automática com IA
+                  Analise automatica com IA
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600" />
-                  Categorização por tipo
+                  Categorizacao por tipo
                 </li>
               </ul>
             </div>
+
+            <p className="text-xs text-muted-foreground">
+              Pode saltar este passo e conectar o Gmail mais tarde na pagina de Sincronizacao.
+            </p>
 
             <div className="flex gap-3">
               <Button
@@ -155,7 +179,7 @@ export default function SetupWizard() {
                 onClick={() => setCurrentStep('improxy')}
                 className="flex-1"
               >
-                Próximo
+                {gmailOAuthStatus?.connected ? 'Proximo' : 'Saltar'}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>

@@ -128,16 +128,30 @@ describe("Improxy Data Router", () => {
 });
 
 describe("Cruzamento Router", () => {
-  it("should have analisar procedure", async () => {
-    const { ctx } = createAuthContext();
+  it("should have analisar procedure and return early with no data", async () => {
+    // Use a user ID that has no data to ensure fast return
+    const user: AuthenticatedUser = {
+      id: 88888,
+      openId: "cruzamento-test-user",
+      email: "cruzamento@example.com",
+      name: "Cruzamento Test",
+      loginMethod: "manus",
+      role: "admin",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      lastSignedIn: new Date(),
+    };
+    const ctx: TrpcContext = {
+      user,
+      req: { protocol: "https", headers: {} } as TrpcContext["req"],
+      res: { clearCookie: vi.fn() } as unknown as TrpcContext["res"],
+    };
     const caller = appRouter.createCaller(ctx);
     
-    // Should return a message about missing data
+    // With no data for this user, should return early with success: false
     const result = await caller.cruzamento.analisar();
     expect(result).toHaveProperty("success");
-    // Without data, it should indicate missing communications or condominios
-    if (!result.success) {
-      expect(result).toHaveProperty("message");
-    }
+    expect(result.success).toBe(false);
+    expect(result).toHaveProperty("message");
   });
 });

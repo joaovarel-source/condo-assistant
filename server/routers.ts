@@ -40,6 +40,8 @@ import {
 import { ImproxyClient } from "./improxy-axios";
 import { z } from "zod";
 import { invokeLLM } from "./_core/llm";
+import { getGoogleAuthUrl, refreshGoogleToken } from "./google-oauth";
+import { getOAuthToken, upsertOAuthToken } from "./db-oauth";
 
 export const appRouter = router({
   system: systemRouter,
@@ -51,6 +53,66 @@ export const appRouter = router({
       return {
         success: true,
       } as const;
+    }),
+  }),
+
+  // ============================================
+  // Gmail OAuth (Conectar Gmail - separado do login Manus)
+  // ============================================
+  gmailOAuth: router({
+    getAuthUrl: protectedProcedure
+      .input(z.object({ origin: z.string() }))
+      .mutation(async ({ ctx, input }) => {
+        const url = getGoogleAuthUrl(input.origin, ctx.user.id);
+        return { url };
+      }),
+
+    getStatus: protectedProcedure.query(async ({ ctx }) => {
+      try {
+        const token = await getOAuthToken(ctx.user.id, "gmail");
+        if (!token) {
+          return { connected: false, email: null, lastSync: null };
+        }
+        // Verificar se o token está expirado e tentar refresh
+        const isExpired = token.expiresAt && new Date() > new Date(token.expiresAt);
+        if (isExpired && token.refreshToken) {
+          try {
+            const newTokens = await refreshGoogleToken(token.refreshToken);
+            const expiresAt = new Date(Date.now() + newTokens.expires_in * 1000);
+            await upsertOAuthToken({
+              userId: ctx.user.id,
+              provider: "gmail",
+              accessToken: newTokens.access_token,
+              refreshToken: token.refreshToken,
+              expiresAt,
+              scope: newTokens.scope,
+            });
+          } catch (refreshErr) {
+            console.error("[Gmail OAuth] Token refresh failed:", refreshErr);
+            return { connected: false, email: null, lastSync: null, error: "Token expirado. Reconecte o Gmail." };
+          }
+        }
+        return {
+          connected: true,
+          lastSync: token.updatedAt,
+          scope: token.scope,
+        };
+      } catch (error) {
+        console.error("[Gmail OAuth] Status check failed:", error);
+        return { connected: false, email: null, lastSync: null };
+      }
+    }),
+
+    disconnect: protectedProcedure.mutation(async ({ ctx }) => {
+      const { getDb } = await import("./db");
+      const db = await getDb();
+      if (!db) throw new Error("Database not available");
+      const { oauthTokens } = await import("../drizzle/schema");
+      const { eq, and } = await import("drizzle-orm");
+      await db.delete(oauthTokens).where(
+        and(eq(oauthTokens.userId, ctx.user.id), eq(oauthTokens.provider, "gmail"))
+      );
+      return { success: true };
     }),
   }),
 

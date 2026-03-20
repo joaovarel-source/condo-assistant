@@ -124,13 +124,14 @@
 - [x] Create SyncDashboard page with monitoring
 
 
-## URGENT: Login & OAuth Implementation
-- [ ] Implement Google OAuth login flow
-- [ ] Create login page with Gmail button
-- [ ] Store Google OAuth tokens securely
-- [ ] Create setup wizard for initial configuration
-- [ ] Add Gmail permission scopes (read emails, manage labels)
-- [ ] Test OAuth flow end-to-end
+## URGENT: Login & OAuth Implementation (RESOLVED)
+- [x] Implement Manus OAuth login flow (app access)
+- [x] Create login page with Manus OAuth button
+- [x] Implement separate Google OAuth for Gmail connection
+- [x] Store Google OAuth tokens securely in oauthTokens table
+- [x] Create setup wizard for initial configuration
+- [x] Add Gmail permission scopes (read emails, manage labels)
+- [x] Test OAuth flow end-to-end (50 tests passing)
 
 ## Manus 1.6 Max Features to Implement
 - [ ] Generate PDF reports with Manus 1.6 Max
@@ -174,3 +175,17 @@
 - [x] Reescrever ImproxySyncPage com credenciais guardadas
 - [ ] Sincronização automática agendada a cada hora (Gmail + Improxy)
 - [ ] Atualizar UI para mostrar status de sincronização automática
+
+
+## CRITICAL: Gmail Login Not Working (RESOLVED)
+- [x] Diagnosticar problema de login com Gmail
+- [x] Separar Manus OAuth (login app) do Google OAuth (conectar Gmail)
+- [x] Corrigir Login.tsx para usar Manus OAuth
+- [x] Criar google-oauth.ts com fluxo Google OAuth separado
+- [x] Criar db-oauth.ts para gestao de tokens OAuth
+- [x] Adicionar rota /api/google/oauth/callback no backend
+- [x] Adicionar procedimentos gmailOAuth (getAuthUrl, getStatus, disconnect)
+- [x] Reescrever GmailSync.tsx com botao 'Conectar Gmail' separado
+- [x] Atualizar SetupWizard.tsx para refletir nova separacao
+- [x] Atualizar DashboardLayout para redirecionar via Manus OAuth
+- [x] Criar gmail-oauth.test.ts com 18 testes (50 total passando)

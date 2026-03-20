@@ -64,8 +64,8 @@ export default function DashboardLayout({
   }
 
   if (!user) {
-    // Redirecionar para página de login
-    window.location.href = '/login';
+    // Redirecionar para Manus OAuth login
+    window.location.href = getLoginUrl();
     return null;
   }
 
