@@ -1,0 +1,273 @@
+import { trpc } from "@/lib/trpc";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { AlertCircle, Plus } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+const createOcorrenciaSchema = z.object({
+  condominioId: z.number(),
+  titulo: z.string().min(1, "Título é obrigatório"),
+  descricao: z.string().optional(),
+  tipo: z.enum(["obra", "quota", "reclamacao", "fornecedor", "assembleia", "outro"]),
+  urgencia: z.enum(["baixa", "media", "alta", "critica"]),
+});
+
+type CreateOcorrenciaInput = z.infer<typeof createOcorrenciaSchema>;
+
+export default function Ocorrencias() {
+  const [open, setOpen] = useState(false);
+  const { data: ocorrencias, isLoading } = trpc.ocorrencias.list.useQuery({
+    limit: 100,
+  });
+  const { data: condominios } = trpc.condominios.list.useQuery();
+
+  const createMutation = trpc.ocorrencias.create.useMutation({
+    onSuccess: () => {
+      toast.success("Ocorrência criada com sucesso");
+      setOpen(false);
+      reset();
+    },
+    onError: (error) => {
+      toast.error(`Erro: ${error.message}`);
+    },
+  });
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+    watch,
+  } = useForm<CreateOcorrenciaInput>({
+    resolver: zodResolver(createOcorrenciaSchema),
+    defaultValues: {
+      urgencia: "media",
+      tipo: "outro",
+    },
+  });
+
+  const onSubmit = (data: CreateOcorrenciaInput) => {
+    createMutation.mutate(data);
+  };
+
+  const getUrgencyColor = (urgency: string | null) => {
+    switch (urgency) {
+      case "critica":
+        return "bg-red-100 text-red-800";
+      case "alta":
+        return "bg-orange-100 text-orange-800";
+      case "media":
+        return "bg-yellow-100 text-yellow-800";
+      default:
+        return "bg-green-100 text-green-800";
+    }
+  };
+
+  const getTypeColor = (type: string | null) => {
+    switch (type) {
+      case "obra":
+        return "bg-blue-100 text-blue-800";
+      case "quota":
+        return "bg-purple-100 text-purple-800";
+      case "reclamacao":
+        return "bg-red-100 text-red-800";
+      case "fornecedor":
+        return "bg-green-100 text-green-800";
+      case "assembleia":
+        return "bg-indigo-100 text-indigo-800";
+      default:
+        return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Ocorrências</h1>
+          <p className="text-muted-foreground mt-2">
+            Gerencie problemas e incidentes nos condomínios
+          </p>
+        </div>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Nova Ocorrência
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Criar Nova Ocorrência</DialogTitle>
+              <DialogDescription>
+                Registre um novo problema ou incidente
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              <div>
+                <label className="text-sm font-medium mb-2 block">Condomínio *</label>
+                <select
+                  {...register("condominioId", { valueAsNumber: true })}
+                  className="w-full px-3 py-2 border rounded-md"
+                >
+                  <option value="">Selecione um condomínio</option>
+                  {condominios?.map(c => (
+                    <option key={c.id} value={c.id}>
+                      {c.nome}
+                    </option>
+                  ))}
+                </select>
+                {errors.condominioId && (
+                  <p className="text-xs text-red-500 mt-1">{errors.condominioId.message}</p>
+                )}
+              </div>
+
+              <div>
+                <label className="text-sm font-medium mb-2 block">Título *</label>
+                <Input
+                  {...register("titulo")}
+                  placeholder="Descrição breve da ocorrência"
+                />
+                {errors.titulo && (
+                  <p className="text-xs text-red-500 mt-1">{errors.titulo.message}</p>
+                )}
+              </div>
+
+              <div>
+                <label className="text-sm font-medium mb-2 block">Descrição</label>
+                <Textarea
+                  {...register("descricao")}
+                  placeholder="Detalhes completos da ocorrência"
+                  rows={3}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm font-medium mb-2 block">Tipo *</label>
+                  <select
+                    {...register("tipo")}
+                    className="w-full px-3 py-2 border rounded-md"
+                  >
+                    <option value="obra">Obra</option>
+                    <option value="quota">Quota</option>
+                    <option value="reclamacao">Reclamação</option>
+                    <option value="fornecedor">Fornecedor</option>
+                    <option value="assembleia">Assembleia</option>
+                    <option value="outro">Outro</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium mb-2 block">Urgência *</label>
+                  <select
+                    {...register("urgencia")}
+                    className="w-full px-3 py-2 border rounded-md"
+                  >
+                    <option value="baixa">Baixa</option>
+                    <option value="media">Média</option>
+                    <option value="alta">Alta</option>
+                    <option value="critica">Crítica</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex gap-2 justify-end pt-4">
+                <Button variant="outline" onClick={() => setOpen(false)}>
+                  Cancelar
+                </Button>
+                <Button type="submit" disabled={createMutation.isPending}>
+                  {createMutation.isPending ? "Criando..." : "Criar"}
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Ocorrências List */}
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            {ocorrencias?.length || 0} Ocorrências Abertas
+          </CardTitle>
+          <CardDescription>
+            Problemas que precisam de resolução
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {isLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3, 4, 5].map(i => (
+                <Skeleton key={i} className="h-16 w-full" />
+              ))}
+            </div>
+          ) : ocorrencias && ocorrencias.length > 0 ? (
+            <div className="space-y-3">
+              {ocorrencias.map(occ => (
+                <div
+                  key={occ.id}
+                  className="flex items-start justify-between p-4 border rounded-lg hover:bg-accent/50 transition-colors"
+                >
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <AlertCircle className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                      <p className="font-medium text-sm">{occ.titulo}</p>
+                    </div>
+                    {occ.descricao && (
+                      <p className="text-xs text-muted-foreground mb-2 line-clamp-2">
+                        {occ.descricao}
+                      </p>
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      Aberta em:{" "}
+                      {occ.dataAbertura
+                        ? new Date(occ.dataAbertura).toLocaleDateString("pt-PT")
+                        : "Data desconhecida"}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 ml-4 flex-shrink-0">
+                    <Badge className={`text-xs ${getTypeColor(occ.tipo)}`}>
+                      {occ.tipo || "outro"}
+                    </Badge>
+                    <Badge className={`text-xs ${getUrgencyColor(occ.urgencia)}`}>
+                      {occ.urgencia || "media"}
+                    </Badge>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground text-center py-8">
+              Nenhuma ocorrência aberta. Excelente trabalho!
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

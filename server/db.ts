@@ -1,6 +1,19 @@
-import { eq } from "drizzle-orm";
+import { eq, and, desc, asc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { 
+  InsertUser, 
+  users,
+  condominios,
+  comunicacoes,
+  ocorrencias,
+  tarefas,
+  propostasDecisao,
+  templatesComunicacao,
+  notificacoes,
+  historicoAcoes,
+  categoriasComunicacao,
+  fracoes,
+} from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +102,308 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// ============================================
+// Condomínios queries
+// ============================================
+
+export async function getCondominiosByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(condominios).where(
+    and(eq(condominios.userId, userId), eq(condominios.ativo, true))
+  ).orderBy(asc(condominios.nome));
+}
+
+export async function getCondominioById(id: number, userId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(condominios).where(
+    and(eq(condominios.id, id), eq(condominios.userId, userId))
+  ).limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createCondominio(data: {
+  userId: number;
+  nome: string;
+  endereco?: string;
+  cidade?: string;
+  codigoPostal?: string;
+  contactoPrincipal?: string;
+  emailCondominio?: string;
+  telefonePrincipal?: string;
+  numeroFracoes?: number;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(condominios).values(data);
+  return result;
+}
+
+// ============================================
+// Comunicações queries
+// ============================================
+
+export async function getComunicacoesByUserId(userId: number, limit = 50, offset = 0) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(comunicacoes)
+    .where(eq(comunicacoes.userId, userId))
+    .orderBy(desc(comunicacoes.dataRecepcao))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function getComunicacoesByCondominio(userId: number, condominioId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(comunicacoes)
+    .where(and(
+      eq(comunicacoes.userId, userId),
+      eq(comunicacoes.condominioId, condominioId)
+    ))
+    .orderBy(desc(comunicacoes.dataRecepcao));
+}
+
+export async function createComunicacao(data: {
+  userId: number;
+  condominioId?: number;
+  assunto: string;
+  corpo?: string;
+  remetente?: string;
+  destinatario?: string;
+  tipo?: 'email_recebido' | 'email_enviado' | 'nota_interna';
+  urgencia?: 'baixa' | 'media' | 'alta' | 'critica';
+  gmailId?: string;
+  dataRecepcao?: Date;
+  informacoesExtraidas?: any;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(comunicacoes).values(data);
+  return result;
+}
+
+export async function updateComunicacao(id: number, userId: number, data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.update(comunicacoes)
+    .set(data)
+    .where(and(eq(comunicacoes.id, id), eq(comunicacoes.userId, userId)));
+  
+  return result;
+}
+
+// ============================================
+// Ocorrências queries
+// ============================================
+
+export async function getOcorrenciasByUserId(userId: number, limit = 50, offset = 0) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(ocorrencias)
+    .where(and(eq(ocorrencias.userId, userId), eq(ocorrencias.status, 'aberta')))
+    .orderBy(desc(ocorrencias.urgencia), desc(ocorrencias.dataAbertura))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function getOcorrenciasByCondominio(userId: number, condominioId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(ocorrencias)
+    .where(and(
+      eq(ocorrencias.userId, userId),
+      eq(ocorrencias.condominioId, condominioId)
+    ))
+    .orderBy(desc(ocorrencias.urgencia), desc(ocorrencias.dataAbertura));
+}
+
+export async function createOcorrencia(data: {
+  userId: number;
+  condominioId: number;
+  titulo: string;
+  descricao?: string;
+  tipo?: 'obra' | 'quota' | 'reclamacao' | 'fornecedor' | 'assembleia' | 'outro';
+  urgencia?: 'baixa' | 'media' | 'alta' | 'critica';
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(ocorrencias).values(data);
+  return result;
+}
+
+// ============================================
+// Tarefas queries
+// ============================================
+
+export async function getTarefasByUserId(userId: number, limit = 50, offset = 0) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(tarefas)
+    .where(and(eq(tarefas.userId, userId), eq(tarefas.status, 'aberta')))
+    .orderBy(desc(tarefas.prioridade), asc(tarefas.dataVencimento))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function createTarefa(data: {
+  userId: number;
+  condominioId: number;
+  titulo: string;
+  descricao?: string;
+  prioridade?: 'baixa' | 'media' | 'alta' | 'critica';
+  dataVencimento?: Date;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(tarefas).values(data);
+  return result;
+}
+
+// ============================================
+// Propostas de Decisão queries
+// ============================================
+
+export async function getPropostasDecisaoByUserId(userId: number, limit = 50, offset = 0) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(propostasDecisao)
+    .where(and(eq(propostasDecisao.userId, userId), eq(propostasDecisao.status, 'pendente')))
+    .orderBy(desc(propostasDecisao.dataGeracao))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function createPropostaDecisao(data: {
+  userId: number;
+  condominioId: number;
+  ocorrenciaId?: number;
+  titulo: string;
+  proposta: string;
+  raciocinio?: string;
+  descricao?: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(propostasDecisao).values(data);
+  return result;
+}
+
+// ============================================
+// Templates de Comunicação queries
+// ============================================
+
+export async function getTemplatesComunicacaoByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(templatesComunicacao)
+    .where(and(eq(templatesComunicacao.userId, userId), eq(templatesComunicacao.ativo, true)))
+    .orderBy(asc(templatesComunicacao.nome));
+}
+
+export async function createTemplateComunicacao(data: {
+  userId: number;
+  nome: string;
+  conteudo: string;
+  categoria?: string;
+  descricao?: string;
+  variaveisDisponiveis?: any;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(templatesComunicacao).values(data);
+  return result;
+}
+
+// ============================================
+// Notificações queries
+// ============================================
+
+export async function getNotificacoesByUserId(userId: number, limit = 20, offset = 0) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(notificacoes)
+    .where(and(eq(notificacoes.userId, userId), eq(notificacoes.arquivado, false)))
+    .orderBy(desc(notificacoes.createdAt))
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function createNotificacao(data: {
+  userId: number;
+  titulo: string;
+  mensagem?: string;
+  tipo?: 'info' | 'aviso' | 'erro' | 'sucesso';
+  condominioId?: number;
+  ocorrenciaId?: number;
+  comunicacaoId?: number;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(notificacoes).values(data);
+  return result;
+}
+
+// ============================================
+// Histórico de Ações queries
+// ============================================
+
+export async function createHistoricoAcao(data: {
+  userId: number;
+  acao: string;
+  descricao?: string;
+  tipoEntidade?: string;
+  idEntidade?: number;
+  dadosAntes?: any;
+  dadosDepois?: any;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(historicoAcoes).values(data);
+  return result;
+}
+
+// ============================================
+// Categorias de Comunicação queries
+// ============================================
+
+export async function getCategoriasComunicacao() {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(categoriasComunicacao).orderBy(asc(categoriasComunicacao.nome));
+}
+
+export async function createCategoriaComunicacao(data: {
+  nome: string;
+  descricao?: string;
+  cor?: string;
+  icone?: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(categoriasComunicacao).values(data);
+  return result;
+}
