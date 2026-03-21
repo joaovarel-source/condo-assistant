@@ -37,7 +37,7 @@ import {
 } from "./db";
 import { ImproxyClient } from "./improxy-axios";
 import { z } from "zod";
-import { invokeLLM } from "./_core/llm";
+// // import { invokeLLM } from "./_core/llm"; // Desativado - modo manual
 // Google OAuth removido - usando importação manual de emails
 
 export const appRouter = router({
@@ -65,52 +65,8 @@ export const appRouter = router({
       }))
       .mutation(async ({ ctx, input }) => {
         try {
-          const response = await invokeLLM({
-            messages: [
-              {
-                role: "system",
-                content: `Você é um assistente especializado em gestão de condomínios em Portugal. Analise o seguinte texto (que pode ser um e-mail, carta, reclamação, aviso, etc.) e extraia as informações relevantes.
-
-Retorne um JSON com:
-- assunto: resumo breve do assunto principal (max 100 caracteres)
-- remetente: quem enviou/escreveu (se identificável)
-- destinatario: a quem se destina (se identificável)
-- tipo: classificação (email_recebido, email_enviado, nota_interna)
-- urgencia: nível de urgência (baixa, media, alta, critica)
-- categoria: categoria principal (obra, quota, reclamacao, fornecedor, assembleia, manutencao, seguro, legal, outro)
-- resumo: resumo detalhado em 2-3 frases
-- acoes_sugeridas: lista de até 3 ações recomendadas
-- palavras_chave: lista de até 5 palavras-chave relevantes`,
-              },
-              {
-                role: "user",
-                content: input.texto,
-              },
-            ],
-            response_format: {
-              type: "json_schema" as const,
-              json_schema: {
-                name: "analise_comunicacao",
-                strict: true,
-                schema: {
-                  type: "object",
-                  properties: {
-                    assunto: { type: "string" },
-                    remetente: { type: "string" },
-                    destinatario: { type: "string" },
-                    tipo: { type: "string" },
-                    urgencia: { type: "string" },
-                    categoria: { type: "string" },
-                    resumo: { type: "string" },
-                    acoes_sugeridas: { type: "array", items: { type: "string" } },
-                    palavras_chave: { type: "array", items: { type: "string" } },
-                  },
-                  required: ["assunto", "remetente", "destinatario", "tipo", "urgencia", "categoria", "resumo", "acoes_sugeridas", "palavras_chave"],
-                  additionalProperties: false,
-                },
-              },
-            },
-          });
+          // DESATIVADO - Modo manual operacional
+          return { success: false, error: "Análise automática desativada. Use modo manual." };
 
           const content = response.choices[0]?.message.content;
           const analise = typeof content === "string" ? JSON.parse(content) : content;
@@ -169,64 +125,8 @@ Retorne um JSON com:
       .mutation(async ({ ctx, input }) => {
         try {
           // Usar LLM com capacidade de ficheiros
-          const response = await invokeLLM({
-            messages: [
-              {
-                role: "system",
-                content: `Você é um assistente especializado em gestão de condomínios em Portugal. Analise o documento anexo e extraia as informações relevantes para gestão de condomínios.
-
-Retorne um JSON com:
-- assunto: resumo breve do assunto principal (max 100 caracteres)
-- remetente: quem enviou/escreveu (se identificável)
-- destinatario: a quem se destina (se identificável)
-- tipo: classificação (email_recebido, email_enviado, nota_interna)
-- urgencia: nível de urgência (baixa, media, alta, critica)
-- categoria: categoria principal (obra, quota, reclamacao, fornecedor, assembleia, manutencao, seguro, legal, outro)
-- resumo: resumo detalhado em 2-3 frases
-- acoes_sugeridas: lista de até 3 ações recomendadas
-- palavras_chave: lista de até 5 palavras-chave relevantes`,
-              },
-              {
-                role: "user",
-                content: [
-                  {
-                    type: "text" as const,
-                    text: `Analise este documento: ${input.fileName}`,
-                  },
-                  input.mimeType.startsWith("image/") ? {
-                    type: "image_url" as const,
-                    image_url: { url: input.fileUrl },
-                  } : {
-                    type: "file_url" as const,
-                    file_url: { url: input.fileUrl, mime_type: input.mimeType as any },
-                  },
-                ],
-              },
-            ],
-            response_format: {
-              type: "json_schema" as const,
-              json_schema: {
-                name: "analise_documento",
-                strict: true,
-                schema: {
-                  type: "object",
-                  properties: {
-                    assunto: { type: "string" },
-                    remetente: { type: "string" },
-                    destinatario: { type: "string" },
-                    tipo: { type: "string" },
-                    urgencia: { type: "string" },
-                    categoria: { type: "string" },
-                    resumo: { type: "string" },
-                    acoes_sugeridas: { type: "array", items: { type: "string" } },
-                    palavras_chave: { type: "array", items: { type: "string" } },
-                  },
-                  required: ["assunto", "remetente", "destinatario", "tipo", "urgencia", "categoria", "resumo", "acoes_sugeridas", "palavras_chave"],
-                  additionalProperties: false,
-                },
-              },
-            },
-          });
+          // DESATIVADO - Modo manual operacional
+          return { success: false, error: "Análise automática desativada. Use modo manual." };
 
           const content = response.choices[0]?.message.content;
           const analise = typeof content === "string" ? JSON.parse(content) : content;
@@ -558,44 +458,8 @@ Retorne um JSON com:
       }))
       .mutation(async ({ input }) => {
         try {
-          const response = await invokeLLM({
-            messages: [
-              {
-                role: "system",
-                content: `Você é um assistente especializado em gestão de condomínios. Analise a seguinte comunicação e extraia informações-chave em JSON.
-                
-Retorne um JSON com os seguintes campos:
-- categoria: (obra|quota|reclamacao|fornecedor|assembleia|outro)
-- urgencia: (baixa|media|alta|critica)
-- resumo: resumo breve do conteúdo
-- acoes_sugeridas: lista de ações sugeridas
-- palavras_chave: lista de palavras-chave importantes`,
-              },
-              {
-                role: "user",
-                content: `Assunto: ${input.assunto}\n\nCorpo: ${input.corpo}`,
-              },
-            ],
-            response_format: {
-              type: "json_schema" as const,
-              json_schema: {
-                name: "analise_comunicacao",
-                strict: true,
-                schema: {
-                  type: "object",
-                  properties: {
-                    categoria: { type: "string" },
-                    urgencia: { type: "string" },
-                    resumo: { type: "string" },
-                    acoes_sugeridas: { type: "array", items: { type: "string" } },
-                    palavras_chave: { type: "array", items: { type: "string" } },
-                  },
-                  required: ["categoria", "urgencia", "resumo", "acoes_sugeridas", "palavras_chave"],
-                  additionalProperties: false,
-                },
-              },
-            },
-          });
+          // DESATIVADO - Modo manual operacional
+          return { success: false, error: "Análise automática desativada. Use modo manual." };
 
           const content = response.choices[0]?.message.content;
           if (typeof content === "string") {
@@ -615,52 +479,8 @@ Retorne um JSON com os seguintes campos:
       }))
       .mutation(async ({ input }) => {
         try {
-          const response = await invokeLLM({
-            messages: [
-              {
-                role: "system",
-                content: `Você é um assistente especializado em gestão de condomínios. Baseado na descrição da ocorrência e histórico, gere propostas de decisão.
-                
-Retorne um JSON com um array de propostas, cada uma com:
-- titulo: título breve da proposta
-- proposta: descrição detalhada da ação proposta
-- raciocinio: explicação do raciocínio por trás da proposta
-- risco: avaliação de risco (baixo|medio|alto)`,
-              },
-              {
-                role: "user",
-                content: `Ocorrência: ${input.ocorrenciaDescricao}\n\nHistórico: ${input.historico || "Sem histórico disponível"}`,
-              },
-            ],
-            response_format: {
-              type: "json_schema" as const,
-              json_schema: {
-                name: "propostas_decisao",
-                strict: true,
-                schema: {
-                  type: "object",
-                  properties: {
-                    propostas: {
-                      type: "array",
-                      items: {
-                        type: "object",
-                        properties: {
-                          titulo: { type: "string" },
-                          proposta: { type: "string" },
-                          raciocinio: { type: "string" },
-                          risco: { type: "string" },
-                        },
-                        required: ["titulo", "proposta", "raciocinio", "risco"],
-                        additionalProperties: false,
-                      },
-                    },
-                  },
-                  required: ["propostas"],
-                  additionalProperties: false,
-                },
-              },
-            },
-          });
+          // DESATIVADO - Modo manual operacional
+          return { success: false, error: "Análise automática desativada. Use modo manual." };
 
           const content = response.choices[0]?.message.content;
           if (typeof content === "string") {
@@ -681,40 +501,8 @@ Retorne um JSON com um array de propostas, cada uma com:
       }))
       .mutation(async ({ input }) => {
         try {
-          const response = await invokeLLM({
-            messages: [
-              {
-                role: "system",
-                content: `Você é um assistente especializado em redação de comunicações para gestão de condomínios. Gere uma sugestão de redação profissional.
-                
-Retorne um JSON com:
-- assunto: sugestão de assunto
-- corpo: sugestão de corpo do e-mail
-- tom: tom utilizado`,
-              },
-              {
-                role: "user",
-                content: `Tipo de comunicação: ${input.tipo}\nContexto: ${input.contexto}\nTom desejado: ${input.tom || "profissional"}`,
-              },
-            ],
-            response_format: {
-              type: "json_schema" as const,
-              json_schema: {
-                name: "sugestao_redacao",
-                strict: true,
-                schema: {
-                  type: "object",
-                  properties: {
-                    assunto: { type: "string" },
-                    corpo: { type: "string" },
-                    tom: { type: "string" },
-                  },
-                  required: ["assunto", "corpo", "tom"],
-                  additionalProperties: false,
-                },
-              },
-            },
-          });
+          // DESATIVADO - Modo manual operacional
+          return { success: false, error: "Análise automática desativada. Use modo manual." };
 
           const content = response.choices[0]?.message.content;
           if (typeof content === "string") {
@@ -795,7 +583,8 @@ Responda de forma concisa, profissional e util. Use markdown para formatar as re
             ...input.messages.filter(m => m.role !== "system"),
           ];
 
-          const response = await invokeLLM({ messages: llmMessages });
+          // DESATIVADO - Modo manual operacional
+          return { success: false, error: "Análise automática desativada. Use modo manual." };
           const rawContent = response.choices[0]?.message.content;
           const content = typeof rawContent === 'string' ? rawContent : (rawContent ? JSON.stringify(rawContent) : "Desculpe, nao consegui processar o seu pedido.");
           return { content };
@@ -1198,35 +987,8 @@ Responda de forma concisa, profissional e util. Use markdown para formatar as re
 
           for (const com of unlinked.slice(0, 20)) { // Process max 20 at a time
             try {
-              const response = await invokeLLM({
-                messages: [
-                  {
-                    role: 'system',
-                    content: `Você é um assistente de gestão de condomínios. Analise o email e identifique a qual condomínio pertence.\n\nCondomínios disponíveis:\n${condNames.join('\n')}\n\nRetorne o ID do condomínio mais provável ou 0 se não conseguir identificar.`,
-                  },
-                  {
-                    role: 'user',
-                    content: `Assunto: ${com.assunto}\nDe: ${com.remetente || 'desconhecido'}\nCorpo: ${(com.corpo || '').substring(0, 500)}`,
-                  },
-                ],
-                response_format: {
-                  type: 'json_schema' as const,
-                  json_schema: {
-                    name: 'cruzamento_resultado',
-                    strict: true,
-                    schema: {
-                      type: 'object',
-                      properties: {
-                        condominioId: { type: 'number', description: 'ID do condomínio Improxy ou 0' },
-                        confianca: { type: 'string', description: 'alta, media ou baixa' },
-                        razao: { type: 'string', description: 'Razão da associação' },
-                      },
-                      required: ['condominioId', 'confianca', 'razao'],
-                      additionalProperties: false,
-                    },
-                  },
-                },
-              });
+              // DESATIVADO - Modo manual operacional
+              return { success: false, error: "Análise automática desativada. Use modo manual." };
 
               const content = response.choices[0]?.message.content;
               const parsed = typeof content === 'string' ? JSON.parse(content) : content;
