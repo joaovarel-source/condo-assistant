@@ -1,118 +1,269 @@
-# CondoAssist - TODO
+# CondoAssist - Project TODO
 
-## ESPECIFICAÇÃO: Modo Manual Operacional Puro (EM IMPLEMENTAÇÃO)
+## Phase 1: Database Architecture
+- [x] Design schema for Condomínios (properties, contacts, details)
+- [x] Design schema for Frações (units/apartments)
+- [x] Design schema for Ocorrências (issues/incidents)
+- [x] Design schema for Tarefas (tasks with priority and deadlines)
+- [x] Design schema for Comunicações (emails, templates, history)
+- [x] Design schema for Categorias de Comunicação (obras, quotas, reclamações, fornecedores, assembleias)
+- [x] Create Drizzle migrations for all tables
+- [x] Apply migrations to database
 
-O sistema passa a funcionar **exclusivamente em modo manual assistido**, sem qualquer automação de decisões.
+## Phase 2: Gmail OAuth Integration
+- [x] Set up Gmail OAuth scope configuration (OAuth already configured)
+- [x] Create tRPC procedures for core operations
+- [x] Implement database helpers for all entities
+- [x] Create IA/LLM procedures for analysis and suggestions
+- [ ] Implement Gmail API connection helper
+- [ ] Create procedure to fetch emails from Gmail
+- [ ] Store email metadata in database
+- [ ] Implement email sync scheduler
 
-### Fluxo Correto
-1. Entrada de dados manual ou sincronizada
-2. Estruturação e registo pelo sistema
-3. Análise externa pelo utilizador (ChatGPT)
-4. Inserção manual da decisão no sistema
-5. Execução manual controlada
-6. Registo histórico final
+## Phase 3: Dashboard & Main Layout
+- [x] Create DashboardLayout with sidebar navigation
+- [x] Build main dashboard page with key metrics
+- [x] Display total condomínios count
+- [x] Display pending ocorrências count
+- [x] Display pending communications count
+- [x] Add quick stats and alerts section
+- [x] Create Comunicações page with listing and filters
+- [x] Create Ocorrências page with creation dialog
+- [x] Integrate tRPC procedures with UI
+- [x] Write and run unit tests (13 tests passing)
 
-### Regras Gerais Obrigatórias
-- [ ] Desativar toda a lógica de IA interna (invokeLLM, etc.)
-- [ ] Nunca gerar automaticamente: urgência, categoria, propostas, redações, associações, resumos, recomendações
-- [ ] Sempre que conteúdo é importado: estado = "por_analisar_externamente"
-- [ ] Sempre que decisão é necessária: sistema organiza dados e aguarda input manual
+## Phase 4: Email Analysis Panel
+- [x] Create Gmail helper with API integration
+- [x] Add OAuth tokens table to database
+- [x] Create Gmail router with sync procedure
+- [x] Implement email categorization using LLM
+- [x] Create Gmail Sync page with UI
+- [x] Integrate Gmail sync with sidebar navigation
+- [x] Add email analysis with IA extraction
 
-### Backend - Desativar LLM (routers.ts)
-- [ ] importacao.analisarTexto - remover IA, devolver registo neutro
-  - assunto: primeira linha ou "Comunicação importada manualmente"
-  - remetente: vazio
-  - destinatario: vazio
-  - tipo: "email_recebido"
-  - urgencia: "media"
-  - categoria: "outro"
-  - resumo: primeiros 500 caracteres
-  - acoes_sugeridas: lista vazia
-  - palavras_chave: lista vazia
-  - estado: "por_analisar_externamente"
-- [ ] importacao.analisarFicheiro - remover IA, guardar metadados neutros
-  - assunto = nome do ficheiro
-  - tipo = "nota_interna"
-  - urgencia = "media"
-  - categoria = "outro"
-  - resumo = "Ficheiro carregado manualmente"
-  - estado = "por_analisar_externamente"
-- [ ] propostasDecisao - remover geração automática
-  - Criar rota: registarPropostaManual (titulo, proposta, raciocinio, risco, ocorrenciaId, condominioId)
-  - Rota antiga devolver erro: "Geração automática de propostas desativada. Use registo manual."
-- [ ] editorComunicacoes.sugerirRedacao - desativar
-  - Devolver: "Sugestão automática desativada. A redação deve ser preparada externamente."
-- [ ] assistente.chat - desativar
-  - Devolver: "Assistente interno desativado. A análise deve ser realizada externamente."
-- [ ] cruzamento.analisar - remover IA, usar matching determinístico
-  - Procurar: nome do condomínio, morada, identificador, remetente conhecido
-  - Se não houver match: marcar como pendente de associação manual
-- [ ] improxy-router-v3.ts - remover análise interpretativa
-  - Devolver apenas: contagens, tipos, timestamp, logs
-  - Nunca: recomendações, ações sugeridas, prioridades automáticas, resumos com IA
+## Phase 5: Improxy Integration
+- [x] Create Improxy web scraper helper
+- [x] Implement login and data extraction
+- [x] Create procedures for condominios, fracoes, ocorrencias
+- [x] Create Improxy router with sync procedure
+- [x] Implement email-condominio cross-matching
+- [x] Create Improxy Sync page with UI
+- [x] Integrate Improxy sync with sidebar navigation
+- [x] Add decision proposal generation with LLM
 
-### Frontend - Remover Promessas de IA
-- [ ] Substituir linguagem:
-  - "Analisar com IA" → "Preparar para análise externa"
-  - "Gerar propostas" → "Registar proposta manual"
-  - "Sugestão automática" → "Inserir texto preparado externamente"
-  - "Assistente inteligente" → "Organização operacional"
-  - "Recomendações automáticas" → "Aguardando análise externa"
-  - "Classificação inteligente" → "Associação manual"
-  - "Resposta automática" → "Registo manual"
+## Phase 6: Decision Proposals Module
+- [x] Create procedure to analyze patterns in ocorrencias
+- [x] Implement LLM-based decision suggestion engine
+- [x] Build UI for viewing proposals
+- [x] Add Accept, Reject, Edit options for proposals
+- [x] Store decision history and reasoning
+- [x] Create Propostas de Decisao page with full workflow
+- [x] Add status tracking (pendente, aceita, rejeitada, em_progresso)
 
-- [ ] GmailSync.tsx - revisar e atualizar linguagem
-- [ ] ImproxySyncPage.tsx - remover insights automáticos
-- [ ] PropostasDecisao.tsx
-  - Remover: "Gerar proposta", "Analisar ocorrência", "Recomendar ação"
-  - Adicionar: "Nova proposta manual", "Colar proposta externa", "Registar raciocínio", "Atualizar estado"
-- [ ] EditorComunicacoes.tsx
-  - Remover: "Sugerir redação", "Gerar texto automático"
-  - Manter: editor livre, guardar rascunho, colar texto externo, editar manualmente
-- [ ] SetupWizard.tsx
-  - Reposicionar como: ferramenta de organização, centralização, apoio à execução manual
-  - Nunca: motor autónomo de decisão
-- [ ] SyncDashboard.tsx
-  - Mostrar: estado, contagens, logs, itens pendentes
-  - Nunca: insights automáticos, prioridades, recomendações, alertas inteligentes
-- [ ] Comunicacoes.tsx - revisar linguagem
+## Phase 7: Communication Editor
+- [x] Create communication template system (3 templates)
+- [x] Build email draft editor
+- [x] Implement LLM-based writing suggestions
+- [x] Add template selection and customization
+- [x] Create preview before sending
+- [x] Implement draft saving and history
+- [x] Create Editor de Comunicacoes page with full workflow
 
-### Base de Dados - Reinterpretação
-- [ ] propostasDecisao
-  - Passar a significar: "proposta registada manualmente pelo utilizador"
-  - Adicionar campo: origem = "manual" | "automatica" (default: "manual")
-- [ ] comunicacoes
-  - urgencia e categoria: campos operacionais editáveis manualmente (não verdade calculada)
-- [ ] historicoAcoes - normalizar ações:
-  - importacao_manual
-  - analise_externa_realizada
-  - proposta_manual_registada
-  - redacao_externa_colada
-  - associacao_manual_condominio
-  - execucao_manual_concluida
-- [ ] Adicionar campo estadoAnalise em comunicacoes e ocorrências:
-  - pendente_externa
-  - analisado_externamente
-  - executado
+## Phase 7: Task Management System
+- [ ] Create task creation interface
+- [ ] Implement automatic priority calculation
+- [ ] Add deadline tracking and alerts
+- [ ] Create task status workflow (open, in-progress, completed)
+- [ ] Build task list view with sorting and filtering
+- [ ] Add task assignment to condomínios
 
-### Comportamentos Proibidos
-- [ ] Inventar urgência
-- [ ] Sugerir decisões
-- [ ] Redigir respostas finais sem instrução
-- [ ] Classificar com IA
-- [ ] Resumir interpretativamente com IA
-- [ ] Inferir associações complexas
-- [ ] Agir como assistente conversacional autónomo
+## Phase 8: History & Search
+- [ ] Implement full-text search across communications
+- [ ] Create interaction timeline per condomínio
+- [ ] Add advanced filters (date range, type, status)
+- [ ] Build history export functionality
+- [ ] Create audit log for all actions
 
-### Prioridade de Implementação
-1. [ ] Desativar todas as chamadas a LLM no backend
-2. [ ] Substituir essas rotas por versões neutras ou manuais
-3. [ ] Remover promessas de IA automática no frontend
-4. [ ] Criar fluxo de registo manual para propostas e comunicações
-5. [ ] Adicionar estado de análise externa
-6. [ ] Rever histórico para refletir o novo processo manual
+## Phase 9: Notification System
+- [ ] Implement notification center UI
+- [ ] Create notification preferences
+- [ ] Add email alerts for important events
+- [ ] Build in-app notification badges
+- [ ] Implement notification dismissal and archiving
 
----
+## Phase 10: Testing & Launch
+- [ ] Test Gmail OAuth flow end-to-end
+- [ ] Test email categorization accuracy
+- [ ] Test decision proposal generation
+- [ ] Test communication editor workflow
+- [ ] Test task management flow
+- [ ] Create initial checkpoint
+- [ ] Prepare user documentation
 
-## Histórico de Checkpoints
-- d663edf9: Reconfiguração inicial para modo operacional manual (Entrada de Dados + Histórico)
+## Known Issues & Bugs
+(To be populated as issues are discovered)
+
+## Bug Fixes & Improvements
+- [x] Add option to sync all emails on first run (then only unread)
+- [x] Implement period selection for initial email sync (1-36 months)
+- [x] Update Gmail router with sync type parameter
+- [x] Update Gmail Sync page with UI for sync type selection
+- [ ] Implement email sync history tracking
+- [ ] Add sync statistics dashboard
+
+
+## Critical Issues to Fix
+- [x] Fix Gmail sync not working - debug OAuth token retrieval
+- [x] Fix Improxy sync not working - debug web scraper
+- [x] Implement proper error handling and retry logic for both syncs
+- [x] Add sync status monitoring and logging
+- [x] Create sync health dashboard
+- [x] Implement Gmail v2 helper with base64url decode
+- [x] Implement Improxy v2 helper with cookie jar
+- [x] Create Gmail router v2 with retry logic
+- [x] Create SyncDashboard page with monitoring
+
+
+## URGENT: Login & OAuth Implementation (RESOLVED)
+- [x] Implement Manus OAuth login flow (app access)
+- [x] Create login page with Manus OAuth button
+- [x] Implement separate Google OAuth for Gmail connection
+- [x] Store Google OAuth tokens securely in oauthTokens table
+- [x] Create setup wizard for initial configuration
+- [x] Add Gmail permission scopes (read emails, manage labels)
+- [x] Test OAuth flow end-to-end (50 tests passing)
+
+## Manus 1.6 Max Features to Implement
+- [ ] Generate PDF reports with Manus 1.6 Max
+- [ ] Create video presentations for assemblies
+- [ ] Implement advanced notifications
+- [ ] Create data visualizations and charts
+- [ ] Generate automated insights with LLM
+
+
+## Improxy Playwright Implementation (Manus 1.6 Max)
+- [x] Diagnosticar problema de sincronização (web scraper incorreto)
+- [x] Implementar Playwright para browser automation robusto
+- [x] Criar improxy-playwright.ts com logging detalhado
+- [x] Criar improxy-router-v3 com análise IA
+- [x] Integrar novo router ao appRouter
+- [x] Testar sincronização com dados reais
+- [ ] Implementar scheduler para sincronização automática
+- [ ] Criar dashboard de monitoramento em tempo real
+- [ ] Gerar relatórios PDF/Video com dados (Manus 1.6 Max)
+
+
+## Improxy REST API Discovery (MAJOR BREAKTHROUGH)
+- [x] Descobrir REST API oficial do Improxy (adminapi.improxy.com)
+- [x] Implementar login correto com token JSON via GET
+- [x] Extrair CoreApiToken JWT para acesso à API REST
+- [x] Obter 35 condomínios via /api/gecond/condominiums
+- [x] Obter detalhes completos de cada condomínio (endereço, gestores, etc.)
+- [x] Obter 18 ocorrências via handler API
+- [x] Reescrever improxy-axios.ts com endpoints corretos
+- [x] Reescrever ImproxySyncPage.tsx com tabs, análise IA e logs
+- [x] Atualizar improxy-router-v3.ts com dados corretos
+- [x] Todos os 13 testes passando
+
+
+## New Features Requested
+- [x] Guardar credenciais do Improxy na BD (encriptadas) para não pedir sempre
+- [x] Cruzamento automático Gmail + Improxy (associar emails a condomínios)
+- [x] Criar settings.test.ts com 10 testes (32 total passando)
+- [x] Criar tabelas userSettings, syncLog, improxyCondominios, improxyOcorrencias
+- [x] Criar procedimentos settings, syncLog, improxyData, cruzamento
+- [x] Reescrever ImproxySyncPage com credenciais guardadas
+- [ ] Sincronização automática agendada a cada hora (Gmail + Improxy)
+- [ ] Atualizar UI para mostrar status de sincronização automática
+
+
+## CRITICAL: Gmail Login Not Working (RESOLVED)
+- [x] Diagnosticar problema de login com Gmail
+- [x] Separar Manus OAuth (login app) do Google OAuth (conectar Gmail)
+- [x] Corrigir Login.tsx para usar Manus OAuth
+- [x] Criar google-oauth.ts com fluxo Google OAuth separado
+- [x] Criar db-oauth.ts para gestao de tokens OAuth
+- [x] Adicionar rota /api/google/oauth/callback no backend
+- [x] Adicionar procedimentos gmailOAuth (getAuthUrl, getStatus, disconnect)
+- [x] Reescrever GmailSync.tsx com botao 'Conectar Gmail' separado
+- [x] Atualizar SetupWizard.tsx para refletir nova separacao
+- [x] Atualizar DashboardLayout para redirecionar via Manus OAuth
+- [x] Criar gmail-oauth.test.ts com 18 testes (50 total passando)
+
+
+## Reestruturar para funcionar sem Google OAuth (CONCLUIDO)
+- [x] Remover dependência Google OAuth do backend (routers.ts, index.ts)
+- [x] Criar sistema importacao.analisarTexto com LLM do Manus
+- [x] Criar sistema importacao.guardar para persistir comunicacoes
+- [x] Criar sistema importacao.analisarFicheiro com upload S3 + LLM
+- [x] Criar rota /api/upload para upload de ficheiros via base64
+- [x] Reescrever GmailSync.tsx como pagina de Importacao Manual
+- [x] Reescrever SetupWizard.tsx sem Google OAuth
+- [x] Atualizar navegacao no DashboardLayout (Gmail -> Importar)
+- [x] Corrigir Comunicacoes.tsx (SelectItem value vazio, botao importar)
+- [x] Reescrever testes (18 testes importacao, 50 total passando)
+- [x] Remover Google OAuth callback do servidor Express
+- [x] Simplificar fluxo de login (apenas Manus OAuth)
+
+
+## Extras Diferenciadores (CONCLUIDO)
+- [x] Limpeza de ficheiros legados (google-oauth.ts, gmail.ts, gmail-router.ts, improxy-router.ts, improxy-playwright.ts, gmail-v2.ts, improxy-v2.ts, improxy.ts)
+- [x] Assistente IA Conversacional (AIChatBox com contexto dos condominios)
+- [x] Criar procedimento tRPC assistente.chat com contexto do utilizador
+- [x] Adicionar rota /assistente e entrada no menu lateral
+- [x] Graficos no Dashboard (tendencias comunicacoes, distribuicao ocorrencias)
+- [x] Instalar recharts para graficos interativos
+- [x] Criar graficos de comunicacoes por mes, ocorrencias por tipo, urgencia, tarefas por status
+- [x] Export CSV/Excel para comunicacoes, ocorrencias, condominios, tarefas
+- [x] Criar procedimentos tRPC exportar.* para dados formatados
+- [x] Adicionar botoes de export CSV nas paginas Comunicacoes e Ocorrencias
+- [x] Criar exportar.dashboardStats para alimentar graficos
+- [x] Criar extras.test.ts com 17 testes (67 total passando)
+
+
+## Bug: Condominios Improxy nao integrados no resto do site
+- [ ] Analisar separacao entre tabelas condominios e improxyCondominios
+- [ ] Unificar dados Improxy na tabela principal condominios durante sync
+- [ ] Garantir que Dashboard, Comunicacoes, Ocorrencias mostram dados Improxy
+- [ ] Atualizar contadores e graficos para incluir dados Improxy
+- [ ] Testar integracao unificada
+
+
+## RECONFIGURAÇÃO: Modo Operacional Manual Puro (EM PROGRESSO)
+
+O sistema muda para **assistente operacional manual** sem automação de decisões.
+
+### Estrutura Obrigatória para Todos os Inputs
+```
+TIPO: [EMAIL | FINANCEIRO | OCORRENCIA | ASSEMBLEIA | NOTAS]
+CONDOMÍNIO:
+FRAÇÃO:
+ASSUNTO:
+DESCRIÇÃO:
+DADOS EXTRAÍDOS: [nomes, datas, valores, locais, intervenientes]
+ESTADO: por analisar externamente
+```
+
+### Mudanças Principais
+- [ ] Remover Assistente IA conversacional (Assistente.tsx)
+- [ ] Remover análises automáticas com LLM
+- [ ] Criar página "Entrada de Dados" com estrutura obrigatória
+- [ ] Criar página "Histórico" com rastreabilidade completa
+- [ ] Atualizar backend para aceitar instruções diretas do utilizador
+- [ ] Criar sistema de "Instruções de Execução" (criar ocorrência, redigir email, etc.)
+
+### Regras Críticas
+- Nunca tomar decisões
+- Nunca classificar urgência
+- Nunca sugerir ações complexas
+- Nunca enviar comunicações automaticamente
+- Nunca assumir contexto não fornecido
+- Se pedir análise: responder "Análise deve ser realizada externamente. Indique a ação a executar."
+
+### Fluxo de Trabalho
+1. Utilizador fornece dados (email, documento, etc.)
+2. Sistema estrutura em formato obrigatório
+3. Utilizador analisa externamente (ChatGPT ou outro)
+4. Utilizador dá instrução: "Criar ocorrência", "Redigir email", "Adicionar tarefa"
+5. Sistema executa apenas o que foi instruído
+6. Histórico fica registado
