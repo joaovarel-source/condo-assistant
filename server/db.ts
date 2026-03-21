@@ -13,6 +13,10 @@ import {
   historicoAcoes,
   categoriasComunicacao,
   fracoes,
+  improxyCondominios,
+  improxyOcorrencias,
+  userSettings,
+  syncLog,
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -412,7 +416,7 @@ export async function createCategoriaComunicacao(data: {
 // User Settings queries (credenciais encriptadas)
 // ============================================
 
-import { userSettings, syncLog, improxyCondominios, improxyOcorrencias } from "../drizzle/schema";
+// imports already at top of file
 
 export async function getUserSetting(userId: number, key: string) {
   const db = await getDb();
@@ -516,10 +520,40 @@ export async function upsertImproxyCondominio(data: {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
+  // Step 1: Check if improxy record already exists
   const existing = await db.select().from(improxyCondominios)
     .where(and(eq(improxyCondominios.userId, data.userId), eq(improxyCondominios.improxyId, data.improxyId)))
     .limit(1);
 
+  let localCondominioId: number | null = existing.length > 0 ? existing[0].localCondominioId : null;
+
+  // Step 2: Create or update the main condominios record
+  if (localCondominioId) {
+    // Update existing local condominio
+    await db.update(condominios)
+      .set({
+        nome: data.name,
+        endereco: data.address || undefined,
+        cidade: data.city || undefined,
+        codigoPostal: data.zipCode || undefined,
+        notas: data.vatNumber ? `NIF: ${data.vatNumber}` : undefined,
+      })
+      .where(eq(condominios.id, localCondominioId));
+  } else {
+    // Create new local condominio
+    const insertResult = await db.insert(condominios).values({
+      userId: data.userId,
+      nome: data.name,
+      endereco: data.address || undefined,
+      cidade: data.city || undefined,
+      codigoPostal: data.zipCode || undefined,
+      notas: data.vatNumber ? `NIF: ${data.vatNumber}` : undefined,
+      ativo: true,
+    });
+    localCondominioId = insertResult[0].insertId;
+  }
+
+  // Step 3: Upsert the improxy cached record with localCondominioId link
   if (existing.length > 0) {
     await db.update(improxyCondominios)
       .set({
@@ -532,11 +566,15 @@ export async function upsertImproxyCondominio(data: {
         isPremium: data.isPremium,
         managers: data.managers,
         rawData: data.rawData,
+        localCondominioId,
       })
       .where(and(eq(improxyCondominios.userId, data.userId), eq(improxyCondominios.improxyId, data.improxyId)));
     return existing[0].id;
   } else {
-    const result = await db.insert(improxyCondominios).values(data);
+    const result = await db.insert(improxyCondominios).values({
+      ...data,
+      localCondominioId,
+    });
     return result[0].insertId;
   }
 }
@@ -569,10 +607,66 @@ export async function upsertImproxyOcorrencia(data: {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
+  // Step 1: Check if improxy ocorrencia already exists
   const existing = await db.select().from(improxyOcorrencias)
     .where(and(eq(improxyOcorrencias.userId, data.userId), eq(improxyOcorrencias.improxyId, data.improxyId)))
     .limit(1);
 
+  let localOcorrenciaId: number | null = existing.length > 0 ? existing[0].localOcorrenciaId : null;
+
+  // Step 2: Find the local condominioId from the improxy condominio link
+  let localCondominioId = 0;
+  if (data.improxyCondominioId) {
+    const improxyCondo = await db.select().from(improxyCondominios)
+      .where(and(
+        eq(improxyCondominios.userId, data.userId),
+        eq(improxyCondominios.improxyId, data.improxyCondominioId)
+      ))
+      .limit(1);
+    if (improxyCondo.length > 0 && improxyCondo[0].localCondominioId) {
+      localCondominioId = improxyCondo[0].localCondominioId;
+    }
+  }
+
+  // Map Improxy type to local tipo enum
+  const tipoMap: Record<string, string> = {
+    'obra': 'obra', 'obras': 'obra', 'manutenção': 'outro',
+    'reclamação': 'reclamacao', 'reclamacao': 'reclamacao',
+    'fornecedor': 'fornecedor', 'assembleia': 'assembleia',
+  };
+  const tipoLower = (data.typeDescription || '').toLowerCase();
+  const localTipo = tipoMap[tipoLower] || 'outro';
+
+  // Step 3: Create or update the main ocorrencias record
+  if (localOcorrenciaId) {
+    await db.update(ocorrencias)
+      .set({
+        titulo: data.subject || 'Ocorrência Improxy',
+        descricao: data.description || undefined,
+        tipo: localTipo as any,
+        status: data.closeDate ? 'resolvida' as any : 'aberta' as any,
+        dataResolucao: data.closeDate || undefined,
+        responsavel: typeof data.reportedBy === 'string' ? data.reportedBy : undefined,
+      })
+      .where(eq(ocorrencias.id, localOcorrenciaId));
+  } else if (localCondominioId > 0) {
+    // Only create if we have a valid condominioId
+    const insertResult = await db.insert(ocorrencias).values({
+      userId: data.userId,
+      condominioId: localCondominioId,
+      titulo: data.subject || 'Ocorrência Improxy',
+      descricao: data.description || undefined,
+      tipo: localTipo as any,
+      urgencia: 'media' as any,
+      status: data.closeDate ? 'resolvida' as any : 'aberta' as any,
+      dataAbertura: data.startDate || new Date(),
+      dataResolucao: data.closeDate || undefined,
+      responsavel: typeof data.reportedBy === 'string' ? data.reportedBy : undefined,
+    });
+    localOcorrenciaId = insertResult[0].insertId;
+  }
+
+  // Step 4: Upsert the improxy cached record with localOcorrenciaId link
   if (existing.length > 0) {
     await db.update(improxyOcorrencias)
       .set({
@@ -584,11 +678,15 @@ export async function upsertImproxyOcorrencia(data: {
         closeDate: data.closeDate,
         reportedBy: data.reportedBy,
         rawData: data.rawData,
+        localOcorrenciaId,
       })
       .where(and(eq(improxyOcorrencias.userId, data.userId), eq(improxyOcorrencias.improxyId, data.improxyId)));
     return existing[0].id;
   } else {
-    const result = await db.insert(improxyOcorrencias).values(data);
+    const result = await db.insert(improxyOcorrencias).values({
+      ...data,
+      localOcorrenciaId,
+    });
     return result[0].insertId;
   }
 }

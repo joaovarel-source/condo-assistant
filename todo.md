@@ -219,3 +219,51 @@
 - [x] Adicionar botoes de export CSV nas paginas Comunicacoes e Ocorrencias
 - [x] Criar exportar.dashboardStats para alimentar graficos
 - [x] Criar extras.test.ts com 17 testes (67 total passando)
+
+
+## Bug: Condominios Improxy nao integrados no resto do site
+- [ ] Analisar separacao entre tabelas condominios e improxyCondominios
+- [ ] Unificar dados Improxy na tabela principal condominios durante sync
+- [ ] Garantir que Dashboard, Comunicacoes, Ocorrencias mostram dados Improxy
+- [ ] Atualizar contadores e graficos para incluir dados Improxy
+- [ ] Testar integracao unificada
+
+
+## RECONFIGURAÇÃO: Modo Operacional Manual Puro (EM PROGRESSO)
+
+O sistema muda para **assistente operacional manual** sem automação de decisões.
+
+### Estrutura Obrigatória para Todos os Inputs
+```
+TIPO: [EMAIL | FINANCEIRO | OCORRENCIA | ASSEMBLEIA | NOTAS]
+CONDOMÍNIO:
+FRAÇÃO:
+ASSUNTO:
+DESCRIÇÃO:
+DADOS EXTRAÍDOS: [nomes, datas, valores, locais, intervenientes]
+ESTADO: por analisar externamente
+```
+
+### Mudanças Principais
+- [ ] Remover Assistente IA conversacional (Assistente.tsx)
+- [ ] Remover análises automáticas com LLM
+- [ ] Criar página "Entrada de Dados" com estrutura obrigatória
+- [ ] Criar página "Histórico" com rastreabilidade completa
+- [ ] Atualizar backend para aceitar instruções diretas do utilizador
+- [ ] Criar sistema de "Instruções de Execução" (criar ocorrência, redigir email, etc.)
+
+### Regras Críticas
+- Nunca tomar decisões
+- Nunca classificar urgência
+- Nunca sugerir ações complexas
+- Nunca enviar comunicações automaticamente
+- Nunca assumir contexto não fornecido
+- Se pedir análise: responder "Análise deve ser realizada externamente. Indique a ação a executar."
+
+### Fluxo de Trabalho
+1. Utilizador fornece dados (email, documento, etc.)
+2. Sistema estrutura em formato obrigatório
+3. Utilizador analisa externamente (ChatGPT ou outro)
+4. Utilizador dá instrução: "Criar ocorrência", "Redigir email", "Adicionar tarefa"
+5. Sistema executa apenas o que foi instruído
+6. Histórico fica registado

@@ -14,9 +14,14 @@ export default function SetupWizard() {
   const [improxyPassword, setImproxPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const improxySync = trpc.improxy.sync.useMutation({
-    onSuccess: () => {
-      toast.success("Improxy configurado com sucesso!");
+  const saveCredsMutation = trpc.settings.saveImproxyCredentials.useMutation();
+  const syncMutation = trpc.improxyData.syncNow.useMutation({
+    onSuccess: (data) => {
+      if (data.success) {
+        toast.success(`Improxy configurado! ${data.condominios} condominios e ${data.ocorrencias} ocorrencias importados.`);
+      } else {
+        toast.warning(`Credenciais guardadas mas sync falhou: ${data.error}`);
+      }
       setCurrentStep('complete');
     },
     onError: (error: any) => {
@@ -32,10 +37,9 @@ export default function SetupWizard() {
 
     setIsLoading(true);
     try {
-      await improxySync.mutateAsync({
-        email: improxyEmail,
-        password: improxyPassword,
-      });
+      // First save credentials, then sync
+      await saveCredsMutation.mutateAsync({ email: improxyEmail, password: improxyPassword });
+      await syncMutation.mutateAsync();
     } catch (error) {
       console.error("Erro ao configurar Improxy:", error);
     } finally {

@@ -43,16 +43,23 @@ export default function ImproxySyncPage() {
     },
   });
 
+  // Main condominios list (unified)
+  const mainCondominios = trpc.condominios.list.useQuery();
+  const mainOcorrencias = trpc.ocorrencias.list.useQuery({ limit: 500 });
+
   // Sync mutation (uses saved credentials)
   const syncMutation = trpc.improxyData.syncNow.useMutation({
     onSuccess: (data) => {
       setSyncResult(data);
       if (data.success) {
-        toast.success(`Sincronização concluída! ${data.condominios} condomínios e ${data.ocorrencias} ocorrências.`);
+        toast.success(`Sincronização concluída! ${data.condominios} condomínios e ${data.ocorrencias} ocorrências importados para o sistema.`);
         cachedCondominios.refetch();
         cachedOcorrencias.refetch();
         syncLogQuery.refetch();
         lastSyncQuery.refetch();
+        // Also refetch main lists since sync now creates/updates main records
+        mainCondominios.refetch();
+        mainOcorrencias.refetch();
       } else {
         toast.error(`Erro: ${data.error}`);
       }
@@ -214,9 +221,9 @@ export default function ImproxySyncPage() {
         </CardContent>
       </Card>
 
-      {/* Summary Cards - from cached data or sync result */}
+      {/* Summary Cards - from unified data */}
       {(hasCachedData || syncResult?.success) && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card>
             <CardContent className="pt-6">
               <div className="flex items-center gap-3">
@@ -224,9 +231,24 @@ export default function ImproxySyncPage() {
                   <Building2 className="h-6 w-6 text-blue-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Condomínios</p>
+                  <p className="text-sm text-muted-foreground">Condomínios Improxy</p>
                   <p className="text-3xl font-bold">
-                    {syncResult?.condominios || cachedCondominios.data?.length || 0}
+                    {cachedCondominios.data?.length || 0}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-3">
+                <div className="p-3 rounded-lg bg-green-500/10">
+                  <CheckCircle2 className="h-6 w-6 text-green-400" />
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">No Sistema</p>
+                  <p className="text-3xl font-bold">
+                    {mainCondominios.data?.length || 0}
                   </p>
                 </div>
               </div>
@@ -241,7 +263,7 @@ export default function ImproxySyncPage() {
                 <div>
                   <p className="text-sm text-muted-foreground">Ocorrências</p>
                   <p className="text-3xl font-bold">
-                    {syncResult?.ocorrencias || cachedOcorrencias.data?.length || 0}
+                    {cachedOcorrencias.data?.length || 0}
                   </p>
                 </div>
               </div>
@@ -250,8 +272,8 @@ export default function ImproxySyncPage() {
           <Card>
             <CardContent className="pt-6">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-lg bg-green-500/10">
-                  <FileText className="h-6 w-6 text-green-400" />
+                <div className="p-3 rounded-lg bg-purple-500/10">
+                  <FileText className="h-6 w-6 text-purple-400" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Sincronizações</p>

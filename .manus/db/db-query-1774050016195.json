@@ -1,0 +1,80 @@
+{
+  "query": "SELECT id, userId, nome, endereco, cidade FROM condominios LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3R6hSf7vdZesPw7.root --database hyrDzn5jrkFVNbmxrurzL7 --execute SELECT id, userId, nome, endereco, cidade FROM condominios LIMIT 10;",
+  "rows": [
+    {
+      "id": "1",
+      "userId": "1",
+      "nome": "Test Condominio",
+      "endereco": "Rua de Teste, 123",
+      "cidade": "Lisboa"
+    },
+    {
+      "id": "2",
+      "userId": "1",
+      "nome": "Test Condominio",
+      "endereco": "Rua de Teste, 123",
+      "cidade": "Lisboa"
+    },
+    {
+      "id": "30001",
+      "userId": "1",
+      "nome": "Test Condominio",
+      "endereco": "Rua de Teste, 123",
+      "cidade": "Lisboa"
+    },
+    {
+      "id": "30002",
+      "userId": "1",
+      "nome": "Test Condominio",
+      "endereco": "Rua de Teste, 123",
+      "cidade": "Lisboa"
+    },
+    {
+      "id": "30003",
+      "userId": "1",
+      "nome": "Test Condominio",
+      "endereco": "Rua de Teste, 123",
+      "cidade": "Lisboa"
+    },
+    {
+      "id": "30004",
+      "userId": "1",
+      "nome": "Test Condominio",
+      "endereco": "Rua de Teste, 123",
+      "cidade": "Lisboa"
+    },
+    {
+      "id": "60001",
+      "userId": "1",
+      "nome": "Test Condominio",
+      "endereco": "Rua de Teste, 123",
+      "cidade": "Lisboa"
+    },
+    {
+      "id": "60002",
+      "userId": "1",
+      "nome": "Test Condominio",
+      "endereco": "Rua de Teste, 123",
+      "cidade": "Lisboa"
+    },
+    {
+      "id": "90001",
+      "userId": "1",
+      "nome": "Test Condominio",
+      "endereco": "Rua de Teste, 123",
+      "cidade": "Lisboa"
+    },
+    {
+      "id": "120001",
+      "userId": "1",
+      "nome": "Test Condominio",
+      "endereco": "Rua de Teste, 123",
+      "cidade": "Lisboa"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tuserId\tnome\tendereco\tcidade\n1\t1\tTest Condominio\tRua de Teste, 123\tLisboa\n2\t1\tTest Condominio\tRua de Teste, 123\tLisboa\n30001\t1\tTest Condominio\tRua de Teste, 123\tLisboa\n30002\t1\tTest Condominio\tRua de Teste, 123\tLisboa\n30003\t1\tTest Condominio\tRua de Teste, 123\tLisboa\n30004\t1\tTest Condominio\tRua de Teste, 123\tLisboa\n60001\t1\tTest Condominio\tRua de Teste, 123\tLisboa\n60002\t1\tTest Condominio\tRua de Teste, 123\tLisboa\n90001\t1\tTest Condominio\tRua de Teste, 123\tLisboa\n120001\t1\tTest Condominio\tRua de Teste, 123\tLisboa\n",
+  "stderr": "",
+  "execution_time_ms": 385
+}

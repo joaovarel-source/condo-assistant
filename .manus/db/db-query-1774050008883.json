@@ -1,0 +1,80 @@
+{
+  "query": "SELECT id, improxyId, name, city, localCondominioId FROM improxyCondominios LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3R6hSf7vdZesPw7.root --database hyrDzn5jrkFVNbmxrurzL7 --execute SELECT id, improxyId, name, city, localCondominioId FROM improxyCondominios LIMIT 10;",
+  "rows": [
+    {
+      "id": "1",
+      "improxyId": "49354",
+      "name": "Condomínio Rua Alexandre Herculano, Lote 22",
+      "city": "NULL",
+      "localCondominioId": "NULL"
+    },
+    {
+      "id": "2",
+      "improxyId": "50543",
+      "name": "Condominio Av. Defensores de Chaves, nº 23",
+      "city": "NULL",
+      "localCondominioId": "NULL"
+    },
+    {
+      "id": "3",
+      "improxyId": "54719",
+      "name": "Condomínio Liga dos Melhoramentos, Nº 21",
+      "city": "NULL",
+      "localCondominioId": "NULL"
+    },
+    {
+      "id": "4",
+      "improxyId": "54730",
+      "name": "Condomínio Rua Guilherme Marconi Nº16",
+      "city": "NULL",
+      "localCondominioId": "NULL"
+    },
+    {
+      "id": "5",
+      "improxyId": "54733",
+      "name": "Condomínio Praceta Afonso Dinis de Portugal, Nº 14",
+      "city": "NULL",
+      "localCondominioId": "NULL"
+    },
+    {
+      "id": "6",
+      "improxyId": "54738",
+      "name": "Condomínio Rua Arnaldo Fernandes de Almeida, Nº 4",
+      "city": "NULL",
+      "localCondominioId": "NULL"
+    },
+    {
+      "id": "7",
+      "improxyId": "54740",
+      "name": "Condomínio Rua Ricardo Reis, Nº 2",
+      "city": "NULL",
+      "localCondominioId": "NULL"
+    },
+    {
+      "id": "8",
+      "improxyId": "55212",
+      "name": "Condomínio Rua Vitorino Frois, Nº 4",
+      "city": "NULL",
+      "localCondominioId": "NULL"
+    },
+    {
+      "id": "9",
+      "improxyId": "55220",
+      "name": "Condomínio Praça Cidade de Omura, 33",
+      "city": "NULL",
+      "localCondominioId": "NULL"
+    },
+    {
+      "id": "10",
+      "improxyId": "55222",
+      "name": "Condomínio Rua Alexandre Herculano, Lote 18",
+      "city": "NULL",
+      "localCondominioId": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\timproxyId\tname\tcity\tlocalCondominioId\n1\t49354\tCondomínio Rua Alexandre Herculano, Lote 22\tNULL\tNULL\n2\t50543\tCondominio Av. Defensores de Chaves, nº 23\tNULL\tNULL\n3\t54719\tCondomínio Liga dos Melhoramentos, Nº 21\tNULL\tNULL\n4\t54730\tCondomínio Rua Guilherme Marconi Nº16\tNULL\tNULL\n5\t54733\tCondomínio Praceta Afonso Dinis de Portugal, Nº 14\tNULL\tNULL\n6\t54738\tCondomínio Rua Arnaldo Fernandes de Almeida, Nº 4\tNULL\tNULL\n7\t54740\tCondomínio Rua Ricardo Reis, Nº 2\tNULL\tNULL\n8\t55212\tCondomínio Rua Vitorino Frois, Nº 4\tNULL\tNULL\n9\t55220\tCondomínio Praça Cidade de Omura, 33\tNULL\tNULL\n10\t55222\tCondomínio Rua Alexandre Herculano, Lote 18\tNULL\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 388
+}

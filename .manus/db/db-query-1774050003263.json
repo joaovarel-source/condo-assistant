@@ -1,0 +1,26 @@
+{
+  "query": "SELECT 'condominios' as tabela, COUNT(*) as total FROM condominios UNION ALL SELECT 'improxyCondominios', COUNT(*) FROM improxyCondominios UNION ALL SELECT 'ocorrencias', COUNT(*) FROM ocorrencias UNION ALL SELECT 'improxyOcorrencias', COUNT(*) FROM improxyOcorrencias;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3R6hSf7vdZesPw7.root --database hyrDzn5jrkFVNbmxrurzL7 --execute SELECT 'condominios' as tabela, COUNT(*) as total FROM condominios UNION ALL SELECT 'improxyCondominios', COUNT(*) FROM improxyCondominios UNION ALL SELECT 'ocorrencias', COUNT(*) FROM ocorrencias UNION ALL SELECT 'improxyOcorrencias', COUNT(*) FROM improxyOcorrencias;",
+  "rows": [
+    {
+      "tabela": "condominios",
+      "total": "21"
+    },
+    {
+      "tabela": "ocorrencias",
+      "total": "21"
+    },
+    {
+      "tabela": "improxyCondominios",
+      "total": "35"
+    },
+    {
+      "tabela": "improxyOcorrencias",
+      "total": "18"
+    }
+  ],
+  "messages": [],
+  "stdout": "tabela\ttotal\ncondominios\t21\nocorrencias\t21\nimproxyCondominios\t35\nimproxyOcorrencias\t18\n",
+  "stderr": "",
+  "execution_time_ms": 453
+}
