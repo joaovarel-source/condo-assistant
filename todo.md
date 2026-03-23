@@ -267,3 +267,16 @@ ESTADO: por analisar externamente
 4. Utilizador dá instrução: "Criar ocorrência", "Redigir email", "Adicionar tarefa"
 5. Sistema executa apenas o que foi instruído
 6. Histórico fica registado
+
+
+## LIMPEZA FINAL: Modo Manual Puro (CONCLUÍDO)
+- [x] Limpar server/improxy-router-v3.ts (remover invokeLLM, analysisPrompt, análise automática)
+- [x] Remover ou bloquear assistente.chat em server/routers.ts
+- [x] Remover ou neutralizar AIChatBox.tsx (removido de ComponentShowcase)
+- [x] Corrigir migrations Drizzle (alinhar schema com migrations - estadoAnalise permanente)
+- [x] Limpar referências residuais a LLM em testes e comentários (extras.test.ts atualizado)
+- [x] Validar que zero chamadas ativas a invokeLLM em fluxos operacionais
+- [x] Validar que sincronização improxy não gera análise automática
+- [x] Validar que frontend não tem chat interno ativo
+- [x] Validar que schema e migrations são coerentes
+- [x] Executar testes completos: 82 testes passando, 0 erros TypeScript

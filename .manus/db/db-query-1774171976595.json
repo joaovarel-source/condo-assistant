@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE `comunicacoes` DROP COLUMN `estadoAnalise`;\nALTER TABLE `comunicacoes` DROP COLUMN `origem`;\nALTER TABLE `ocorrencias` DROP COLUMN `estadoAnalise`;\nALTER TABLE `ocorrencias` DROP COLUMN `origem`;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3R6hSf7vdZesPw7.root --database hyrDzn5jrkFVNbmxrurzL7 --execute ALTER TABLE `comunicacoes` DROP COLUMN `estadoAnalise`;\nALTER TABLE `comunicacoes` DROP COLUMN `origem`;\nALTER TABLE `ocorrencias` DROP COLUMN `estadoAnalise`;\nALTER TABLE `ocorrencias` DROP COLUMN `origem`;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 4212
+}

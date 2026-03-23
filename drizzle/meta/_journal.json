@@ -36,6 +36,20 @@
       "when": 1774044044388,
       "tag": "0004_oval_spot",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1774171861925,
+      "tag": "0005_whole_jack_power",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1774171961304,
+      "tag": "0006_blushing_mindworm",
+      "breakpoints": true
     }
   ]
 }

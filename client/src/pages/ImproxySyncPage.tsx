@@ -76,7 +76,7 @@ export default function ImproxySyncPage() {
     onSuccess: (data) => {
       setSyncResult(data);
       if (data.success) {
-        toast.success(`Sincronização concluída! ${data.summary?.totalCondominios || 0} condomínios e ${data.summary?.totalOcorrencias || 0} ocorrências.`);
+        toast.success(`Sincronização concluída! ${data.summary?.condominios_count || 0} condomínios e ${data.summary?.ocorrencias_count || 0} ocorrências.`);
       } else {
         toast.error(`Erro: ${data.error}`);
       }

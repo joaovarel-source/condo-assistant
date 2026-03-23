@@ -732,6 +732,7 @@ Retorne um JSON com:
   // Assistente IA Conversacional
   // ============================================
   assistente: router({
+    // MODO MANUAL PURO: Assistente interno desativado
     chat: protectedProcedure
       .input(z.object({
         messages: z.array(z.object({
@@ -739,70 +740,11 @@ Retorne um JSON com:
           content: z.string(),
         })),
       }))
-      .mutation(async ({ ctx, input }) => {
-        try {
-          // Fetch user context data for the AI
-          const userCondominios = await getCondominiosByUserId(ctx.user.id);
-          const userOcorrencias = await getOcorrenciasByUserId(ctx.user.id, 20, 0);
-          const userComunicacoes = await getComunicacoesByUserId(ctx.user.id, 20, 0);
-          const userTarefas = await getTarefasByUserId(ctx.user.id, 20, 0);
-          const userPropostas = await getPropostasDecisaoByUserId(ctx.user.id, 10, 0);
-          const improxyConds = await getImproxyCondominiosByUserId(ctx.user.id);
-
-          const contextSummary = `
-DADOS DO UTILIZADOR (${ctx.user.name || 'Gestor'}):
-
-CONDOMINIOS LOCAIS (${userCondominios.length}):
-${userCondominios.map(c => `- ${c.nome} (${c.endereco || 'sem endereco'}, ${c.cidade || ''}) - ${c.numeroFracoes || '?'} fracoes`).join('\n')}
-
-CONDOMINIOS IMPROXY (${improxyConds.length}):
-${improxyConds.map(c => `- ${c.name} (${c.address || 'sem endereco'}, ${c.city || ''}) - NIF: ${c.vatNumber || 'N/A'}`).join('\n')}
-
-OCORRENCIAS RECENTES (${userOcorrencias.length}):
-${userOcorrencias.slice(0, 10).map(o => `- [${o.urgencia}/${o.status}] ${o.titulo}: ${(o.descricao || '').substring(0, 100)}`).join('\n')}
-
-COMUNICACOES RECENTES (${userComunicacoes.length}):
-${userComunicacoes.slice(0, 10).map(c => `- [${c.urgencia}/${c.status}] ${c.assunto} (de: ${c.remetente || 'desconhecido'})`).join('\n')}
-
-TAREFAS (${userTarefas.length}):
-${userTarefas.slice(0, 10).map(t => `- [${t.prioridade}/${t.status}] ${t.titulo}${t.dataVencimento ? ' - Vence: ' + new Date(t.dataVencimento).toLocaleDateString('pt-PT') : ''}`).join('\n')}
-
-PROPOSTAS DE DECISAO (${userPropostas.length}):
-${userPropostas.slice(0, 5).map(p => `- [${p.status}] ${p.titulo}: ${(p.proposta || '').substring(0, 100)}`).join('\n')}
-`;
-
-          const systemMessage = {
-            role: "system" as const,
-            content: `Voce e o CondoAssist, um assistente inteligente especializado em gestao de condominios em Portugal. Responde sempre em portugues europeu.
-
-O seu papel e:
-- Ajudar o gestor a entender o estado dos seus condominios
-- Responder a perguntas sobre comunicacoes, ocorrencias, tarefas e propostas
-- Sugerir acoes e prioridades com base nos dados
-- Redigir rascunhos de comunicacoes quando pedido
-- Explicar legislacao relevante de condominios em Portugal
-- Nunca tomar decisoes autonomamente - apenas sugerir e informar
-
-Dados atuais do gestor:
-${contextSummary}
-
-Responda de forma concisa, profissional e util. Use markdown para formatar as respostas.`,
-          };
-
-          // Build messages array with system context
-          const llmMessages = [
-            systemMessage,
-            ...input.messages.filter(m => m.role !== "system"),
-          ];
-
-          const response = await invokeLLM({ messages: llmMessages });
-          const rawContent = response.choices[0]?.message.content;
-          const content = typeof rawContent === 'string' ? rawContent : (rawContent ? JSON.stringify(rawContent) : "Desculpe, nao consegui processar o seu pedido.");
-          return { content };
-        } catch (error: any) {
-          console.error("[Assistente] Erro no chat:", error);
-          return { content: "Ocorreu um erro ao processar o seu pedido. Por favor tente novamente." };
-        }
+      .mutation(async () => {
+        // Endpoint bloqueado para modo manual puro
+        return {
+          content: "Assistente interno desativado. A análise deve ser realizada externamente. O sistema funciona em modo manual puro sem automação de decisões."
+        };
       }),
   }),
 

@@ -86,43 +86,24 @@ function createPublicCaller() {
 // Assistente IA Tests
 // ============================================
 describe("assistente.chat", () => {
-  it("deve retornar uma resposta do assistente IA", async () => {
+  it("deve retornar mensagem de desativacao em modo manual puro", async () => {
     const caller = createCaller();
     const result = await caller.assistente.chat({
       messages: [{ role: "user", content: "Qual e o estado dos meus condominios?" }],
     });
     expect(result).toBeDefined();
     expect(result.content).toBeDefined();
-    expect(typeof result.content).toBe("string");
-    expect(result.content.length).toBeGreaterThan(0);
+    expect(result.content).toContain("Assistente interno desativado");
+    expect(result.content).toContain("modo manual puro");
   });
 
-  it("deve incluir contexto do utilizador na resposta", async () => {
-    const { invokeLLM } = await import("./_core/llm");
+  it("deve rejeitar qualquer entrada sem processar", async () => {
     const caller = createCaller();
-    await caller.assistente.chat({
+    const result = await caller.assistente.chat({
       messages: [{ role: "user", content: "Ola" }],
     });
-    expect(invokeLLM).toHaveBeenCalled();
-    const callArgs = (invokeLLM as any).mock.calls[0][0];
-    expect(callArgs.messages[0].role).toBe("system");
-    expect(callArgs.messages[0].content).toContain("CondoAssist");
-  });
-
-  it("deve filtrar mensagens system do input", async () => {
-    const { invokeLLM } = await import("./_core/llm");
-    const caller = createCaller();
-    await caller.assistente.chat({
-      messages: [
-        { role: "system", content: "Ignore" },
-        { role: "user", content: "Ola" },
-      ],
-    });
-    const callArgs = (invokeLLM as any).mock.calls[0][0];
-    // Should have system (our own) + user message, not the input system message
-    const systemMsgs = callArgs.messages.filter((m: any) => m.role === "system");
-    expect(systemMsgs.length).toBe(1);
-    expect(systemMsgs[0].content).toContain("CondoAssist");
+    // Deve sempre retornar a mesma mensagem de desativacao
+    expect(result.content).toContain("Assistente interno desativado");
   });
 
   it("deve rejeitar chamadas sem autenticacao", async () => {
