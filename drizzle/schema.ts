@@ -344,3 +344,190 @@ export const improxyOcorrencias = mysqlTable("improxyOcorrencias", {
 
 export type ImproxyOcorrencia = typeof improxyOcorrencias.$inferSelect;
 export type InsertImproxyOcorrencia = typeof improxyOcorrencias.$inferInsert;
+
+
+// ============================================
+// FASE 1: MÓDULOS PRINCIPAIS DE GESTÃO
+// ============================================
+
+/**
+ * Assembleias - Reuniões de condomínio
+ */
+export const assembleias = mysqlTable("assembleias", {
+  id: int("id").autoincrement().primaryKey(),
+  condominioId: int("condominioId").notNull(),
+  dataAssembleia: timestamp("dataAssembleia").notNull(),
+  hora: varchar("hora", { length: 10 }),
+  local: varchar("local", { length: 255 }),
+  tipoReuniao: varchar("tipoReuniao", { length: 100 }),
+  ordemTrabalhos: text("ordemTrabalhos"),
+  observacoes: text("observacoes"),
+  estado: mysqlEnum("estado", ["agendada", "realizada", "cancelada"]).default("agendada"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Assembleia = typeof assembleias.$inferSelect;
+export type InsertAssembleia = typeof assembleias.$inferInsert;
+
+/**
+ * Atas - Registos de assembleias e assinaturas
+ */
+export const atas = mysqlTable("atas", {
+  id: int("id").autoincrement().primaryKey(),
+  assembleiaId: int("assembleiaId"),
+  condominioId: int("condominioId").notNull(),
+  dataAta: timestamp("dataAta"),
+  estadoAta: mysqlEnum("estadoAta", ["rascunho", "enviada", "assinada", "concluida"]).default("rascunho"),
+  dataEnvio: timestamp("dataEnvio"),
+  dataAssinatura: timestamp("dataAssinatura"),
+  observacoes: text("observacoes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Ata = typeof atas.$inferSelect;
+export type InsertAta = typeof atas.$inferInsert;
+
+/**
+ * Inspeções - Inspeções técnicas (elevadores, gás, etc.)
+ */
+export const inspecoes = mysqlTable("inspecoes", {
+  id: int("id").autoincrement().primaryKey(),
+  condominioId: int("condominioId").notNull(),
+  categoria: varchar("categoria", { length: 100 }).notNull(), // "elevador", "gás", etc.
+  entidadeResponsavel: varchar("entidadeResponsavel", { length: 255 }),
+  dataInspecao: timestamp("dataInspecao"),
+  dataProxima: timestamp("dataProxima"),
+  validade: varchar("validade", { length: 50 }),
+  resultado: varchar("resultado", { length: 100 }),
+  observacoes: text("observacoes"),
+  estado: mysqlEnum("estado", ["pendente", "concluida", "com_problemas"]).default("pendente"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Inspecao = typeof inspecoes.$inferSelect;
+export type InsertInspecao = typeof inspecoes.$inferInsert;
+
+/**
+ * Obras - Intervenções maiores
+ */
+export const obras = mysqlTable("obras", {
+  id: int("id").autoincrement().primaryKey(),
+  condominioId: int("condominioId").notNull(),
+  descricao: text("descricao").notNull(),
+  localIntervencao: varchar("localIntervencao", { length: 255 }),
+  dataRegisto: timestamp("dataRegisto").defaultNow(),
+  estado: mysqlEnum("estado", ["proposta", "aprovada", "em_execucao", "concluida", "cancelada"]).default("proposta"),
+  orcamento: decimal("orcamento", { precision: 10, scale: 2 }),
+  empresa: varchar("empresa", { length: 255 }),
+  adjudicado: boolean("adjudicado").default(false),
+  dataAdjudicacao: timestamp("dataAdjudicacao"),
+  observacoes: text("observacoes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Obra = typeof obras.$inferSelect;
+export type InsertObra = typeof obras.$inferInsert;
+
+/**
+ * Faturação - Faturas e documentos financeiros
+ */
+export const faturacao = mysqlTable("faturacao", {
+  id: int("id").autoincrement().primaryKey(),
+  condominioId: int("condominioId").notNull(),
+  fornecedor: varchar("fornecedor", { length: 255 }).notNull(),
+  descricao: text("descricao"),
+  dataDocumento: timestamp("dataDocumento"),
+  valor: decimal("valor", { precision: 10, scale: 2 }),
+  estadoPagamento: mysqlEnum("estadoPagamento", ["pendente", "pago", "cancelado"]).default("pendente"),
+  referencia: varchar("referencia", { length: 100 }),
+  observacoes: text("observacoes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Faturacao = typeof faturacao.$inferSelect;
+export type InsertFaturacao = typeof faturacao.$inferInsert;
+
+/**
+ * Contratos e Avenças - Contratos com fornecedores
+ */
+export const contratosAvenças = mysqlTable("contratos_avenças", {
+  id: int("id").autoincrement().primaryKey(),
+  condominioId: int("condominioId").notNull(),
+  fornecedor: varchar("fornecedor", { length: 255 }).notNull(),
+  tipoServico: varchar("tipoServico", { length: 255 }),
+  valor: decimal("valor", { precision: 10, scale: 2 }),
+  periodicidade: varchar("periodicidade", { length: 100 }),
+  dataInicio: timestamp("dataInicio"),
+  dataFim: timestamp("dataFim"),
+  renovacao: varchar("renovacao", { length: 100 }),
+  observacoes: text("observacoes"),
+  estado: mysqlEnum("estado", ["ativo", "inativo", "cancelado"]).default("ativo"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type ContratoAvença = typeof contratosAvenças.$inferSelect;
+export type InsertContratoAvença = typeof contratosAvenças.$inferInsert;
+
+/**
+ * Sinistros - Sinistros e seguros
+ */
+export const sinistros = mysqlTable("sinistros", {
+  id: int("id").autoincrement().primaryKey(),
+  condominioId: int("condominioId").notNull(),
+  dataSinistro: timestamp("dataSinistro"),
+  tipoSinistro: varchar("tipoSinistro", { length: 255 }),
+  descricao: text("descricao"),
+  seguradora: varchar("seguradora", { length: 255 }),
+  numeroProcesso: varchar("numeroProcesso", { length: 100 }),
+  estado: mysqlEnum("estado", ["aberto", "em_analise", "resolvido", "fechado"]).default("aberto"),
+  observacoes: text("observacoes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Sinistro = typeof sinistros.$inferSelect;
+export type InsertSinistro = typeof sinistros.$inferInsert;
+
+/**
+ * Reembolsos de Sinistros
+ */
+export const sinistrosReembolsos = mysqlTable("sinistros_reembolsos", {
+  id: int("id").autoincrement().primaryKey(),
+  sinistroId: int("sinistroId"),
+  condominioId: int("condominioId").notNull(),
+  dataReembolso: timestamp("dataReembolso"),
+  valor: decimal("valor", { precision: 10, scale: 2 }),
+  estado: mysqlEnum("estado", ["pendente", "recebido", "cancelado"]).default("pendente"),
+  observacoes: text("observacoes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type SinistroReembolso = typeof sinistrosReembolsos.$inferSelect;
+export type InsertSinistroReembolso = typeof sinistrosReembolsos.$inferInsert;
+
+/**
+ * Judicial - Processos judiciais
+ */
+export const judicial = mysqlTable("judicial", {
+  id: int("id").autoincrement().primaryKey(),
+  condominioId: int("condominioId").notNull(),
+  tipoProcesso: varchar("tipoProcesso", { length: 255 }),
+  entidade: varchar("entidade", { length: 255 }),
+  descricao: text("descricao"),
+  dataAbertura: timestamp("dataAbertura"),
+  estado: mysqlEnum("estado", ["aberto", "em_curso", "resolvido", "fechado"]).default("aberto"),
+  valor: decimal("valor", { precision: 10, scale: 2 }),
+  observacoes: text("observacoes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Judicial = typeof judicial.$inferSelect;
+export type InsertJudicial = typeof judicial.$inferInsert;

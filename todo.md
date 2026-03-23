@@ -280,3 +280,17 @@ ESTADO: por analisar externamente
 - [x] Validar que frontend não tem chat interno ativo
 - [x] Validar que schema e migrations são coerentes
 - [x] Executar testes completos: 82 testes passando, 0 erros TypeScript
+
+
+## NOVA FASE: Importação de Excel e Módulos de Gestão
+- [ ] Analisar Excel "002 - GH Diversos.xlsx" e extrair dados
+- [ ] Mapear folhas para tabelas (condominios, assembleias, atas, obras, inspecoes, faturacao, contratos_avenças, sinistros, judicial)
+- [ ] Criar schema Drizzle para Fase 1 (9 tabelas principais)
+- [ ] Gerar migrations
+- [ ] Criar importador de Excel com transformação de dados
+- [ ] Implementar CRUD para cada módulo
+- [ ] Criar páginas de gestão (listar, editar, criar, remover)
+- [ ] Implementar filtros por condomínio
+- [ ] Implementar pesquisa global
+- [ ] Adicionar histórico de alterações
+- [ ] Escrever testes vitest
