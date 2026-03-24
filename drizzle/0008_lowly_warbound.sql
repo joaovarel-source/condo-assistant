@@ -1,0 +1,2 @@
+ALTER TABLE `atas` ADD `estadoAnalise` enum('pendente_externa','analisado_externamente','executado') DEFAULT 'pendente_externa' NOT NULL;--> statement-breakpoint
+ALTER TABLE `atas` ADD `deletedAt` timestamp;

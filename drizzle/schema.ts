@@ -382,6 +382,8 @@ export const atas = mysqlTable("atas", {
   dataEnvio: timestamp("dataEnvio"),
   dataAssinatura: timestamp("dataAssinatura"),
   observacoes: text("observacoes"),
+  estadoAnalise: mysqlEnum("estadoAnalise", ["pendente_externa", "analisado_externamente", "executado"]).default("pendente_externa").notNull(),
+  deletedAt: timestamp("deletedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
