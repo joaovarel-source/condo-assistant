@@ -481,3 +481,43 @@ ESTADO: por analisar externamente
 - [ ] Build sem erros
 - [ ] Comportamento consistente
 - [ ] 120+ testes passando
+
+
+## FASE 5: Blindar Sistema para Produção Real (EM PROGRESSO)
+
+### 1. Centralizar Máquina de Estados
+- [ ] Criar função única `transicionarEstado(entidade, id, novoEstado, motivo)` que centraliza todas as transições
+- [ ] Remover qualquer update direto de estado na base de dados
+- [ ] Garantir que todos os routers usam a função centralizada
+- [ ] Testes: impossível saltar estados
+
+### 2. Forçar Histórico Global
+- [ ] Criar middleware que intercepta todas as operações (create, update, delete, estado)
+- [ ] Impossível executar ação sem passar por registarAuditoria
+- [ ] Implementar wrapper obrigatório para todas as mutações
+- [ ] Testes: todas as ações têm histórico
+
+### 3. Forçar Validação Global
+- [ ] Remover qualquer inserção direta sem validação Zod
+- [ ] Criar wrapper de validação obrigatório
+- [ ] Garantir que nenhuma rota escreve sem validação
+- [ ] Testes: impossível criar dados inválidos
+
+### 4. Bloquear Acesso Direto à DB
+- [ ] Criar camada service obrigatória
+- [ ] Impedir uso direto de db.insert/db.update fora da camada controlada
+- [ ] Remover qualquer bypass de acesso à DB
+- [ ] Testes: impossível alterar sem passar por service
+
+### 5. Remover Rotas Paralelas
+- [ ] Eliminar endpoints duplicados ou alternativos
+- [ ] Garantir um único fluxo por entidade
+- [ ] Remover qualquer rota que não passa por validação/histórico
+- [ ] Testes: um único fluxo por operação
+
+### 6. Testes Finais
+- [ ] Impossível saltar estados
+- [ ] Impossível executar sem validação
+- [ ] Impossível alterar sem histórico
+- [ ] Impossível criar dados inválidos
+- [ ] 100% de cobertura de testes

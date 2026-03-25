@@ -268,7 +268,7 @@ export async function getTarefasByUserId(userId: number, limit = 50, offset = 0)
   if (!db) return [];
 
   return await db.select().from(tarefas)
-    .where(and(eq(tarefas.userId, userId), eq(tarefas.status, 'aberta')))
+    .where(eq(tarefas.userId, userId))
     .orderBy(desc(tarefas.prioridade), asc(tarefas.dataVencimento))
     .limit(limit)
     .offset(offset);
