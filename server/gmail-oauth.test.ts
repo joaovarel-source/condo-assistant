@@ -43,64 +43,7 @@ function createUnauthContext(): TrpcContext {
 }
 
 describe("importacao router", () => {
-  describe("analisarTexto", () => {
-    it("rejects unauthenticated requests", async () => {
-      const ctx = createUnauthContext();
-      const caller = appRouter.createCaller(ctx);
 
-      await expect(
-        caller.importacao.analisarTexto({
-          texto: "Prezado administrador, existe uma infiltracao no teto da minha fracao.",
-        })
-      ).rejects.toThrow();
-    });
-
-    it("rejects text shorter than 10 characters", async () => {
-      const ctx = createAuthContext();
-      const caller = appRouter.createCaller(ctx);
-
-      await expect(
-        caller.importacao.analisarTexto({ texto: "curto" })
-      ).rejects.toThrow();
-    });
-
-    it("accepts valid text input and returns analysis", async () => {
-      const ctx = createAuthContext();
-      const caller = appRouter.createCaller(ctx);
-
-      const result = await caller.importacao.analisarTexto({
-        texto: "Prezado Administrador, venho por este meio informar que existe uma infiltracao no teto da minha fracao (3o Esq). A situacao tem vindo a piorar e ja afeta a parede do quarto. Solicito que seja feita uma inspecao urgente ao telhado. Cumprimentos, Joao Silva, Fracao C.",
-      });
-
-      expect(result).toBeDefined();
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.analise).toBeDefined();
-        const a = result.analise as any;
-        expect(a.assunto).toBeDefined();
-        expect(typeof a.assunto).toBe("string");
-        expect(a.urgencia).toBeDefined();
-        expect(["baixa", "media", "alta", "critica"]).toContain(a.urgencia);
-        expect(a.resumo).toBeDefined();
-        expect(typeof a.resumo).toBe("string");
-        expect(Array.isArray(a.acoes_sugeridas)).toBe(true);
-        expect(Array.isArray(a.palavras_chave)).toBe(true);
-      }
-    }, 30000);
-
-    it("accepts optional condominioId", async () => {
-      const ctx = createAuthContext();
-      const caller = appRouter.createCaller(ctx);
-
-      const result = await caller.importacao.analisarTexto({
-        texto: "Informamos que a proxima assembleia de condominios sera no dia 15 de abril as 19h na sala de reunioes do edificio. Ordem de trabalhos: aprovacao de contas, orcamento anual e obras no elevador.",
-        condominioId: 1,
-      });
-
-      expect(result).toBeDefined();
-      expect(result.success).toBe(true);
-    }, 30000);
-  });
 
   describe("guardar", () => {
     it("rejects unauthenticated requests", async () => {
@@ -177,36 +120,7 @@ describe("importacao router", () => {
     });
   });
 
-  describe("analisarFicheiro", () => {
-    it("rejects unauthenticated requests", async () => {
-      const ctx = createUnauthContext();
-      const caller = appRouter.createCaller(ctx);
 
-      await expect(
-        caller.importacao.analisarFicheiro({
-          fileName: "test.pdf",
-          fileUrl: "https://example.com/test.pdf",
-          mimeType: "application/pdf",
-        })
-      ).rejects.toThrow();
-    });
-
-    it("accepts valid file input parameters", async () => {
-      const ctx = createAuthContext();
-      const caller = appRouter.createCaller(ctx);
-
-      // This will try to call LLM with a fake URL - should return error gracefully
-      const result = await caller.importacao.analisarFicheiro({
-        fileName: "documento.pdf",
-        fileUrl: "https://example.com/fake-document.pdf",
-        mimeType: "application/pdf",
-      });
-
-      expect(result).toBeDefined();
-      // May succeed or fail depending on LLM, but should not throw
-      expect(typeof result.success).toBe("boolean");
-    }, 30000);
-  });
 });
 
 describe("db-oauth module", () => {

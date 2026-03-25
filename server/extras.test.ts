@@ -83,36 +83,7 @@ function createPublicCaller() {
 }
 
 // ============================================
-// Assistente IA Tests
-// ============================================
-describe("assistente.chat", () => {
-  it("deve retornar mensagem de desativacao em modo manual puro", async () => {
-    const caller = createCaller();
-    const result = await caller.assistente.chat({
-      messages: [{ role: "user", content: "Qual e o estado dos meus condominios?" }],
-    });
-    expect(result).toBeDefined();
-    expect(result.content).toBeDefined();
-    expect(result.content).toContain("Assistente interno desativado");
-    expect(result.content).toContain("modo manual puro");
-  });
 
-  it("deve rejeitar qualquer entrada sem processar", async () => {
-    const caller = createCaller();
-    const result = await caller.assistente.chat({
-      messages: [{ role: "user", content: "Ola" }],
-    });
-    // Deve sempre retornar a mesma mensagem de desativacao
-    expect(result.content).toContain("Assistente interno desativado");
-  });
-
-  it("deve rejeitar chamadas sem autenticacao", async () => {
-    const caller = createPublicCaller();
-    await expect(caller.assistente.chat({
-      messages: [{ role: "user", content: "Ola" }],
-    })).rejects.toThrow();
-  });
-});
 
 // ============================================
 // Export Tests

@@ -42,7 +42,7 @@ export default function Login() {
             CondoAssist
           </h1>
           <p className="text-slate-400">
-            O seu assistente inteligente de gestão de condomínios
+            Plataforma de gestão de condomínios
           </p>
         </div>
 
@@ -86,7 +86,7 @@ export default function Login() {
                 <li className="flex items-start gap-3">
                   <Zap className="h-5 w-5 text-yellow-400 mt-0.5 flex-shrink-0" />
                   <span className="text-sm text-slate-300">
-                    Propostas de decisão com IA
+                    Propostas de decisão manual
                   </span>
                 </li>
                 <li className="flex items-start gap-3">

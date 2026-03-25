@@ -27,7 +27,7 @@ import {
   ArrowRight,
   TrendingUp,
   MessageSquare,
-  Bot,
+
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -123,12 +123,7 @@ export default function Home() {
             Aqui esta um resumo da sua gestao de condominios
           </p>
         </div>
-        <Link href="/assistente">
-          <Button variant="outline" className="gap-2">
-            <Bot className="h-4 w-4" />
-            Assistente IA
-          </Button>
-        </Link>
+
       </div>
 
       {/* Key Metrics */}

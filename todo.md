@@ -421,3 +421,63 @@ ESTADO: por analisar externamente
 - [ ] Checkpoint final
 - [ ] Documentação
 - [ ] Pronto para produção
+
+
+## FASE 4: Fechar Definitivamente em Modo Manual Puro
+
+### 1. Remover Dependência de IA (INICIADO)
+- [ ] Remover import de ./_core/llm-disabled
+- [ ] Remover todas as chamadas a invokeLLM
+- [ ] Remover blocos: analisarTexto, analisarFicheiro, analisarComunicacao, gerarPropostasDecisao, sugerirRedacao, cruzamento
+- [ ] Substituir por erro "Análise externa obrigatória."
+- [ ] Sem stubs, sem código morto
+
+### 2. Remover Assistente Interno
+- [ ] Remover router assistente completamente
+- [ ] Remover qualquer endpoint de chat
+- [ ] Não bloquear, remover
+
+### 3. Limpar Frontend
+- [ ] Remover rota /assistente
+- [ ] Remover links para assistente
+- [ ] Remover: "assistente inteligente", "análise com IA", "sugestões automáticas"
+- [ ] Substituir por linguagem manual
+
+### 4. Completar estadoAnalise
+- [ ] Adicionar estadoAnalise em contratos_avenças
+- [ ] Adicionar estadoAnalise em sinistros_reembolsos
+- [ ] Garantir TODAS as entidades operacionais têm estadoAnalise
+
+### 5. Completar Máquina de Estados
+- [ ] Aplicar transições em obras
+- [ ] Aplicar transições em sinistros
+- [ ] Aplicar transições em judicial
+- [ ] Aplicar transições em inspecoes
+- [ ] Aplicar transições em faturacao
+- [ ] Regras: pendente_externa → analisado_externamente → executado
+
+### 6. Histórico Obrigatório Global
+- [ ] Garantir registarAuditoria em create
+- [ ] Garantir registarAuditoria em update
+- [ ] Garantir registarAuditoria em delete
+- [ ] Garantir registarAuditoria em mudança de estado
+- [ ] Sem exceções
+
+### 7. Ativar Validação Zod Real
+- [ ] Aplicar schemas Zod nas rotas
+- [ ] Rejeitar dados inválidos
+- [ ] Rejeitar campos obrigatórios vazios
+- [ ] Validar sempre antes de escrever BD
+
+### 8. Soft Delete Consistente
+- [ ] Não usar delete físico em entidades com deletedAt
+- [ ] Queries ignoram deletedAt != null
+- [ ] Delete transforma-se em soft delete
+
+### 9. Limpeza Final
+- [ ] Remover imports não usados
+- [ ] Remover código morto
+- [ ] Remover comentários de IA
+- [ ] Build sem erros
+- [ ] Comportamento consistente
+- [ ] 120+ testes passando
