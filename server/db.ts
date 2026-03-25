@@ -248,6 +248,17 @@ export async function createOcorrencia(data: {
   return result;
 }
 
+export async function updateOcorrencia(id: number, userId: number, data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.update(ocorrencias)
+    .set(data)
+    .where(and(eq(ocorrencias.id, id), eq(ocorrencias.userId, userId)));
+  
+  return result;
+}
+
 // ============================================
 // Tarefas queries
 // ============================================
@@ -275,6 +286,17 @@ export async function createTarefa(data: {
   if (!db) throw new Error("Database not available");
 
   const result = await db.insert(tarefas).values(data);
+  return result;
+}
+
+export async function updateTarefa(id: number, userId: number, data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.update(tarefas)
+    .set(data)
+    .where(and(eq(tarefas.id, id), eq(tarefas.userId, userId)));
+  
   return result;
 }
 
@@ -306,6 +328,17 @@ export async function createPropostaDecisao(data: {
   if (!db) throw new Error("Database not available");
 
   const result = await db.insert(propostasDecisao).values(data);
+  return result;
+}
+
+export async function updatePropostaDecisao(id: number, userId: number, data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.update(propostasDecisao)
+    .set(data)
+    .where(and(eq(propostasDecisao.id, id), eq(propostasDecisao.userId, userId)));
+  
   return result;
 }
 

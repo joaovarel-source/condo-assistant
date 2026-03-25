@@ -38,6 +38,7 @@ import {
 import { ImproxyClient } from "./improxy-axios";
 import { z } from "zod";
 import { invokeLLM } from "./_core/llm-disabled"; // FASE 1: LLM desativado
+import { estadoRouter } from "./routers/estado-router";
 // Google OAuth removido - usando importação manual de emails
 
 export const appRouter = router({
@@ -1200,6 +1201,7 @@ Retorne um JSON com:
         }
       }),
   }),
+  estado: estadoRouter,
 });
 
 export type AppRouter = typeof appRouter;

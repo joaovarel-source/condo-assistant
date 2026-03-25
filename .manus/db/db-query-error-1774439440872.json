@@ -1,0 +1,8 @@
+{
+  "query": "ALTER TABLE `faturacao` ADD `deletedAt` timestamp;\nALTER TABLE `inspecoes` ADD `deletedAt` timestamp;\nALTER TABLE `judicial` ADD `deletedAt` timestamp;\nALTER TABLE `obras` ADD `deletedAt` timestamp;\nALTER TABLE `sinistros` ADD `deletedAt` timestamp;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3R6hSf7vdZesPw7.root --database hyrDzn5jrkFVNbmxrurzL7 --execute ALTER TABLE `faturacao` ADD `deletedAt` timestamp;\nALTER TABLE `inspecoes` ADD `deletedAt` timestamp;\nALTER TABLE `judicial` ADD `deletedAt` timestamp;\nALTER TABLE `obras` ADD `deletedAt` timestamp;\nALTER TABLE `sinistros` ADD `deletedAt` timestamp;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1060 (42S21) at line 1: Duplicate column name 'deletedAt'"
+  ]
+}

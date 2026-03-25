@@ -378,3 +378,46 @@ ESTADO: por analisar externamente
 - [ ] Verificar 0 referências a "IA" no frontend
 - [ ] Criar checkpoint final
 - [ ] Entregar ao utilizador
+
+
+## FASE 3: Fechar para Produção (EM PROGRESSO)
+
+### 1. Máquina de Estados + Histórico (CONCLUÍDO)
+- [x] Adicionar coluna estadoAnalise a todas as 9 entidades
+- [x] Estados permitidos: pendente_externa, analisado_externamente, executado
+- [x] Implementar validação de transições (só permitir: pendente_externa → analisado_externamente → executado)
+- [x] Criar middleware de histórico (registar create, update, delete, mudança de estado)
+- [x] Criar testes para máquina de estados (18 testes passando)
+- [x] Criar estado-router.ts com procedures de transição
+- [x] Integrar estado-router no appRouter
+
+### 2. Validação Zod Forte (CONCLUÍDO)
+- [x] Criar validation-schemas.ts com esquemas para todas as 9 entidades
+- [x] Tornar condominio_id obrigatório em todas as entidades
+- [x] Tornar descrição obrigatória onde aplicável
+- [x] Tornar datas obrigatórias onde aplicável
+- [x] Validar estado obrigatoriamente
+
+### 3. Soft Delete (5 entidades) (CONCLUÍDO)
+- [x] Adicionar deletedAt a: obras, sinistros, judicial, inspecoes, faturacao
+- [x] Migração SQL aplicada com sucesso
+- [x] Não aplicar a outras entidades
+
+### 4. Frontend (PRÓXIMO)
+- [ ] Mostrar estado em todas as listas
+- [ ] Permitir filtro por estado
+- [ ] Bloquear ações inválidas
+- [ ] Exigir confirmação para ações críticas
+
+### 5. Testes e Validação (EM PROGRESSO)
+- [x] Testes para máquina de estados (18 testes)
+- [ ] Testes para histórico
+- [ ] Testes para validação Zod
+- [ ] Testes para soft delete
+- [ ] Testes de integração frontend
+- [x] Total: 120 testes passando
+
+### 6. Entrega
+- [ ] Checkpoint final
+- [ ] Documentação
+- [ ] Pronto para produção

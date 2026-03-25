@@ -106,6 +106,7 @@ export const comunicacoes = mysqlTable("comunicacoes", {
   gmailId: varchar("gmailId", { length: 255 }),
   informacoesExtraidas: json("informacoesExtraidas"),
   dataRecepcao: timestamp("dataRecepcao"),
+  estadoAnalise: mysqlEnum("estadoAnalise", ["pendente_externa", "analisado_externamente", "executado"]).default("pendente_externa").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
@@ -131,6 +132,7 @@ export const ocorrencias = mysqlTable("ocorrencias", {
   responsavel: varchar("responsavel", { length: 255 }),
   comunicacaoRelacionada: int("comunicacaoRelacionada"),
   notas: text("notas"),
+  estadoAnalise: mysqlEnum("estadoAnalise", ["pendente_externa", "analisado_externamente", "executado"]).default("pendente_externa").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
@@ -154,6 +156,7 @@ export const tarefas = mysqlTable("tarefas", {
   ocorrenciaRelacionada: int("ocorrenciaRelacionada"),
   comunicacaoRelacionada: int("comunicacaoRelacionada"),
   notas: text("notas"),
+  estadoAnalise: mysqlEnum("estadoAnalise", ["pendente_externa", "analisado_externamente", "executado"]).default("pendente_externa").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
@@ -177,6 +180,7 @@ export const propostasDecisao = mysqlTable("propostasDecisao", {
   dataGeracao: timestamp("dataGeracao").defaultNow(),
   dataAccao: timestamp("dataAccao"),
   notas: text("notas"),
+  estadoAnalise: mysqlEnum("estadoAnalise", ["pendente_externa", "analisado_externamente", "executado"]).default("pendente_externa").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
@@ -405,6 +409,8 @@ export const inspecoes = mysqlTable("inspecoes", {
   resultado: varchar("resultado", { length: 100 }),
   observacoes: text("observacoes"),
   estado: mysqlEnum("estado", ["pendente", "concluida", "com_problemas"]).default("pendente"),
+  estadoAnalise: mysqlEnum("estadoAnalise", ["pendente_externa", "analisado_externamente", "executado"]).default("pendente_externa").notNull(),
+  deletedAt: timestamp("deletedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
@@ -427,6 +433,8 @@ export const obras = mysqlTable("obras", {
   adjudicado: boolean("adjudicado").default(false),
   dataAdjudicacao: timestamp("dataAdjudicacao"),
   observacoes: text("observacoes"),
+  estadoAnalise: mysqlEnum("estadoAnalise", ["pendente_externa", "analisado_externamente", "executado"]).default("pendente_externa").notNull(),
+  deletedAt: timestamp("deletedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
@@ -447,6 +455,8 @@ export const faturacao = mysqlTable("faturacao", {
   estadoPagamento: mysqlEnum("estadoPagamento", ["pendente", "pago", "cancelado"]).default("pendente"),
   referencia: varchar("referencia", { length: 100 }),
   observacoes: text("observacoes"),
+  estadoAnalise: mysqlEnum("estadoAnalise", ["pendente_externa", "analisado_externamente", "executado"]).default("pendente_externa").notNull(),
+  deletedAt: timestamp("deletedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
@@ -489,6 +499,8 @@ export const sinistros = mysqlTable("sinistros", {
   numeroProcesso: varchar("numeroProcesso", { length: 100 }),
   estado: mysqlEnum("estado", ["aberto", "em_analise", "resolvido", "fechado"]).default("aberto"),
   observacoes: text("observacoes"),
+  estadoAnalise: mysqlEnum("estadoAnalise", ["pendente_externa", "analisado_externamente", "executado"]).default("pendente_externa").notNull(),
+  deletedAt: timestamp("deletedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
@@ -527,6 +539,8 @@ export const judicial = mysqlTable("judicial", {
   estado: mysqlEnum("estado", ["aberto", "em_curso", "resolvido", "fechado"]).default("aberto"),
   valor: decimal("valor", { precision: 10, scale: 2 }),
   observacoes: text("observacoes"),
+  estadoAnalise: mysqlEnum("estadoAnalise", ["pendente_externa", "analisado_externamente", "executado"]).default("pendente_externa").notNull(),
+  deletedAt: timestamp("deletedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
