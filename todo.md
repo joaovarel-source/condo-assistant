@@ -310,3 +310,71 @@ ESTADO: por analisar externamente
 - [x] Testes de segurança: transições de estado inválidas bloqueadas (20 testes)
 - [x] Testes de validação: dados incompletos rejeitados (production-security.test.ts)
 - [x] Testes de auditoria: histórico completo registado (102 testes passando)
+
+
+## LIMPEZA RADICAL: Remover TODA a IA (CRÍTICO)
+- [ ] Remover TODAS as chamadas invokeLLM do server/routers.ts
+- [ ] Remover analisarTexto, analisarFicheiro, analisarComunicacao
+- [ ] Remover gerarPropostasDecisao, sugerirRedacao
+- [ ] Remover cruzamento.analisar (substituir por matching manual)
+- [ ] Remover bloco assistente.chat completamente
+- [ ] Remover rota /assistente do frontend
+- [ ] Remover componentes de chat do frontend
+- [ ] Atualizar labels: "Analisar com IA" -> "Preparar para análise externa"
+- [ ] Atualizar labels: "Assistente inteligente" -> "Registo manual"
+- [ ] Atualizar labels: "Sugestões automáticas" -> "Aguardando decisão"
+- [ ] Remover "Gerar automaticamente" do frontend
+- [ ] Adicionar estadoAnalise a 9 tabelas (comunicacoes, ocorrencias, obras, inspecoes, faturacao, contratos_avenças, sinistros, sinistrosReembolsos, judicial)
+- [ ] Implementar máquina de estados rígida (pendente_externa -> analisado_externamente -> executado)
+- [ ] Bloquear transições inválidas de estado
+- [ ] Bloquear mudança para executado sem confirmação
+- [ ] Implementar histórico obrigatório (historico_acoes)
+- [ ] Implementar soft delete (deletedAt) em 5 tabelas
+- [ ] Implementar validação forte (condomínio, descrição, datas obrigatórios)
+- [ ] Corrigir cruzamento: matching exato por nome/morada ou manual
+- [ ] Escrever testes de segurança (máquina de estados, validação, histórico)
+- [ ] Validar que zero chamadas ativas a invokeLLM
+- [ ] Validar que frontend não tem IA ativa
+
+
+## FASE 1: Desativar LLM (CONCLUÍDO - 25 Mar 2026)
+
+**Objetivo:** Desativar todas as 7 chamadas invokeLLM sem remover código.
+
+**Implementação:**
+- [x] Criar ficheiro `/server/_core/llm-disabled.ts` com mock desativado
+- [x] Substituir import em `routers.ts` de `./_core/llm` para `./_core/llm-disabled`
+- [x] Todas as 7 chamadas LLM agora retornam valores fixos:
+  1. `importacao.analisarTexto` → "[Análise externa obrigatória]"
+  2. `importacao.analisarFicheiro` → "[Análise externa obrigatória]"
+  3. `comunicacoes.analisarComunicacao` → "[Análise externa obrigatória]"
+  4. `comunicacoes.gerarPropostasDecisao` → array vazio
+  5. `comunicacoes.sugerirRedacao` → "[Redação manual obrigatória]"
+  6. `assistente.chat` → já estava desativado
+  7. `cruzamento.analisar` → sem cruzamento automático
+
+**Status:** ✓ Sistema funcional (0 erros TypeScript, servidor a correr)
+
+## FASE 2: Remover Código de IA (EM PROGRESSO)
+
+**Objetivo:** Remover gradualmente o código de IA após validação da Fase 1.
+
+**Tarefas:**
+- [ ] Remover imports de LLM do routers.ts
+- [ ] Remover blocos try-catch de LLM
+- [ ] Remover response_format JSON schema
+- [ ] Remover comentários de IA
+- [ ] Atualizar frontend (GmailSync.tsx) para não mostrar "Analisar com IA"
+- [ ] Remover AIChatBox.tsx (não usado)
+- [ ] Remover Assistente.tsx
+- [ ] Validar com testes (102 testes passando)
+- [ ] Criar checkpoint Fase 2
+
+## FASE 3: Validação Final (PENDENTE)
+
+- [ ] Executar todos os 102 testes
+- [ ] Verificar 0 erros TypeScript
+- [ ] Verificar 0 referências a LLM no codebase
+- [ ] Verificar 0 referências a "IA" no frontend
+- [ ] Criar checkpoint final
+- [ ] Entregar ao utilizador

@@ -72,7 +72,7 @@ export default function ImportarComunicacoes() {
         setEditUrgencia(a.urgencia);
         setShowReviewDialog(true);
       } else {
-        toast.error(`Erro na analise: ${data.error || 'Erro desconhecido'}`);
+        toast.error(`Erro na análise: Resposta inesperada do servidor`);
       }
       setIsAnalyzing(false);
     },
@@ -94,7 +94,7 @@ export default function ImportarComunicacoes() {
         setEditUrgencia(a.urgencia);
         setShowReviewDialog(true);
       } else {
-        toast.error(`Erro na analise: ${data.error || 'Erro desconhecido'}`);
+        toast.error(`Erro na análise: Resposta inesperada do servidor`);
       }
       setIsAnalyzing(false);
     },

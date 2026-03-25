@@ -37,7 +37,7 @@ import {
 } from "./db";
 import { ImproxyClient } from "./improxy-axios";
 import { z } from "zod";
-import { invokeLLM } from "./_core/llm";
+import { invokeLLM } from "./_core/llm-disabled"; // FASE 1: LLM desativado
 // Google OAuth removido - usando importação manual de emails
 
 export const appRouter = router({
