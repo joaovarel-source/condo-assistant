@@ -49,7 +49,7 @@ const relatorioTemplates: RelatorioTemplate[] = [
   {
     id: 'video-assembleia',
     nome: 'Vídeo para Assembleia',
-    descricao: 'Vídeo de apresentação com dados e propostas (Manus 1.6 Max)',
+    descricao: 'Vídeo de apresentação com dados e propostas',
     icon: <FileText className="h-5 w-5" />,
     formato: 'video',
     duracao: '5-10 min',
@@ -209,7 +209,7 @@ export default function Relatorios() {
                     <Alert className="border-purple-200 bg-purple-50">
                       <AlertCircle className="h-4 w-4 text-purple-600" />
                       <AlertDescription className="text-purple-800 text-xs">
-                        Gerado com Manus 1.6 Max - Vídeo em alta qualidade
+                        Vídeo em alta qualidade
                       </AlertDescription>
                     </Alert>
                   )}
@@ -284,7 +284,7 @@ export default function Relatorios() {
             <strong>PowerPoint:</strong> Apresentações interativas para assembleias e reuniões.
           </p>
           <p>
-            <strong>Vídeo (Manus 1.6 Max):</strong> Vídeos de apresentação com dados, gráficos e narração automática.
+            <strong>Vídeo:</strong> Vídeos de apresentação com dados e gráficos.
           </p>
           <p>
             Todos os relatórios incluem análise de dados e gráficos.

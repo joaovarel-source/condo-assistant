@@ -46,7 +46,7 @@ const mockPropostas: Proposta[] = [
   {
     id: "2",
     condominioNome: "Residencial Park",
-    acaoRecomendada: "Implementar sistema de cobrança automática de quotas",
+    acaoRecomendada: "Implementar sistema de cobrança de quotas",
     prioridade: "alta",
     prazoSugerido: 30,
     proximosPassos: [

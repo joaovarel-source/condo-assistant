@@ -18,7 +18,7 @@ import SetupWizard from "@/pages/SetupWizard";
 import Relatorios from "./pages/Relatorios";
 import EntradaDados from "./pages/EntradaDados";
 import Historico from "./pages/Historico";
-// import Assistente from "@/pages/Assistente"; // Removido: modo manual operacional
+
 
 function Router() {
   return (
