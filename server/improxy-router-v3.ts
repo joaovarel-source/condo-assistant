@@ -36,7 +36,7 @@ export const improxyRouterV3 = router({
           },
           logs: result.logs,
           // REMOVIDO: analysis field - não fazer análise automática
-          // REMOVIDO: invokeLLM call - não usar IA para gerar resumos ou recomendações
+          // Análise manual obrigatória
         };
       } catch (error) {
         return {

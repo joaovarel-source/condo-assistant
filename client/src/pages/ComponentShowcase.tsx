@@ -1381,7 +1381,7 @@ export default function ComponentsShowcase() {
                 <div className="space-y-4">
                   <div className="text-sm text-muted-foreground">
                     <p>
-                      A ready-to-use chat interface component that integrates with the LLM system.
+                      A ready-to-use chat interface component.
                       Features markdown rendering, auto-scrolling, and loading states.
                     </p>
                     <p className="mt-2">

@@ -84,11 +84,8 @@ export default function ImportarComunicacoes() {
       toast.error("O texto deve ter pelo menos 10 caracteres");
       return;
     }
-    setIsAnalyzing(true);
-    analisarTextoMutation.mutate({
-      texto: textoInput,
-      condominioId: selectedCondominioId ? parseInt(selectedCondominioId) : undefined,
-    });
+    toast.info("Texto preparado para análise externa. Revise os dados antes de guardar.");
+    setShowReviewDialog(true);
   };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -154,12 +151,8 @@ export default function ImportarComunicacoes() {
       setIsUploading(false);
 
       // Preparar para análise externa
-      analisarFicheiroMutation.mutate({
-        fileName: selectedFile.name,
-        fileUrl,
-        mimeType: selectedFile.type,
-        condominioId: selectedCondominioId ? parseInt(selectedCondominioId) : undefined,
-      });
+      toast.info("Ficheiro preparado para análise externa. Revise os dados antes de guardar.");
+      setShowReviewDialog(true);
     } catch (error: any) {
       toast.error(`Erro no upload: ${error.message}`);
       setIsAnalyzing(false);
@@ -457,13 +450,13 @@ export default function ImportarComunicacoes() {
               Analise Concluida
             </DialogTitle>
             <DialogDescription>
-              Revise os dados extraidos pela IA e ajuste se necessario antes de guardar.
+              Revise os dados preparados e ajuste se necessário antes de guardar.
             </DialogDescription>
           </DialogHeader>
 
           {analise && (
             <div className="space-y-4">
-              {/* Resumo da IA */}
+              {/* Resumo */}
               <Alert className="border-blue-200 bg-blue-50">
                 <Brain className="h-4 w-4 text-blue-600" />
                 <AlertDescription className="text-blue-800">

@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Send, Save, Wand2, Eye, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Send, Save, Eye } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Streamdown } from "streamdown";
@@ -78,9 +78,7 @@ export default function EditorComunicacoes() {
   const [assunto, setAssunto] = useState("");
   const [conteudo, setConteudo] = useState("");
   const [destinatario, setDestinatario] = useState("");
-  const [sugestoes, setSugestoes] = useState<string[]>([]);
   const [preview, setPreview] = useState(false);
-  const [isGenerating, setIsGenerating] = useState(false);
 
   const handleSelectTemplate = (templateId: string) => {
     const template = templates.find((t) => t.id === templateId);
@@ -91,25 +89,7 @@ export default function EditorComunicacoes() {
     }
   };
 
-  const handleGerarSugestoes = async () => {
-    if (!assunto || !conteudo) {
-      toast.error("Preencha o assunto e conteúdo antes de gerar sugestões");
-      return;
-    }
 
-    setIsGenerating(true);
-    // Simular geração de sugestões
-    setTimeout(() => {
-      setSugestoes([
-        "Considere adicionar um prazo para resposta",
-        "A linguagem está muito formal, considere um tom mais amigável",
-        "Adicione um contacto de emergência se aplicável",
-        "Revise a ortografia na palavra 'manutenção'",
-      ]);
-      setIsGenerating(false);
-      toast.success("Sugestões geradas com sucesso");
-    }, 1500);
-  };
 
   const handleSalvarRascunho = () => {
     toast.success("Rascunho salvo com sucesso");
@@ -117,10 +97,9 @@ export default function EditorComunicacoes() {
 
   const handleEnviar = () => {
     toast.success("Comunicação enviada com sucesso");
-    setAssunto("");
+            setAssunto("");
     setConteudo("");
     setDestinatario("");
-    setSugestoes([]);
   };
 
   return (
@@ -269,18 +248,7 @@ Redija comunicações com templates pré-configurados e análise manual
                 Revise e melhore o texto manualmente conforme necessário.
               </p>
 
-              {sugestoes.length > 0 && (
-                <div className="space-y-2">
-                  {sugestoes.map((sugestao, idx) => (
-                    <Alert key={idx} className="border-blue-200 bg-blue-50">
-                      <AlertCircle className="h-4 w-4 text-blue-600" />
-                      <AlertDescription className="text-blue-800 text-sm">
-                        {sugestao}
-                      </AlertDescription>
-                    </Alert>
-                  ))}
-                </div>
-              )}
+
             </CardContent>
           </Card>
 

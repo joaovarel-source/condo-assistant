@@ -49,12 +49,7 @@ vi.mock("./db", () => ({
   upsertImproxyOcorrencia: vi.fn().mockResolvedValue({}),
 }));
 
-// Mock LLM
-vi.mock("./_core/llm", () => ({
-  invokeLLM: vi.fn().mockResolvedValue({
-    choices: [{ message: { content: "Resposta do assistente IA sobre condominios." } }],
-  }),
-}));
+// Mock LLM removido - sistema em modo manual puro
 
 // Mock improxy-axios
 vi.mock("./improxy-axios", () => ({

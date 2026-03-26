@@ -55,10 +55,10 @@ export const appRouter = router({
   }),
 
   // ============================================
-  // Importação Manual de Comunicações (com análise LLM)
+  // Importação Manual de Comunicações
   // ============================================
   importacao: router({
-    // Analisar texto colado (email, carta, etc.) com LLM do Manus
+    // Preparar texto colado para análise externa
     // Guardar comunicação analisada na BD
     guardar: protectedProcedure
       .input(z.object({
@@ -407,12 +407,12 @@ export const appRouter = router({
   }),
 
   // ============================================
-  // IA & Análise
+  // Análise Externa
   // ============================================
 
 
   // ============================================
-  // Assistente IA Conversacional
+  // Análise Manual
   // ============================================
 
 
