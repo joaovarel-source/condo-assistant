@@ -83,9 +83,9 @@ export default function SetupWizard() {
               <div className="flex items-start gap-4 p-4 border rounded-lg">
                 <Brain className="h-6 w-6 text-purple-600 mt-1 flex-shrink-0" />
                 <div>
-                  <h3 className="font-semibold">Analise com IA</h3>
+                  <h3 className="font-semibold">Análise Externa</h3>
                   <p className="text-sm text-muted-foreground">
-                    Receba propostas inteligentes e categorizacao automatica
+                    Preparação de documentos para análise manual
                   </p>
                 </div>
               </div>
@@ -115,7 +115,7 @@ export default function SetupWizard() {
             <Alert className="border-blue-200 bg-blue-50">
               <Mail className="h-4 w-4 text-blue-600" />
               <AlertDescription className="text-blue-800">
-                O CondoAssist analisa automaticamente os seus e-mails e documentos com IA para categorizar, resumir e sugerir acoes.
+                O CondoAssist prepara os seus e-mails e documentos para análise externa com categorização manual.
               </AlertDescription>
             </Alert>
 
@@ -132,7 +132,7 @@ export default function SetupWizard() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600 flex-shrink-0" />
-                  <span><strong>Análise Externa</strong> - Preparar documentos para análise manual</span>
+                  <span><strong>Preparação</strong> - Preparar documentos para análise externa manual</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600 flex-shrink-0" />
@@ -255,13 +255,13 @@ export default function SetupWizard() {
 
             <div className="bg-accent/50 p-4 rounded-lg space-y-2 text-sm text-left">
               <p>
-                <strong>Comunicacoes:</strong> Importe e-mails e documentos para analise com IA
+                <strong>Comunicações:</strong> Importe e-mails e documentos para preparação de análise
               </p>
               <p>
-                <strong>Improxy:</strong> {improxyEmail ? "Dados importados com sucesso" : "Configure mais tarde nas definicoes"}
+                <strong>Improxy:</strong> {improxyEmail ? "Dados importados com sucesso" : "Configure mais tarde nas definições"}
               </p>
               <p>
-                <strong>IA:</strong> Analisando comunicacoes e gerando propostas automaticamente
+                <strong>Análise:</strong> Aguardando revisão e aprovação manual
               </p>
             </div>
 

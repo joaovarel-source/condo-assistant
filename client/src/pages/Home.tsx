@@ -392,8 +392,8 @@ export default function Home() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Propostas IA</CardTitle>
-              <CardDescription>Sugestoes pendentes</CardDescription>
+              <CardTitle>Propostas de Decisão</CardTitle>
+              <CardDescription>Análise externa pendente</CardDescription>
             </div>
             <Link href="/propostas-decisao">
               <Button variant="ghost" size="sm">

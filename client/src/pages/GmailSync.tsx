@@ -153,7 +153,7 @@ export default function ImportarComunicacoes() {
       const { url: fileUrl } = await uploadResponse.json();
       setIsUploading(false);
 
-      // Analisar com LLM
+      // Preparar para análise externa
       analisarFicheiroMutation.mutate({
         fileName: selectedFile.name,
         fileUrl,
@@ -200,7 +200,7 @@ export default function ImportarComunicacoes() {
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Importar Comunicacoes</h1>
         <p className="text-muted-foreground mt-2">
-          Cole e-mails, cartas ou carregue documentos para analise automatica com IA
+          Cole e-mails, cartas ou carregue documentos para preparação de análise externa
         </p>
       </div>
 
@@ -250,8 +250,8 @@ export default function ImportarComunicacoes() {
           </CardTitle>
           <CardDescription>
             {mode === 'text'
-              ? 'Cole o texto de um e-mail ou comunicacao. A IA ira categorizar, resumir e sugerir acoes.'
-              : 'Carregue um PDF ou imagem. A IA ira extrair e analisar o conteudo automaticamente.'
+              ? 'Cole o texto de um e-mail ou comunicacao. Revise e prepare para análise externa.'
+              : 'Carregue um PDF ou imagem. Revise e prepare para análise externa.'
             }
           </CardDescription>
         </CardHeader>
@@ -467,7 +467,7 @@ export default function ImportarComunicacoes() {
               <Alert className="border-blue-200 bg-blue-50">
                 <Brain className="h-4 w-4 text-blue-600" />
                 <AlertDescription className="text-blue-800">
-                  <strong>Resumo IA:</strong> {analise.resumo}
+                  <strong>Resumo:</strong> {analise.resumo}
                 </AlertDescription>
               </Alert>
 
@@ -530,7 +530,7 @@ export default function ImportarComunicacoes() {
               {/* Acoes Sugeridas */}
               {analise.acoes_sugeridas && analise.acoes_sugeridas.length > 0 && (
                 <div>
-                  <label className="text-sm font-medium mb-2 block">Acoes Sugeridas pela IA</label>
+                  <label className="text-sm font-medium mb-2 block">Ações para Análise Externa</label>
                   <div className="space-y-1">
                     {analise.acoes_sugeridas.map((acao, i) => (
                       <div key={i} className="flex items-start gap-2 text-sm p-2 bg-accent/30 rounded">

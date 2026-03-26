@@ -259,20 +259,15 @@ Redija comunicações com templates pré-configurados e análise manual
             </CardContent>
           </Card>
 
-          {/* Sugestões IA */}
+          {/* Edição Manual */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Sugestões de IA</CardTitle>
+              <CardTitle className="text-base">Revise e Melhore</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Button
-                className="w-full"
-                onClick={handleGerarSugestoes}
-                disabled={isGenerating || !assunto || !conteudo}
-              >
-                <Wand2 className="mr-2 h-4 w-4" />
-                {isGenerating ? "Gerando..." : "Gerar Sugestões"}
-              </Button>
+              <p className="text-sm text-muted-foreground">
+                Revise e melhore o texto manualmente conforme necessário.
+              </p>
 
               {sugestoes.length > 0 && (
                 <div className="space-y-2">

@@ -287,7 +287,7 @@ export default function Relatorios() {
             <strong>Vídeo (Manus 1.6 Max):</strong> Vídeos de apresentação com dados, gráficos e narração automática.
           </p>
           <p>
-            Todos os relatórios incluem análise de dados, gráficos e recomendações baseadas em IA.
+            Todos os relatórios incluem análise de dados e gráficos.
           </p>
         </CardContent>
       </Card>

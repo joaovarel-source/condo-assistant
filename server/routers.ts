@@ -38,6 +38,7 @@ import {
 import { ImproxyClient } from "./improxy-axios";
 import { z } from "zod";
 import { estadoRouter } from "./routers/estado-router";
+import { estadoCriticasRouter } from "./routers/estado-criticas-router";
 // Google OAuth removido - usando importação manual de emails
 
 export const appRouter = router({
@@ -781,6 +782,7 @@ export const appRouter = router({
 
 
   estado: estadoRouter,
+  estadoCriticas: estadoCriticasRouter,
 });
 
 export type AppRouter = typeof appRouter;

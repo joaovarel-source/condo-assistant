@@ -134,7 +134,7 @@ export default function PropostasDecisao() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Propostas de Decisão</h1>
           <p className="text-muted-foreground mt-2">
-            Revise e valide as propostas de ação geradas pela IA
+            Revise e valide as propostas de ação para aprovação
           </p>
         </div>
         <div className="text-right">
@@ -297,7 +297,7 @@ export default function PropostasDecisao() {
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           <p>
-            As propostas de decisão são geradas automaticamente pela IA com base em:
+            As propostas de decisão são preparadas para análise manual com base em:
           </p>
           <ul className="list-disc list-inside space-y-2 text-muted-foreground">
             <li>Análise de e-mails recebidos</li>
