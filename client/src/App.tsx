@@ -33,7 +33,7 @@ function Router() {
       <Route path={"/propostas-decisao"} component={PropostasDecisao} />
       <Route path={"/editor-comunicacoes"} component={EditorComunicacoes} />
       <Route path={"/sync-dashboard"} component={SyncDashboard} />
-      {/* <Route path="/assistente" component={Assistente} /> */}
+
       <Route path={"/entrada-dados"} component={EntradaDados} />
       <Route path={"/historico"} component={Historico} />
       <Route path={"/relatorios"} component={Relatorios} />

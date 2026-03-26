@@ -130,7 +130,7 @@ export default function EditorComunicacoes() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Editor de Comunicações</h1>
           <p className="text-muted-foreground mt-2">
-            Redija comunicações com sugestões de IA e templates pré-configurados
+Redija comunicações com templates pré-configurados e análise manual
           </p>
         </div>
       </div>
@@ -296,7 +296,7 @@ export default function EditorComunicacoes() {
             </CardHeader>
             <CardContent className="space-y-2 text-sm text-muted-foreground">
               <p>✓ Use templates para ganhar tempo</p>
-              <p>✓ Gere sugestões de IA para melhorar o texto</p>
+              <p>✓ Revise e melhore o texto manualmente</p>
               <p>✓ Sempre revise antes de enviar</p>
               <p>✓ Guarde rascunhos para edição posterior</p>
             </CardContent>

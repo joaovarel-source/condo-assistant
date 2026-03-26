@@ -60,49 +60,7 @@ export default function ImportarComunicacoes() {
   const { data: condominios } = trpc.condominios.list.useQuery();
   const { data: comunicacoes } = trpc.comunicacoes.list.useQuery({ limit: 5 });
 
-  const analisarTextoMutation = trpc.importacao.analisarTexto.useMutation({
-    onSuccess: (data) => {
-      if (data.success && data.analise) {
-        const a = data.analise as AnaliseResult;
-        setAnalise(a);
-        setEditAssunto(a.assunto);
-        setEditRemetente(a.remetente);
-        setEditDestinatario(a.destinatario);
-        setEditTipo(a.tipo);
-        setEditUrgencia(a.urgencia);
-        setShowReviewDialog(true);
-      } else {
-        toast.error(`Erro na análise: Resposta inesperada do servidor`);
-      }
-      setIsAnalyzing(false);
-    },
-    onError: (error: any) => {
-      toast.error(`Erro: ${error.message}`);
-      setIsAnalyzing(false);
-    },
-  });
-
-  const analisarFicheiroMutation = trpc.importacao.analisarFicheiro.useMutation({
-    onSuccess: (data) => {
-      if (data.success && data.analise) {
-        const a = data.analise as AnaliseResult;
-        setAnalise(a);
-        setEditAssunto(a.assunto);
-        setEditRemetente(a.remetente);
-        setEditDestinatario(a.destinatario);
-        setEditTipo(a.tipo);
-        setEditUrgencia(a.urgencia);
-        setShowReviewDialog(true);
-      } else {
-        toast.error(`Erro na análise: Resposta inesperada do servidor`);
-      }
-      setIsAnalyzing(false);
-    },
-    onError: (error: any) => {
-      toast.error(`Erro: ${error.message}`);
-      setIsAnalyzing(false);
-    },
-  });
+  // Mutations removidas - análise externa obrigatória
 
   const guardarMutation = trpc.importacao.guardar.useMutation({
     onSuccess: () => {
@@ -336,12 +294,12 @@ export default function ImportarComunicacoes() {
                   {isAnalyzing ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      A analisar com IA...
+                      Preparando para análise externa...
                     </>
                   ) : (
                     <>
                       <Sparkles className="h-4 w-4" />
-                      Analisar com IA
+                      Preparar para análise externa
                     </>
                   )}
                 </Button>
@@ -395,12 +353,12 @@ export default function ImportarComunicacoes() {
                   {isAnalyzing ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      {isUploading ? 'A carregar...' : 'A analisar com IA...'}
+                      {isUploading ? 'A carregar...' : 'Preparando para análise externa...'}
                     </>
                   ) : (
                     <>
                       <Sparkles className="h-4 w-4" />
-                      Analisar com IA
+                      Preparar para análise externa
                     </>
                   )}
                 </Button>
@@ -471,10 +429,10 @@ export default function ImportarComunicacoes() {
             <div className="p-4 bg-accent/30 rounded-lg">
               <div className="flex items-center gap-2 mb-2">
                 <span className="bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">2</span>
-                <h4 className="font-medium">Analise IA</h4>
+                <h4 className="font-medium">Preparar para Análise Externa</h4>
               </div>
               <p className="text-muted-foreground text-xs">
-                A IA categoriza, resume e sugere acoes automaticamente
+                Revise o conteúdo e prepare para análise manual externa
               </p>
             </div>
             <div className="p-4 bg-accent/30 rounded-lg">

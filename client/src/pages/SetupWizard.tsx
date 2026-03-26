@@ -132,11 +132,11 @@ export default function SetupWizard() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600 flex-shrink-0" />
-                  <span><strong>Analise automatica</strong> - A IA categoriza e resume</span>
+                  <span><strong>Análise Externa</strong> - Preparar documentos para análise manual</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600 flex-shrink-0" />
-                  <span><strong>Propostas de acao</strong> - Receba sugestoes inteligentes</span>
+                  <span><strong>Histórico Completo</strong> - Rastreabilidade total de todas as operações</span>
                 </li>
               </ul>
             </div>
