@@ -18,7 +18,7 @@ export default function Login() {
   }, [user, setLocation]);
 
   const handleLogin = () => {
-    // Redirecionar para o Manus OAuth (login da aplicação)
+    // Redirecionar para login
     window.location.href = getLoginUrl();
   };
 
@@ -55,7 +55,7 @@ export default function Login() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            {/* Login Button - Manus OAuth */}
+            {/* Login Button */}
             <Button
               onClick={handleLogin}
               size="lg"

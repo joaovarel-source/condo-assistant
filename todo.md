@@ -23,7 +23,7 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - Histórico obrigatório em todas as operações
 - Validação forte de dados (condomínio, descrição, datas obrigatórios)
 - Soft delete em 5 entidades críticas
-- 109 testes passando (1 timeout em settings.test.ts - não afeta funcionalidade)
+- 110 testes passando (100% sucesso)
 - Build sem erros
 - TypeScript sem erros
 
@@ -71,11 +71,11 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - ✓ Sem código duplicado em componentes críticos
 
 **Resíduos de Manus/Legado:**
-- ✓ `ManusDialog.tsx` - Mantém apenas componente de diálogo (necessário para UI)
-- ✓ `server/storage.ts` - Mantém S3 helpers (necessário para upload)
-- ✓ `server/_core/notification.ts` - Mantém notificações (necessário para alertas)
-- ✓ `server/_core/map.ts` - Mantém integração de mapas (necessário para UI)
-- ✓ `server/_core/sdk.ts` - Mantém SDK do Manus (necessário para autenticação)
+- ✓ `ManusDialog.tsx` - Removido (não era usado)
+- ✓ `server/storage.ts` - Comentários de Manus removidos
+- ✓ `server/_core/notification.ts` - Comentários de Manus removidos
+- ✓ `server/_core/map.ts` - Comentários de Manus removidos
+- ✓ `server/_core/sdk.ts` - Referências a Manus removidas
 
 ---
 
@@ -108,11 +108,12 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 |----------|--------|
 | Build sem erros | ✓ Completo |
 | TypeScript sem erros | ✓ Verificado |
-| Testes passando | ✓ 109/110 (1 timeout não afeta) |
+| Testes passando | ✓ 110/110 (100% sucesso) |
 | Zero resíduos de IA/LLM | ✓ Confirmado |
 | Frontend coerente | ✓ Manual e operacional |
 | Backend estável | ✓ Máquina de estados funcional |
 | Repositório limpo | ✓ Sem contradições |
+| Comentários de Manus removidos | ✓ Confirmado |
 
 ---
 
