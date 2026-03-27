@@ -75,7 +75,7 @@ export default function SetupWizard() {
                 <div>
                   <h3 className="font-semibold">Improxy</h3>
                   <p className="text-sm text-muted-foreground">
-                    Importe dados dos seus condominios automaticamente
+                    Importe dados dos seus condominios do Improxy
                   </p>
                 </div>
               </div>
@@ -112,10 +112,10 @@ export default function SetupWizard() {
               </p>
             </div>
 
-            <Alert className="border-blue-200 bg-blue-50">
+              <Alert className="border-blue-200 bg-blue-50">
               <Mail className="h-4 w-4 text-blue-600" />
               <AlertDescription className="text-blue-800">
-                O CondoAssist prepara os seus e-mails e documentos para análise externa com categorização manual.
+                O CondoAssist organiza os seus e-mails e documentos para análise e decisão manual.
               </AlertDescription>
             </Alert>
 

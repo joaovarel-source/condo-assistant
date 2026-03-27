@@ -74,7 +74,7 @@ export default function Login() {
                 <li className="flex items-start gap-3">
                   <Mail className="h-5 w-5 text-blue-400 mt-0.5 flex-shrink-0" />
                   <span className="text-sm text-slate-300">
-                    Sincronizar e-mails do Gmail automaticamente
+                    Sincronizar e-mails do Gmail
                   </span>
                 </li>
                 <li className="flex items-start gap-3">

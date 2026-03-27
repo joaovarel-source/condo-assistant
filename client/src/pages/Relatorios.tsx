@@ -46,14 +46,7 @@ const relatorioTemplates: RelatorioTemplate[] = [
     icon: <TrendingUp className="h-5 w-5" />,
     formato: 'ppt',
   },
-  {
-    id: 'video-assembleia',
-    nome: 'Vídeo para Assembleia',
-    descricao: 'Vídeo de apresentação com dados e propostas',
-    icon: <FileText className="h-5 w-5" />,
-    formato: 'video',
-    duracao: '5-10 min',
-  },
+
   {
     id: 'analise-comunicacoes',
     nome: 'Análise de Comunicações',
@@ -205,14 +198,7 @@ export default function Relatorios() {
                     )}
                   </div>
 
-                  {template.formato === 'video' && (
-                    <Alert className="border-purple-200 bg-purple-50">
-                      <AlertCircle className="h-4 w-4 text-purple-600" />
-                      <AlertDescription className="text-purple-800 text-xs">
-                        Vídeo em alta qualidade
-                      </AlertDescription>
-                    </Alert>
-                  )}
+
 
                   <Button
                     onClick={() => handleGenerateReport(template.id)}
@@ -283,9 +269,7 @@ export default function Relatorios() {
           <p>
             <strong>PowerPoint:</strong> Apresentações interativas para assembleias e reuniões.
           </p>
-          <p>
-            <strong>Vídeo:</strong> Vídeos de apresentação com dados e gráficos.
-          </p>
+
           <p>
             Todos os relatórios incluem análise de dados e gráficos.
           </p>

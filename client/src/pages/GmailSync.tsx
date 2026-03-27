@@ -79,7 +79,7 @@ export default function ImportarComunicacoes() {
 
   const utils = trpc.useUtils();
 
-  const handleAnalisarTexto = () => {
+  const handlePrepararTexto = () => {
     if (textoInput.trim().length < 10) {
       toast.error("O texto deve ter pelo menos 10 caracteres");
       return;
@@ -108,7 +108,7 @@ export default function ImportarComunicacoes() {
     setSelectedFile(file);
   };
 
-  const handleAnalisarFicheiro = async () => {
+  const handlePrepararFicheiro = async () => {
     if (!selectedFile) {
       toast.error("Selecione um ficheiro primeiro");
       return;
@@ -280,7 +280,7 @@ export default function ImportarComunicacoes() {
                   {textoInput.length} caracteres
                 </span>
                 <Button
-                  onClick={handleAnalisarTexto}
+                  onClick={handlePrepararTexto}
                   disabled={isAnalyzing || textoInput.trim().length < 10}
                   className="gap-2"
                 >
@@ -339,7 +339,7 @@ export default function ImportarComunicacoes() {
 
               <div className="flex justify-end">
                 <Button
-                  onClick={handleAnalisarFicheiro}
+                  onClick={handlePrepararFicheiro}
                   disabled={isAnalyzing || !selectedFile}
                   className="gap-2"
                 >

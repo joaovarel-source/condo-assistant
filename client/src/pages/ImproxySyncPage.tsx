@@ -213,7 +213,7 @@ export default function ImproxySyncPage() {
               <Alert className="border-blue-500/30 bg-blue-500/10">
                 <AlertCircle className="h-4 w-4 text-blue-400" />
                 <AlertDescription className="text-blue-300">
-                  Guarde as suas credenciais para poder sincronizar automaticamente sem ter de as inserir sempre.
+                  Guarde as suas credenciais para poder sincronizar sem ter de as inserir sempre.
                 </AlertDescription>
               </Alert>
             )}
