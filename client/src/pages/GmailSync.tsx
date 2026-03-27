@@ -1,7 +1,6 @@
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -20,21 +19,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Loader2, FileText, Upload, Brain, CheckCircle2, AlertCircle, Save, Sparkles, FileUp, ClipboardPaste } from "lucide-react";
+import { Loader2, FileText, Upload, CheckCircle2, AlertCircle, Save, FileUp, ClipboardPaste } from "lucide-react";
 import { useState, useRef } from "react";
 import { toast } from "sonner";
-
-type AnaliseResult = {
-  assunto: string;
-  remetente: string;
-  destinatario: string;
-  tipo: string;
-  urgencia: string;
-  categoria: string;
-  resumo: string;
-  acoes_sugeridas: string[];
-  palavras_chave: string[];
-};
 
 type ImportMode = 'text' | 'file';
 
@@ -42,9 +29,7 @@ export default function ImportarComunicacoes() {
   const [mode, setMode] = useState<ImportMode>('text');
   const [textoInput, setTextoInput] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [analise, setAnalise] = useState<AnaliseResult | null>(null);
   const [showReviewDialog, setShowReviewDialog] = useState(false);
   const [selectedCondominioId, setSelectedCondominioId] = useState<string>('');
   const [isUploading, setIsUploading] = useState(false);
@@ -60,16 +45,18 @@ export default function ImportarComunicacoes() {
   const { data: condominios } = trpc.condominios.list.useQuery();
   const { data: comunicacoes } = trpc.comunicacoes.list.useQuery({ limit: 5 });
 
-  // Mutations removidas - análise externa obrigatória
-
   const guardarMutation = trpc.importacao.guardar.useMutation({
     onSuccess: () => {
       toast.success("Comunicacao importada e guardada com sucesso!");
       setShowReviewDialog(false);
-      setAnalise(null);
       setTextoInput('');
       setSelectedFile(null);
       setIsSaving(false);
+      setEditAssunto('');
+      setEditRemetente('');
+      setEditDestinatario('');
+      setEditTipo('email_recebido');
+      setEditUrgencia('media');
     },
     onError: (error: any) => {
       toast.error(`Erro ao guardar: ${error.message}`);
@@ -84,7 +71,6 @@ export default function ImportarComunicacoes() {
       toast.error("O texto deve ter pelo menos 10 caracteres");
       return;
     }
-    toast.info("Texto preparado para análise externa. Revise os dados antes de guardar.");
     setShowReviewDialog(true);
   };
 
@@ -114,7 +100,6 @@ export default function ImportarComunicacoes() {
       return;
     }
 
-    setIsAnalyzing(true);
     setIsUploading(true);
 
     try {
@@ -147,20 +132,20 @@ export default function ImportarComunicacoes() {
         throw new Error(errorData.error || 'Erro no upload');
       }
 
-      const { url: fileUrl } = await uploadResponse.json();
       setIsUploading(false);
-
-      // Preparar para análise externa
-      toast.info("Ficheiro preparado para análise externa. Revise os dados antes de guardar.");
       setShowReviewDialog(true);
     } catch (error: any) {
       toast.error(`Erro no upload: ${error.message}`);
-      setIsAnalyzing(false);
       setIsUploading(false);
     }
   };
 
   const handleGuardar = () => {
+    if (!editAssunto.trim()) {
+      toast.error("Preencha o assunto");
+      return;
+    }
+
     setIsSaving(true);
     guardarMutation.mutate({
       assunto: editAssunto,
@@ -169,8 +154,7 @@ export default function ImportarComunicacoes() {
       destinatario: editDestinatario,
       tipo: editTipo as 'email_recebido' | 'email_enviado' | 'nota_interna',
       urgencia: editUrgencia as 'baixa' | 'media' | 'alta' | 'critica',
-      condominioId: selectedCondominioId ? parseInt(selectedCondominioId) : undefined,
-      informacoesExtraidas: analise,
+      condominioId: selectedCondominioId && selectedCondominioId !== 'none' ? parseInt(selectedCondominioId) : undefined,
     }, {
       onSuccess: () => {
         utils.comunicacoes.list.invalidate();
@@ -193,7 +177,7 @@ export default function ImportarComunicacoes() {
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Importar Comunicacoes</h1>
         <p className="text-muted-foreground mt-2">
-          Cole e-mails, cartas ou carregue documentos para preparação de análise externa
+          Cole e-mails, cartas ou carregue documentos para registar no sistema
         </p>
       </div>
 
@@ -237,14 +221,13 @@ export default function ImportarComunicacoes() {
       {/* Import Card */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Brain className="h-5 w-5" />
-            {mode === 'text' ? 'Colar e Analisar Texto' : 'Carregar e Analisar Ficheiro'}
+          <CardTitle>
+            {mode === 'text' ? 'Colar Texto' : 'Carregar Ficheiro'}
           </CardTitle>
           <CardDescription>
             {mode === 'text'
-              ? 'Cole o texto de um e-mail ou comunicacao. Revise e prepare para análise externa.'
-              : 'Carregue um PDF ou imagem. Revise e prepare para análise externa.'
+              ? 'Cole o texto de um e-mail ou comunicacao. Preencha os dados e guarde.'
+              : 'Carregue um PDF ou imagem. Preencha os dados e guarde.'
             }
           </CardDescription>
         </CardHeader>
@@ -281,18 +264,18 @@ export default function ImportarComunicacoes() {
                 </span>
                 <Button
                   onClick={handlePrepararTexto}
-                  disabled={isAnalyzing || textoInput.trim().length < 10}
+                  disabled={isUploading || textoInput.trim().length < 10}
                   className="gap-2"
                 >
-                  {isAnalyzing ? (
+                  {isUploading ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Preparando para análise externa...
+                      Preparando...
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-4 w-4" />
-                      Preparar para análise externa
+                      <FileText className="h-4 w-4" />
+                      Rever e Guardar
                     </>
                   )}
                 </Button>
@@ -340,18 +323,18 @@ export default function ImportarComunicacoes() {
               <div className="flex justify-end">
                 <Button
                   onClick={handlePrepararFicheiro}
-                  disabled={isAnalyzing || !selectedFile}
+                  disabled={isUploading || !selectedFile}
                   className="gap-2"
                 >
-                  {isAnalyzing ? (
+                  {isUploading ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      {isUploading ? 'A carregar...' : 'Preparando para análise externa...'}
+                      A carregar...
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-4 w-4" />
-                      Preparar para análise externa
+                      <FileUp className="h-4 w-4" />
+                      Rever e Guardar
                     </>
                   )}
                 </Button>
@@ -361,203 +344,105 @@ export default function ImportarComunicacoes() {
         </CardContent>
       </Card>
 
-      {/* Recent Imports */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Comunicacoes Recentes</CardTitle>
-          <CardDescription>
-            Ultimas comunicacoes importadas
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {comunicacoes && comunicacoes.length > 0 ? (
-            <div className="space-y-3">
-              {comunicacoes.map((com: any) => (
-                <div
-                  key={com.id}
-                  className="p-3 border rounded-lg hover:bg-accent/50 transition-colors"
-                >
-                  <div className="flex items-start justify-between mb-1">
-                    <p className="font-medium text-sm">{com.assunto}</p>
-                    <Badge className={`text-xs ${getUrgencyColor(com.urgencia || 'media')}`}>
-                      {com.urgencia || 'media'}
-                    </Badge>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    De: {com.remetente || "Desconhecido"} - {com.dataRecepcao ? new Date(com.dataRecepcao).toLocaleDateString("pt-PT") : "Sem data"}
-                  </p>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-8 space-y-2">
-              <FileText className="h-10 w-10 mx-auto text-muted-foreground/50" />
-              <p className="text-sm text-muted-foreground">
-                Nenhuma comunicacao importada ainda
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Cole um e-mail ou carregue um documento acima para comecar
-              </p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* How it Works */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Como Funciona</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4 text-sm">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-4 bg-accent/30 rounded-lg">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">1</span>
-                <h4 className="font-medium">Importar</h4>
-              </div>
-              <p className="text-muted-foreground text-xs">
-                Cole o texto de um e-mail ou carregue um documento (PDF, imagem)
-              </p>
-            </div>
-            <div className="p-4 bg-accent/30 rounded-lg">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">2</span>
-                <h4 className="font-medium">Preparar para Análise Externa</h4>
-              </div>
-              <p className="text-muted-foreground text-xs">
-                Revise o conteúdo e prepare para análise manual externa
-              </p>
-            </div>
-            <div className="p-4 bg-accent/30 rounded-lg">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">3</span>
-                <h4 className="font-medium">Guardar</h4>
-              </div>
-              <p className="text-muted-foreground text-xs">
-                Revise a analise, ajuste se necessario e guarde na plataforma
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Review & Save Dialog */}
+      {/* Review Dialog */}
       <Dialog open={showReviewDialog} onOpenChange={setShowReviewDialog}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <CheckCircle2 className="h-5 w-5 text-green-600" />
-              Analise Concluida
-            </DialogTitle>
+            <DialogTitle>Rever e Guardar Comunicacao</DialogTitle>
             <DialogDescription>
-              Revise os dados preparados e ajuste se necessário antes de guardar.
+              Preencha os campos obrigatórios e guarde a comunicacao
             </DialogDescription>
           </DialogHeader>
 
-          {analise && (
-            <div className="space-y-4">
-              {/* Resumo */}
-              <Alert className="border-blue-200 bg-blue-50">
-                <Brain className="h-4 w-4 text-blue-600" />
-                <AlertDescription className="text-blue-800">
-                  <strong>Resumo:</strong> {analise.resumo}
-                </AlertDescription>
-              </Alert>
-
-              {/* Editable fields */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium mb-1 block">Assunto</label>
-                  <Input
-                    value={editAssunto}
-                    onChange={(e) => setEditAssunto(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className="text-sm font-medium mb-1 block">Categoria</label>
-                  <Badge className="mt-1">{analise.categoria}</Badge>
-                </div>
-                <div>
-                  <label className="text-sm font-medium mb-1 block">Remetente</label>
-                  <Input
-                    value={editRemetente}
-                    onChange={(e) => setEditRemetente(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className="text-sm font-medium mb-1 block">Destinatario</label>
-                  <Input
-                    value={editDestinatario}
-                    onChange={(e) => setEditDestinatario(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className="text-sm font-medium mb-1 block">Tipo</label>
-                  <Select value={editTipo} onValueChange={setEditTipo}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="email_recebido">E-mail Recebido</SelectItem>
-                      <SelectItem value="email_enviado">E-mail Enviado</SelectItem>
-                      <SelectItem value="nota_interna">Nota Interna</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <label className="text-sm font-medium mb-1 block">Urgencia</label>
-                  <Select value={editUrgencia} onValueChange={setEditUrgencia}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="baixa">Baixa</SelectItem>
-                      <SelectItem value="media">Media</SelectItem>
-                      <SelectItem value="alta">Alta</SelectItem>
-                      <SelectItem value="critica">Critica</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              {/* Acoes Sugeridas */}
-              {analise.acoes_sugeridas && analise.acoes_sugeridas.length > 0 && (
-                <div>
-                  <label className="text-sm font-medium mb-2 block">Ações para Análise Externa</label>
-                  <div className="space-y-1">
-                    {analise.acoes_sugeridas.map((acao, i) => (
-                      <div key={i} className="flex items-start gap-2 text-sm p-2 bg-accent/30 rounded">
-                        <Sparkles className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                        <span>{acao}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Palavras-chave */}
-              {analise.palavras_chave && analise.palavras_chave.length > 0 && (
-                <div>
-                  <label className="text-sm font-medium mb-2 block">Palavras-chave</label>
-                  <div className="flex flex-wrap gap-1">
-                    {analise.palavras_chave.map((kw, i) => (
-                      <Badge key={i} variant="outline" className="text-xs">
-                        {kw}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              )}
+          <div className="space-y-4 max-h-[60vh] overflow-y-auto">
+            {/* Assunto */}
+            <div>
+              <label className="text-sm font-medium mb-2 block">Assunto *</label>
+              <Input
+                value={editAssunto}
+                onChange={(e) => setEditAssunto(e.target.value)}
+                placeholder="Assunto da comunicacao"
+              />
             </div>
-          )}
+
+            {/* Remetente */}
+            <div>
+              <label className="text-sm font-medium mb-2 block">Remetente</label>
+              <Input
+                value={editRemetente}
+                onChange={(e) => setEditRemetente(e.target.value)}
+                placeholder="Quem enviou"
+              />
+            </div>
+
+            {/* Destinatario */}
+            <div>
+              <label className="text-sm font-medium mb-2 block">Destinatario</label>
+              <Input
+                value={editDestinatario}
+                onChange={(e) => setEditDestinatario(e.target.value)}
+                placeholder="Para quem"
+              />
+            </div>
+
+            {/* Tipo */}
+            <div>
+              <label className="text-sm font-medium mb-2 block">Tipo</label>
+              <Select value={editTipo} onValueChange={setEditTipo}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="email_recebido">Email Recebido</SelectItem>
+                  <SelectItem value="email_enviado">Email Enviado</SelectItem>
+                  <SelectItem value="nota_interna">Nota Interna</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Urgencia */}
+            <div>
+              <label className="text-sm font-medium mb-2 block">Urgencia</label>
+              <Select value={editUrgencia} onValueChange={setEditUrgencia}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="baixa">Baixa</SelectItem>
+                  <SelectItem value="media">Media</SelectItem>
+                  <SelectItem value="alta">Alta</SelectItem>
+                  <SelectItem value="critica">Critica</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Conteudo Preview */}
+            <div>
+              <label className="text-sm font-medium mb-2 block">Conteudo</label>
+              <div className="bg-muted p-3 rounded-lg max-h-[150px] overflow-y-auto text-sm">
+                {textoInput || `[Ficheiro: ${selectedFile?.name}]`}
+              </div>
+            </div>
+
+            <Alert>
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>
+                Revise todos os dados antes de guardar. A comunicacao sera registada no sistema.
+              </AlertDescription>
+            </Alert>
+          </div>
 
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setShowReviewDialog(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setShowReviewDialog(false)}
+              disabled={isSaving}
+            >
               Cancelar
             </Button>
             <Button
               onClick={handleGuardar}
-              disabled={isSaving}
+              disabled={isSaving || !editAssunto.trim()}
               className="gap-2"
             >
               {isSaving ? (
@@ -575,6 +460,29 @@ export default function ImportarComunicacoes() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Recent Communications */}
+      {comunicacoes && comunicacoes.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Comunicacoes Recentes</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              {comunicacoes.map((com: any) => (
+                <div key={com.id} className="flex items-start justify-between p-3 border rounded-lg">
+                  <div className="flex-1">
+                    <p className="font-medium text-sm">{com.assunto}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {new Date(com.createdAt).toLocaleDateString('pt-PT')}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

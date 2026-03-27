@@ -112,7 +112,7 @@ export default function Relatorios() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Relatórios</h1>
           <p className="text-muted-foreground mt-2">
-            Gere relatórios profissionais em PDF, PowerPoint e vídeo
+            Gere relatórios em PDF e PowerPoint
           </p>
         </div>
       </div>
@@ -271,7 +271,7 @@ export default function Relatorios() {
           </p>
 
           <p>
-            Todos os relatórios incluem análise de dados e gráficos.
+            Todos os relatórios incluem dados e gráficos.
           </p>
         </CardContent>
       </Card>

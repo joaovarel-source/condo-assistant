@@ -42,7 +42,7 @@ export default function Login() {
             CondoAssist
           </h1>
           <p className="text-slate-400">
-            Plataforma de gestão de condomínios
+            Sistema manual de gestão de condomínios
           </p>
         </div>
 
@@ -51,7 +51,7 @@ export default function Login() {
           <CardHeader className="space-y-2">
             <CardTitle className="text-2xl text-white">Bem-vindo</CardTitle>
             <CardDescription className="text-slate-400">
-              Faca login para aceder a plataforma de gestao
+              Faca login para aceder ao sistema
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
@@ -86,13 +86,13 @@ export default function Login() {
                 <li className="flex items-start gap-3">
                   <Zap className="h-5 w-5 text-yellow-400 mt-0.5 flex-shrink-0" />
                   <span className="text-sm text-slate-300">
-                    Propostas de decisão manual
+                    Gestão de ocorrências e tarefas
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <BarChart3 className="h-5 w-5 text-purple-400 mt-0.5 flex-shrink-0" />
                   <span className="text-sm text-slate-300">
-                    Relatórios e análises avançadas
+                    Relatórios e histórico completo
                   </span>
                 </li>
               </ul>

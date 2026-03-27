@@ -120,7 +120,7 @@ export default function ImproxySyncPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Sincronização Improxy</h1>
           <p className="text-muted-foreground mt-2">
-            Sincronize condomínios e ocorrências diretamente da API REST do Improxy
+            Importe dados dos seus condomínios do Improxy
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -149,7 +149,7 @@ export default function ImproxySyncPage() {
           <CardDescription>
             {hasCredentials
               ? `Credenciais guardadas para ${credentialsQuery.data?.email}. Pode atualizar abaixo.`
-              : "Insira as suas credenciais do Improxy (admin1.improxy.com) para sincronizar os dados"}
+              : "Insira as suas credenciais do Improxy para importar dados"}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -213,7 +213,7 @@ export default function ImproxySyncPage() {
               <Alert className="border-blue-500/30 bg-blue-500/10">
                 <AlertCircle className="h-4 w-4 text-blue-400" />
                 <AlertDescription className="text-blue-300">
-                  Guarde as suas credenciais para poder sincronizar sem ter de as inserir sempre.
+                  Guarde as suas credenciais para reutilizar em proximas importacoes.
                 </AlertDescription>
               </Alert>
             )}

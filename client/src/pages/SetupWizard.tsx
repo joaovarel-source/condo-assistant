@@ -55,7 +55,7 @@ export default function SetupWizard() {
             <div className="text-center space-y-2">
               <h2 className="text-2xl font-bold">Bem-vindo ao CondoAssist</h2>
               <p className="text-muted-foreground">
-                Vamos configurar a sua plataforma de gestao de condominios em 3 passos
+                Configure a plataforma em 3 passos simples
               </p>
             </div>
 
@@ -83,9 +83,9 @@ export default function SetupWizard() {
               <div className="flex items-start gap-4 p-4 border rounded-lg">
                 <Brain className="h-6 w-6 text-purple-600 mt-1 flex-shrink-0" />
                 <div>
-                  <h3 className="font-semibold">Análise Externa</h3>
+                  <h3 className="font-semibold">Gestão Manual</h3>
                   <p className="text-sm text-muted-foreground">
-                    Preparação de documentos para análise manual
+                    Registe e gerencie comunicações e ocorrências
                   </p>
                 </div>
               </div>
@@ -115,7 +115,7 @@ export default function SetupWizard() {
               <Alert className="border-blue-200 bg-blue-50">
               <Mail className="h-4 w-4 text-blue-600" />
               <AlertDescription className="text-blue-800">
-                O CondoAssist organiza os seus e-mails e documentos para análise e decisão manual.
+                O CondoAssist organiza os seus e-mails e documentos para registo e gestão.
               </AlertDescription>
             </Alert>
 
@@ -132,7 +132,7 @@ export default function SetupWizard() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600 flex-shrink-0" />
-                  <span><strong>Preparação</strong> - Preparar documentos para análise externa manual</span>
+                  <span><strong>Preparação</strong> - Preencha os dados e guarde no sistema</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-green-600 flex-shrink-0" />
@@ -261,7 +261,7 @@ export default function SetupWizard() {
                 <strong>Improxy:</strong> {improxyEmail ? "Dados importados com sucesso" : "Configure mais tarde nas definições"}
               </p>
               <p>
-                <strong>Análise:</strong> Aguardando revisão e aprovação manual
+                <strong>Gestão:</strong> Aceda ao dashboard para gerir comunicações e ocorrências
               </p>
             </div>
 
