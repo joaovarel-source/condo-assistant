@@ -65,7 +65,7 @@ export default function SetupWizard() {
                 <div>
                   <h3 className="font-semibold">Importar Comunicacoes</h3>
                   <p className="text-sm text-muted-foreground">
-                    Cole e-mails ou carregue documentos para preparação de análise
+                    Cole e-mails ou carregue documentos para registo no sistema
                   </p>
                 </div>
               </div>
