@@ -46,9 +46,11 @@ const menuItems = [
   { icon: AlertCircle, label: "Ocorrências", path: "/ocorrencias" },
   { icon: Lightbulb, label: "Propostas", path: "/propostas-decisao" },
   { icon: PenTool, label: "Redigir", path: "/editor-comunicacoes" },
-  { icon: ClipboardPaste, label: "Importar", path: "/gmail-sync" },
-  { icon: Database, label: "Improxy", path: "/improxy-sync" },
-  { icon: Activity, label: "Sincronização", path: "/sync-dashboard" },
+  { icon: ClipboardPaste, label: "Importação", path: "/gmail-sync" },
+  { icon: Database, label: "Integração Improxy", path: "/improxy-sync" },
+  { icon: Activity, label: "Logs de Sincronização", path: "/logs-sincronizacao" },
+  { icon: FileText, label: "Templates", path: "/templates" },
+  { icon: FileText, label: "Visitas", path: "/visitas" },
   { icon: FileText, label: "Relatórios", path: "/relatorios" },
 ];
 

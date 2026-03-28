@@ -41,6 +41,7 @@ import { estadoRouter } from "./routers/estado-router";
 import { estadoCriticasRouter } from "./routers/estado-criticas-router";
 import { assembleiasRouter, atasRouter, judicialRouter, sinistrosRouter, inspecoesRouter, obrasRouter, faturacaoRouter } from "./routers/modulos-router";
 import { contratosRouter, sinistrosReembolsosRouter, chavesRouter } from "./routers/prioridade2-router";
+import { visitasRouter } from "./routers/visitas-router";
 // Google OAuth removido - usando importação manual de emails
 
 export const appRouter = router({
@@ -795,6 +796,7 @@ export const appRouter = router({
   contratos: contratosRouter,
   sinistrosReembolsos: sinistrosReembolsosRouter,
   chaves: chavesRouter,
+  visitas: visitasRouter,
 });
 
 export type AppRouter = typeof appRouter;
