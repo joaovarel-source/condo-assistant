@@ -8,9 +8,9 @@ import { toast } from "sonner";
 
 export default function Condominios() {
   const [searchTerm, setSearchTerm] = useState("");
-  const { data: condominios, isLoading } = trpc.condominios.listar.useQuery();
+  const { data: condominios, isLoading } = trpc.condominios.list.useQuery();
 
-  const filteredCondominios = condominios?.filter(c =>
+  const filteredCondominios = condominios?.filter((c: any) =>
     c.nome.toLowerCase().includes(searchTerm.toLowerCase()) ||
     c.cidade?.toLowerCase().includes(searchTerm.toLowerCase())
   ) || [];
@@ -61,7 +61,7 @@ export default function Condominios() {
         </Card>
       ) : (
         <div className="grid gap-4">
-          {filteredCondominios.map((condominio) => (
+          {filteredCondominios.map((condominio: any) => (
             <Card key={condominio.id} className="hover:shadow-lg transition-shadow cursor-pointer">
               <CardHeader>
                 <div className="flex items-start justify-between">
