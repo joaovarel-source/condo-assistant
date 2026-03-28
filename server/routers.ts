@@ -39,6 +39,8 @@ import { ImproxyClient } from "./improxy-axios";
 import { z } from "zod";
 import { estadoRouter } from "./routers/estado-router";
 import { estadoCriticasRouter } from "./routers/estado-criticas-router";
+import { assembleiasRouter, atasRouter, judicialRouter, sinistrosRouter, inspecoesRouter, obrasRouter, faturacaoRouter } from "./routers/modulos-router";
+import { contratosRouter, sinistrosReembolsosRouter, chavesRouter } from "./routers/prioridade2-router";
 // Google OAuth removido - usando importação manual de emails
 
 export const appRouter = router({
@@ -783,6 +785,16 @@ export const appRouter = router({
 
   estado: estadoRouter,
   estadoCriticas: estadoCriticasRouter,
+  assembleias: assembleiasRouter,
+  atas: atasRouter,
+  judicial: judicialRouter,
+  sinistros: sinistrosRouter,
+  inspecoes: inspecoesRouter,
+  obras: obrasRouter,
+  faturacao: faturacaoRouter,
+  contratos: contratosRouter,
+  sinistrosReembolsos: sinistrosReembolsosRouter,
+  chaves: chavesRouter,
 });
 
 export type AppRouter = typeof appRouter;

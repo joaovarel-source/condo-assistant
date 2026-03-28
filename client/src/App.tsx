@@ -18,6 +18,17 @@ import SetupWizard from "@/pages/SetupWizard";
 import Relatorios from "./pages/Relatorios";
 import EntradaDados from "./pages/EntradaDados";
 import Historico from "./pages/Historico";
+import Condominios from "./pages/Condominios";
+import Assembleias from "./pages/Assembleias";
+import Atas from "./pages/Atas";
+import Judicial from "./pages/Judicial";
+import Sinistros from "./pages/Sinistros";
+import Inspecoes from "./pages/Inspecoes";
+import Obras from "./pages/Obras";
+import Faturacao from "./pages/Faturacao";
+import Contratos from "./pages/Contratos";
+import SinistrosReembolsos from "./pages/SinistrosReembolsos";
+import Chaves from "./pages/Chaves";
 
 
 function Router() {
@@ -37,6 +48,17 @@ function Router() {
       <Route path={"/entrada-dados"} component={EntradaDados} />
       <Route path={"/historico"} component={Historico} />
       <Route path={"/relatorios"} component={Relatorios} />
+      <Route path={"/condominios"} component={Condominios} />
+      <Route path={"/assembleias"} component={Assembleias} />
+      <Route path={"/atas"} component={Atas} />
+      <Route path={"/judicial"} component={Judicial} />
+      <Route path={"/sinistros"} component={Sinistros} />
+      <Route path={"/inspecoes"} component={Inspecoes} />
+      <Route path={"/obras"} component={Obras} />
+      <Route path={"/faturacao"} component={Faturacao} />
+      <Route path={"/contratos"} component={Contratos} />
+      <Route path={"/sinistros-reembolsos"} component={SinistrosReembolsos} />
+      <Route path={"/chaves"} component={Chaves} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

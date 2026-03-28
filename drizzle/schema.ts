@@ -547,3 +547,43 @@ export const judicial = mysqlTable("judicial", {
 
 export type Judicial = typeof judicial.$inferSelect;
 export type InsertJudicial = typeof judicial.$inferInsert;
+
+
+/**
+ * Chaves - Gestão de chaves do condomínio
+ */
+export const chaves = mysqlTable("chaves", {
+  id: int("id").autoincrement().primaryKey(),
+  condominioId: int("condominioId").notNull(),
+  descricao: varchar("descricao", { length: 255 }).notNull(),
+  localizacao: varchar("localizacao", { length: 255 }),
+  responsavel: varchar("responsavel", { length: 255 }),
+  estado: mysqlEnum("estado", ["disponivel", "emprestada", "perdida", "danificada"]).default("disponivel"),
+  dataEntrada: timestamp("dataEntrada").defaultNow(),
+  observacoes: text("observacoes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Chave = typeof chaves.$inferSelect;
+export type InsertChave = typeof chaves.$inferInsert;
+
+/**
+ * Visitas - Registo de visitas ao condomínio
+ */
+export const visitas = mysqlTable("visitas", {
+  id: int("id").autoincrement().primaryKey(),
+  condominioId: int("condominioId").notNull(),
+  visitante: varchar("visitante", { length: 255 }).notNull(),
+  motivo: varchar("motivo", { length: 255 }),
+  dataVisita: timestamp("dataVisita").notNull(),
+  horaEntrada: varchar("horaEntrada", { length: 10 }),
+  horaSaida: varchar("horaSaida", { length: 10 }),
+  responsavel: varchar("responsavel", { length: 255 }),
+  observacoes: text("observacoes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Visita = typeof visitas.$inferSelect;
+export type InsertVisita = typeof visitas.$inferInsert;

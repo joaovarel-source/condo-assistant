@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { LayoutDashboard, LogOut, PanelLeft, MessageSquare, AlertCircle, Database, Lightbulb, PenTool, Activity, FileText, ClipboardPaste, FileInput, History } from "lucide-react";
+import { LayoutDashboard, LogOut, PanelLeft, MessageSquare, AlertCircle, Database, Lightbulb, PenTool, Activity, FileText, ClipboardPaste, FileInput, History, Building2, Users, FileCheck, Scale, AlertTriangle, Wrench, DollarSign, Briefcase, Key } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -29,16 +29,27 @@ import { Button } from "./ui/button";
 
 const menuItems = [
   { icon: LayoutDashboard, label: "Dashboard", path: "/" },
+  { icon: Building2, label: "Condomínios", path: "/condominios" },
+  { icon: Users, label: "Assembleias", path: "/assembleias" },
+  { icon: FileCheck, label: "Atas", path: "/atas" },
+  { icon: Scale, label: "Judicial", path: "/judicial" },
+  { icon: AlertTriangle, label: "Sinistros", path: "/sinistros" },
+  { icon: Wrench, label: "Inspeções", path: "/inspecoes" },
+  { icon: Wrench, label: "Obras", path: "/obras" },
+  { icon: DollarSign, label: "Faturação", path: "/faturacao" },
+  { icon: Briefcase, label: "Contratos", path: "/contratos" },
+  { icon: AlertTriangle, label: "Reembolsos", path: "/sinistros-reembolsos" },
+  { icon: Key, label: "Chaves", path: "/chaves" },
   { icon: FileInput, label: "Entrada de Dados", path: "/entrada-dados" },
-  { icon: History, label: "Historico", path: "/historico" },
-  { icon: MessageSquare, label: "Comunicacoes", path: "/comunicacoes" },
-  { icon: AlertCircle, label: "Ocorrencias", path: "/ocorrencias" },
+  { icon: History, label: "Histórico", path: "/historico" },
+  { icon: MessageSquare, label: "Comunicações", path: "/comunicacoes" },
+  { icon: AlertCircle, label: "Ocorrências", path: "/ocorrencias" },
   { icon: Lightbulb, label: "Propostas", path: "/propostas-decisao" },
   { icon: PenTool, label: "Redigir", path: "/editor-comunicacoes" },
   { icon: ClipboardPaste, label: "Importar", path: "/gmail-sync" },
   { icon: Database, label: "Improxy", path: "/improxy-sync" },
-  { icon: Activity, label: "Sincronizacao", path: "/sync-dashboard" },
-  { icon: FileText, label: "Relatorios", path: "/relatorios" },
+  { icon: Activity, label: "Sincronização", path: "/sync-dashboard" },
+  { icon: FileText, label: "Relatórios", path: "/relatorios" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";

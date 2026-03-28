@@ -142,3 +142,62 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 ---
 
 **Sistema desenvolvido para gestão manual de condomínios em Portugal. Pronto para operação em produção. Sem pendências abertas.**
+
+
+---
+
+## FASE 2 - EXPOSIÇÃO DE MÓDULOS EXISTENTES NA BASE DE DADOS
+
+### Módulos a Expor no Frontend
+- [ ] Assembleias - listagem, detalhe, edição
+- [ ] Atas - listagem, detalhe, edição
+- [ ] Judicial - listagem, detalhe, edição
+- [ ] Sinistros - listagem, detalhe, edição
+- [ ] Reembolsos de Sinistros - listagem, detalhe, edição
+- [ ] Inspeções - listagem, detalhe, edição
+- [ ] Obras - listagem, detalhe, edição
+- [ ] Faturação - listagem, detalhe, edição
+- [ ] Contratos / Avenças - listagem, detalhe, edição
+- [ ] Chaves - listagem, detalhe, edição
+- [ ] Visitas - listagem, detalhe, edição
+
+### Menu Lateral
+- [ ] Adicionar separadores para cada módulo
+- [ ] Atualizar DashboardLayout.tsx com novos itens
+- [ ] Manter naming em português de Portugal
+- [ ] Manter coerência com resto do sistema
+
+### Rotas Funcionais
+- [ ] /assembleias
+- [ ] /atas
+- [ ] /judicial
+- [ ] /sinistros
+- [ ] /sinistros-reembolsos
+- [ ] /inspecoes
+- [ ] /obras
+- [ ] /faturacao
+- [ ] /contratos
+- [ ] /chaves
+- [ ] /visitas
+
+### Páginas de Listagem
+- [ ] Tabelas/listas de registos
+- [ ] Pesquisa e filtros básicos
+- [ ] Estado visível quando aplicável
+- [ ] Botões para abrir detalhe
+- [ ] Botões para criar novo registo (se suportado)
+- [ ] Ligação ao backend real
+
+### Páginas de Detalhe/Edição
+- [ ] Visualização de detalhe
+- [ ] Edição manual quando suportado
+- [ ] Ligação ao condomínio
+- [ ] Observações
+- [ ] Estado de análise quando aplicável
+
+### Validação
+- [ ] Build sem erros
+- [ ] Todos os módulos acessíveis no menu
+- [ ] Rotas funcionais
+- [ ] Páginas listam dados reais
+- [ ] Coerência visual e funcional
