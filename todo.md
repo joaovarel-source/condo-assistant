@@ -201,3 +201,31 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [ ] Rotas funcionais
 - [ ] Páginas listam dados reais
 - [ ] Coerência visual e funcional
+
+
+---
+
+## FASE 1 - CRUD REAL (Condomínios, Assembleias, Atas)
+
+- [ ] Criar formulários de edição para Condomínios
+- [ ] Criar formulários de edição para Assembleias
+- [ ] Criar formulários de edição para Atas
+- [ ] Ligar formulários aos routers tRPC existentes
+- [ ] Testar CRUD completo (criar, ler, atualizar, eliminar)
+- [ ] Validar build sem erros
+
+## FASE 2 - FILTROS AVANÇADOS
+
+- [ ] Implementar filtros por condomínio
+- [ ] Implementar filtros por estado
+- [ ] Implementar filtros por data
+- [ ] Ligar filtros às queries reais
+- [ ] Permitir pesquisa + filtros em conjunto
+- [ ] Aplicar filtros a todos os módulos principais
+
+## FASE 3 - EXPORTAÇÃO
+
+- [ ] Implementar exportação em Excel/CSV
+- [ ] Implementar exportação em PDF
+- [ ] Exportar dados filtrados quando houver filtros ativos
+- [ ] Manter consistência entre módulos

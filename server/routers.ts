@@ -2,6 +2,8 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { improxyRouterV3 } from "./improxy-router-v3";
+import { ocorrencias } from "../drizzle/schema";
+import { eq } from "drizzle-orm";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import {
   getCondominiosByUserId,
@@ -14,6 +16,7 @@ import {
   getOcorrenciasByUserId,
   getOcorrenciasByCondominio,
   createOcorrencia,
+  updateOcorrencia,
   getTarefasByUserId,
   createTarefa,
   getPropostasDecisaoByUserId,
@@ -37,6 +40,7 @@ import {
 } from "./db";
 import { ImproxyClient } from "./improxy-axios";
 import { z } from "zod";
+import { getDb } from "./db";
 import { estadoRouter } from "./routers/estado-router";
 import { estadoCriticasRouter } from "./routers/estado-criticas-router";
 import { assembleiasRouter, atasRouter, judicialRouter, sinistrosRouter, inspecoesRouter, obrasRouter, faturacaoRouter } from "./routers/modulos-router";
@@ -261,6 +265,31 @@ export const appRouter = router({
           descricao: `Criada ocorrência: ${input.titulo}`,
           tipoEntidade: "ocorrencia",
           dadosDepois: input,
+        });
+
+        return result;
+      }),
+
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        condominioId: z.number().optional(),
+        titulo: z.string().min(1).optional(),
+        descricao: z.string().optional(),
+        tipo: z.enum(["obra", "quota", "reclamacao", "fornecedor", "assembleia", "outro"]).optional(),
+        urgencia: z.enum(["baixa", "media", "alta", "critica"]).optional(),
+        status: z.enum(["aberta", "em_progresso", "resolvida", "fechada"]).optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { id, ...updateData } = input;
+        const result = await updateOcorrencia(id, ctx.user.id, updateData);
+
+        await createHistoricoAcao({
+          userId: ctx.user.id,
+          acao: "atualizar_ocorrencia",
+          descricao: `Atualizada ocorrência: ${updateData.titulo || 'sem título'}`,
+          tipoEntidade: "ocorrencia",
+          dadosDepois: updateData,
         });
 
         return result;

@@ -20,6 +20,52 @@ export const assembleiasRouter = router({
       const result = await db.select().from(assembleias).where(eq(assembleias.id, input)).limit(1);
       return result[0] || null;
     }),
+
+  criar: protectedProcedure
+    .input(z.object({
+      condominioId: z.number(),
+      tipoReuniao: z.string().optional(),
+      dataAssembleia: z.date(),
+      hora: z.string().optional(),
+      local: z.string().optional(),
+      ordemTrabalhos: z.string().optional(),
+      observacoes: z.string().optional(),
+      estado: z.enum(['agendada', 'realizada', 'cancelada']).optional(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const db = await getDb();
+      if (!db) throw new Error("Erro ao conectar à base de dados");
+      const result = await db.insert(assembleias).values({
+        condominioId: input.condominioId,
+        tipoReuniao: input.tipoReuniao,
+        dataAssembleia: input.dataAssembleia,
+        hora: input.hora,
+        local: input.local,
+        ordemTrabalhos: input.ordemTrabalhos,
+        observacoes: input.observacoes,
+        estado: input.estado || 'agendada',
+      });
+      return result;
+    }),
+
+  atualizar: protectedProcedure
+    .input(z.object({
+      id: z.number(),
+      tipoReuniao: z.string().optional(),
+      dataAssembleia: z.date().optional(),
+      hora: z.string().optional(),
+      local: z.string().optional(),
+      ordemTrabalhos: z.string().optional(),
+      observacoes: z.string().optional(),
+      estado: z.enum(['agendada', 'realizada', 'cancelada']).optional(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const db = await getDb();
+      if (!db) throw new Error("Erro ao conectar à base de dados");
+      const { id, ...dados } = input;
+      await db.update(assembleias).set(dados).where(eq(assembleias.id, id));
+      return { success: true };
+    }),
 });
 
 // ============ ATAS ============
@@ -37,6 +83,42 @@ export const atasRouter = router({
       if (!db) throw new Error("Erro ao conectar à base de dados");
       const result = await db.select().from(atas).where(eq(atas.id, input)).limit(1);
       return result[0] || null;
+    }),
+
+  criar: protectedProcedure
+    .input(z.object({
+      condominioId: z.number(),
+      assembleiaId: z.number().optional(),
+      dataAta: z.date().optional(),
+      observacoes: z.string().optional(),
+      estadoAta: z.string().optional(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const db = await getDb();
+      if (!db) throw new Error("Erro ao conectar à base de dados");
+      const result = await db.insert(atas).values({
+        condominioId: input.condominioId,
+        assembleiaId: input.assembleiaId,
+        dataAta: input.dataAta,
+        observacoes: input.observacoes,
+        estadoAta: (input.estadoAta as any) || 'rascunho',
+      });
+      return result;
+    }),
+
+  atualizar: protectedProcedure
+    .input(z.object({
+      id: z.number(),
+      dataAta: z.date().optional(),
+      observacoes: z.string().optional(),
+      estadoAta: z.enum(['rascunho', 'enviada', 'assinada', 'concluida']).optional(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const db = await getDb();
+      if (!db) throw new Error("Erro ao conectar à base de dados");
+      const { id, ...dados } = input;
+      await db.update(atas).set(dados).where(eq(atas.id, id));
+      return { success: true };
     }),
 });
 
