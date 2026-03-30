@@ -143,89 +143,49 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 
 **Sistema desenvolvido para gestão manual de condomínios em Portugal. Pronto para operação em produção. Sem pendências abertas.**
 
-
 ---
 
-## FASE 2 - EXPOSIÇÃO DE MÓDULOS EXISTENTES NA BASE DE DADOS
+## Próximos Passos Opcionais (Após Aprovação)
 
-### Módulos a Expor no Frontend
-- [ ] Assembleias - listagem, detalhe, edição
-- [ ] Atas - listagem, detalhe, edição
-- [ ] Judicial - listagem, detalhe, edição
-- [ ] Sinistros - listagem, detalhe, edição
-- [ ] Reembolsos de Sinistros - listagem, detalhe, edição
-- [ ] Inspeções - listagem, detalhe, edição
-- [ ] Obras - listagem, detalhe, edição
-- [ ] Faturação - listagem, detalhe, edição
-- [ ] Contratos / Avenças - listagem, detalhe, edição
-- [ ] Chaves - listagem, detalhe, edição
-- [ ] Visitas - listagem, detalhe, edição
-
-### Menu Lateral
-- [ ] Adicionar separadores para cada módulo
-- [ ] Atualizar DashboardLayout.tsx com novos itens
-- [ ] Manter naming em português de Portugal
-- [ ] Manter coerência com resto do sistema
-
-### Rotas Funcionais
-- [ ] /assembleias
-- [ ] /atas
-- [ ] /judicial
-- [ ] /sinistros
-- [ ] /sinistros-reembolsos
-- [ ] /inspecoes
-- [ ] /obras
-- [ ] /faturacao
-- [ ] /contratos
-- [ ] /chaves
-- [ ] /visitas
-
-### Páginas de Listagem
-- [ ] Tabelas/listas de registos
-- [ ] Pesquisa e filtros básicos
-- [ ] Estado visível quando aplicável
-- [ ] Botões para abrir detalhe
-- [ ] Botões para criar novo registo (se suportado)
-- [ ] Ligação ao backend real
-
-### Páginas de Detalhe/Edição
-- [ ] Visualização de detalhe
-- [ ] Edição manual quando suportado
-- [ ] Ligação ao condomínio
-- [ ] Observações
-- [ ] Estado de análise quando aplicável
-
-### Validação
-- [ ] Build sem erros
-- [ ] Todos os módulos acessíveis no menu
-- [ ] Rotas funcionais
-- [ ] Páginas listam dados reais
-- [ ] Coerência visual e funcional
+1. **Filtros Avançados** - Implementar filtros por condomínio, estado, data em módulos principais
+2. **Exportação em PDF** - Complementar exportação CSV com PDF para relatórios
+3. **Dashboard de Auditoria** - Página com histórico completo e filtros avançados
+4. **Documentação de Operação** - Guia de uso do sistema manual para gestores
 
 
 ---
 
-## FASE 1 - CRUD REAL (Condomínios, Assembleias, Atas)
+## Módulos Expostos no Frontend
 
-- [ ] Criar formulários de edição para Condomínios
-- [ ] Criar formulários de edição para Assembleias
-- [ ] Criar formulários de edição para Atas
-- [ ] Ligar formulários aos routers tRPC existentes
-- [ ] Testar CRUD completo (criar, ler, atualizar, eliminar)
-- [ ] Validar build sem erros
+**Prioridade 1 - Implementados:**
+- ✓ Condomínios - listagem, detalhe, criação, edição
+- ✓ Assembleias - listagem, detalhe, criação, edição
+- ✓ Atas - listagem, detalhe, criação, edição
+- ✓ Judicial - listagem, detalhe
+- ✓ Sinistros - listagem, detalhe
+- ✓ Inspeções - listagem, detalhe
+- ✓ Obras - listagem, detalhe
+- ✓ Faturação - listagem, detalhe
 
-## FASE 2 - FILTROS AVANÇADOS
+**Prioridade 2 - Implementados:**
+- ✓ Contratos / Avenças - listagem, detalhe
+- ✓ Reembolsos de Sinistros - listagem, detalhe
+- ✓ Chaves - listagem, detalhe
+- ✓ Visitas - listagem, detalhe
+- ✓ Templates de Comunicação - listagem
+- ✓ Logs de Sincronização - listagem
 
-- [ ] Implementar filtros por condomínio
-- [ ] Implementar filtros por estado
-- [ ] Implementar filtros por data
-- [ ] Ligar filtros às queries reais
-- [ ] Permitir pesquisa + filtros em conjunto
-- [ ] Aplicar filtros a todos os módulos principais
+**Menu Lateral:**
+- ✓ 14 separadores para módulos operacionais
+- ✓ Naming em português de Portugal
+- ✓ Coerência com resto do sistema
 
-## FASE 3 - EXPORTAÇÃO
+**Rotas Funcionais:**
+- ✓ /condominios, /assembleias, /atas, /judicial, /sinistros, /inspecoes, /obras, /faturacao
+- ✓ /contratos, /sinistros-reembolsos, /chaves, /visitas, /templates, /logs-sincronizacao
 
-- [ ] Implementar exportação em Excel/CSV
-- [ ] Implementar exportação em PDF
-- [ ] Exportar dados filtrados quando houver filtros ativos
-- [ ] Manter consistência entre módulos
+**CRUD Completo:**
+- ✓ Ocorrências - criar, listar, editar (update), detalhe
+- ✓ Condomínios - criar, listar, editar, detalhe
+- ✓ Assembleias - criar, listar, editar, detalhe
+- ✓ Atas - criar, listar, editar, detalhe

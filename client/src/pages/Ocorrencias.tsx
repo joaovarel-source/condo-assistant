@@ -1,4 +1,3 @@
-import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -20,13 +19,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { AlertCircle, Plus, Download } from "lucide-react";
+import { AlertCircle, Plus, Download, Edit2 } from "lucide-react";
 import { exportToCsv } from "@/lib/exportCsv";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { trpc } from "@/lib/trpc";
 
 const createOcorrenciaSchema = z.object({
   condominioId: z.number(),
@@ -40,7 +40,8 @@ type CreateOcorrenciaInput = z.infer<typeof createOcorrenciaSchema>;
 
 export default function Ocorrencias() {
   const [open, setOpen] = useState(false);
-  const { data: ocorrencias, isLoading } = trpc.ocorrencias.list.useQuery({
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const { data: ocorrencias, isLoading, refetch } = trpc.ocorrencias.list.useQuery({
     limit: 100,
   });
   const { data: condominios } = trpc.condominios.list.useQuery();
@@ -50,6 +51,20 @@ export default function Ocorrencias() {
       toast.success("Ocorrência criada com sucesso");
       setOpen(false);
       reset();
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(`Erro: ${error.message}`);
+    },
+  });
+
+  const updateMutation = trpc.ocorrencias.update.useMutation({
+    onSuccess: () => {
+      toast.success("Ocorrência atualizada com sucesso");
+      setOpen(false);
+      setEditingId(null);
+      reset();
+      refetch();
     },
     onError: (error) => {
       toast.error(`Erro: ${error.message}`);
@@ -62,6 +77,7 @@ export default function Ocorrencias() {
     reset,
     formState: { errors },
     watch,
+    setValue,
   } = useForm<CreateOcorrenciaInput>({
     resolver: zodResolver(createOcorrenciaSchema),
     defaultValues: {
@@ -71,7 +87,33 @@ export default function Ocorrencias() {
   });
 
   const onSubmit = (data: CreateOcorrenciaInput) => {
-    createMutation.mutate(data);
+    if (editingId) {
+      updateMutation.mutate({
+        id: editingId,
+        ...data,
+      });
+    } else {
+      createMutation.mutate(data);
+    }
+  };
+
+  const handleEdit = (occ: any) => {
+    setEditingId(occ.id);
+    setValue("condominioId", occ.condominioId);
+    setValue("titulo", occ.titulo);
+    setValue("descricao", occ.descricao || "");
+    setValue("tipo", occ.tipo || "outro");
+    setValue("urgencia", occ.urgencia || "media");
+    setOpen(true);
+  };
+
+  const handleNewOcorrencia = () => {
+    setEditingId(null);
+    reset({
+      urgencia: "media",
+      tipo: "outro",
+    });
+    setOpen(true);
   };
 
   const getUrgencyColor = (urgency: string | null) => {
@@ -130,16 +172,18 @@ export default function Ocorrencias() {
           </Button>
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-              <Button>
+              <Button onClick={handleNewOcorrencia} style={{backgroundColor: '#d91cf2'}}>
                 <Plus className="mr-2 h-4 w-4" />
                 Nova Ocorrencia
               </Button>
             </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Criar Nova Ocorrência</DialogTitle>
+              <DialogTitle>
+                {editingId ? "Editar Ocorrência" : "Criar Nova Ocorrência"}
+              </DialogTitle>
               <DialogDescription>
-                Registre um novo problema ou incidente
+                {editingId ? "Altere os dados da ocorrência" : "Registre um novo problema ou incidente"}
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -212,11 +256,14 @@ export default function Ocorrencias() {
               </div>
 
               <div className="flex gap-2 justify-end pt-4">
-                <Button variant="outline" onClick={() => setOpen(false)}>
+                <Button variant="outline" onClick={() => {
+                  setOpen(false);
+                  setEditingId(null);
+                }}>
                   Cancelar
                 </Button>
-                <Button type="submit" disabled={createMutation.isPending}>
-                  {createMutation.isPending ? "Criando..." : "Criar"}
+                <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
+                  {editingId ? (updateMutation.isPending ? "Guardando..." : "Guardar alterações") : (createMutation.isPending ? "Criando..." : "Criar")}
                 </Button>
               </div>
             </form>
@@ -273,6 +320,14 @@ export default function Ocorrencias() {
                     <Badge className={`text-xs ${getUrgencyColor(occ.urgencia)}`}>
                       {occ.urgencia || "media"}
                     </Badge>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleEdit(occ)}
+                      className="ml-2"
+                    >
+                      <Edit2 className="h-4 w-4" />
+                    </Button>
                   </div>
                 </div>
               ))}
