@@ -171,7 +171,6 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast as sonnerToast } from "sonner";
-// import { AIChatBox, type Message } from "@/components/AIChatBox"; // REMOVIDO: Modo manual puro
 
 export default function ComponentsShowcase() {
   const { theme, toggleTheme } = useTheme();
@@ -205,8 +204,6 @@ export default function ComponentsShowcase() {
       handleDialogSubmit();
     }
   };
-
-  // REMOVIDO: handleChatSend - Modo manual puro
 
   return (
     <div className="min-h-screen bg-background text-foreground">

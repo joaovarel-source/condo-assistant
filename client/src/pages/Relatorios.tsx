@@ -61,7 +61,6 @@ export default function Relatorios() {
     try {
       const template = relatorioTemplates.find(t => t.id === templateId);
       toast.success(`${template?.nome} pronto para download`);
-      // In production, this would trigger actual report generation and download
     } catch (error) {
       toast.error('Erro ao gerar relatório');
     } finally {

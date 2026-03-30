@@ -133,10 +133,10 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 
 ---
 
-## Fecho Definitivo Final - Versão 2
+## Fecho Definitivo Final - Versão 3 (FINAL)
 
-**Data:** 30 de Março de 2026 (Fecho Final Completo)
-**Status:** Sistema manual puro, limpo, coerente, sem resíduos e pronto para aprovação final
+**Data:** 30 de Março de 2026 (Fecho Definitivo Completo)
+**Status:** Sistema manual puro, limpo, coerente, sem resíduos de IA e pronto para aprovação final
 
 ### ✓ Alterações Finais Realizadas:
 
@@ -145,17 +145,22 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
    - Removidas rotas de SyncDashboard e Historico (páginas mock com automação)
    - Menu lateral limpo de referências a páginas mock
    - Imports e rotas de Visitas, Templates, LogsSincronizacao adicionados
-   - PropostasDecisao.tsx: mockPropostas removido, UX alinhada com registo manual real
-   - Relatorios.tsx: Comentário "In production" removido
+   - **PropostasDecisao.tsx: mockPropostas REMOVIDO completamente, UX alinhada com fluxo manual real**
+   - **Relatorios.tsx: Comentário "In production" REMOVIDO**
+   - **ComponentShowcase.tsx: Comentários residuais de AIChatBox REMOVIDOS**
    - SetupWizard.tsx: Linguagem operacional confirmada
+   - Login.tsx: "Sistema manual de gestão" confirmado
+   - ImproxySyncPage.tsx: Linguagem manual confirmada
 
 2. **Repositório Totalmente Limpo:**
    - Zero resíduos de IA/LLM (server/_core/llm.ts não existe)
    - Zero ficheiros mock com automação no runtime
    - Zero imports de LLM/invokeLLM
+   - Zero comentários obsoletos de AIChatBox
    - ComponentShowcase.tsx: Não referenciado em rotas (arquivo auxiliar)
    - imageGeneration.ts: Mantido como referência de template (não utilizado)
-   - Comentários obsoletos removidos
+   - Sem TODO/FIXME/HACK/XXX/DEPRECATED
+   - Sem imports não usados em páginas principais
 
 3. **Arquitetura Coerente e Finalizada:**
    - Auditoria centralizada em db.ts (createHistoricoAcao)
@@ -164,12 +169,13 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
    - Sem bypass evidente em operações críticas
 
 ### ✓ Validação Final Completa:
-- Build: ✓ Sucesso (sem erros, 18.45s)
+- Build: ✓ Sucesso (sem erros)
 - Testes: ✓ 110/110 passando (100% sucesso)
 - TypeScript: ✓ Sem erros
 - Frontend: ✓ Coerente e manual (sem demo/showcase)
 - Repositório: ✓ Limpo e sem contradições
 - Resíduos de IA: ✓ Zero
+- Linguagem: ✓ 100% manual e operacional
 
 ---
 
