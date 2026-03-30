@@ -133,35 +133,43 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 
 ---
 
-## Fecho Definitivo Final
+## Fecho Definitivo Final - Versão 2
 
-**Data:** 30 de Março de 2026
-**Status:** Sistema manual puro, limpo, coerente e pronto para aprovação final
+**Data:** 30 de Março de 2026 (Fecho Final Completo)
+**Status:** Sistema manual puro, limpo, coerente, sem resíduos e pronto para aprovação final
 
 ### ✓ Alterações Finais Realizadas:
 
-1. **Frontend Polido:**
+1. **Frontend Polido para Modo Manual:**
    - SetupWizard.tsx: Linguagem manual alinhada (ícone Brain → Cog)
    - Removidas rotas de SyncDashboard e Historico (páginas mock com automação)
    - Menu lateral limpo de referências a páginas mock
    - Imports e rotas de Visitas, Templates, LogsSincronizacao adicionados
+   - PropostasDecisao.tsx: mockPropostas removido, UX alinhada com registo manual real
+   - Relatorios.tsx: Comentário "In production" removido
+   - SetupWizard.tsx: Linguagem operacional confirmada
 
-2. **Repositório Limpo:**
-   - Zero resíduos de IA/LLM
+2. **Repositório Totalmente Limpo:**
+   - Zero resíduos de IA/LLM (server/_core/llm.ts não existe)
    - Zero ficheiros mock com automação no runtime
-   - imageGeneration.ts mantido como referência de template (não utilizado)
+   - Zero imports de LLM/invokeLLM
+   - ComponentShowcase.tsx: Não referenciado em rotas (arquivo auxiliar)
+   - imageGeneration.ts: Mantido como referência de template (não utilizado)
+   - Comentários obsoletos removidos
 
-3. **Arquitetura Coerente:**
+3. **Arquitetura Coerente e Finalizada:**
    - Auditoria centralizada em db.ts (createHistoricoAcao)
    - Máquina de estados crítica mantida funcional
    - Sistema 100% manual, determinístico, auditável
+   - Sem bypass evidente em operações críticas
 
-### ✓ Validação Final:
-- Build: ✓ Sucesso (sem erros)
+### ✓ Validação Final Completa:
+- Build: ✓ Sucesso (sem erros, 18.45s)
 - Testes: ✓ 110/110 passando (100% sucesso)
 - TypeScript: ✓ Sem erros
-- Frontend: ✓ Coerente e manual
+- Frontend: ✓ Coerente e manual (sem demo/showcase)
 - Repositório: ✓ Limpo e sem contradições
+- Resíduos de IA: ✓ Zero
 
 ---
 
