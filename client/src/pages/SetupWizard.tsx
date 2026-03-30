@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { CheckCircle2, Mail, Database, Settings, ArrowRight, AlertCircle, FileText, Brain } from "lucide-react";
+import { CheckCircle2, Mail, Database, Settings, ArrowRight, AlertCircle, FileText, Cog } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 
@@ -81,11 +81,11 @@ export default function SetupWizard() {
               </div>
 
               <div className="flex items-start gap-4 p-4 border rounded-lg">
-                <Brain className="h-6 w-6 text-purple-600 mt-1 flex-shrink-0" />
+                <Cog className="h-6 w-6 text-purple-600 mt-1 flex-shrink-0" />
                 <div>
                   <h3 className="font-semibold">Gestão Manual</h3>
                   <p className="text-sm text-muted-foreground">
-                    Registe e gerencie comunicações e ocorrências
+                    Registe e gerencie comunicações e ocorrências manualmente
                   </p>
                 </div>
               </div>
@@ -255,7 +255,7 @@ export default function SetupWizard() {
 
             <div className="bg-accent/50 p-4 rounded-lg space-y-2 text-sm text-left">
               <p>
-                <strong>Comunicações:</strong> Importe e-mails e documentos para preparação de análise
+                <strong>Comunicações:</strong> Importe e-mails e documentos para registo manual
               </p>
               <p>
                 <strong>Improxy:</strong> {improxyEmail ? "Dados importados com sucesso" : "Configure mais tarde nas definições"}

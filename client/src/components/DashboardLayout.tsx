@@ -41,7 +41,6 @@ const menuItems = [
   { icon: AlertTriangle, label: "Reembolsos", path: "/sinistros-reembolsos" },
   { icon: Key, label: "Chaves", path: "/chaves" },
   { icon: FileInput, label: "Entrada de Dados", path: "/entrada-dados" },
-  { icon: History, label: "Histórico", path: "/historico" },
   { icon: MessageSquare, label: "Comunicações", path: "/comunicacoes" },
   { icon: AlertCircle, label: "Ocorrências", path: "/ocorrencias" },
   { icon: Lightbulb, label: "Propostas", path: "/propostas-decisao" },

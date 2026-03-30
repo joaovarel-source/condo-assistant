@@ -3,7 +3,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import DashboardLayout from "./components/DashboardLayout";
 import NotFound from "@/pages/NotFound";
 import Login from "@/pages/Login";
-import SyncDashboard from "@/pages/SyncDashboard";
+// import SyncDashboard from "@/pages/SyncDashboard"; // Removido - página mock com automação
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -17,7 +17,7 @@ import EditorComunicacoes from "@/pages/EditorComunicacoes";
 import SetupWizard from "@/pages/SetupWizard";
 import Relatorios from "./pages/Relatorios";
 import EntradaDados from "./pages/EntradaDados";
-import Historico from "./pages/Historico";
+// import Historico from "./pages/Historico"; // Removido - página mock com dados de teste
 import Condominios from "./pages/Condominios";
 import Assembleias from "./pages/Assembleias";
 import Atas from "./pages/Atas";
@@ -29,6 +29,9 @@ import Faturacao from "./pages/Faturacao";
 import Contratos from "./pages/Contratos";
 import SinistrosReembolsos from "./pages/SinistrosReembolsos";
 import Chaves from "./pages/Chaves";
+import Visitas from "./pages/Visitas";
+import Templates from "./pages/Templates";
+import LogsSincronizacao from "./pages/LogsSincronizacao";
 
 
 function Router() {
@@ -43,10 +46,10 @@ function Router() {
       <Route path={"/improxy-sync"} component={ImproxySyncPage} />
       <Route path={"/propostas-decisao"} component={PropostasDecisao} />
       <Route path={"/editor-comunicacoes"} component={EditorComunicacoes} />
-      <Route path={"/sync-dashboard"} component={SyncDashboard} />
+      {/* <Route path={"/sync-dashboard"} component={SyncDashboard} /> */}
 
       <Route path={"/entrada-dados"} component={EntradaDados} />
-      <Route path={"/historico"} component={Historico} />
+      {/* <Route path={"/historico"} component={Historico} /> */}
       <Route path={"/relatorios"} component={Relatorios} />
       <Route path={"/condominios"} component={Condominios} />
       <Route path={"/assembleias"} component={Assembleias} />
@@ -59,6 +62,9 @@ function Router() {
       <Route path={"/contratos"} component={Contratos} />
       <Route path={"/sinistros-reembolsos"} component={SinistrosReembolsos} />
       <Route path={"/chaves"} component={Chaves} />
+      <Route path={"/visitas"} component={Visitas} />
+      <Route path={"/templates"} component={Templates} />
+      <Route path={"/logs-sincronizacao"} component={LogsSincronizacao} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
