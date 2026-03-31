@@ -7,15 +7,41 @@ import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 
+// Normalizar dados do Improxy para formato esperado pelo frontend
+function normalizeCondominio(c: any) {
+  return {
+    id: c.id,
+    codigo: c.code ?? "",
+    nome: c.name ?? "Sem nome",
+    morada: c.address ?? "",
+    cidade: c.city ?? "",
+    nif: c.vatNumber ?? "",
+    numeroFracoes: c.numberOfUnits ?? 0,
+    ativo: true, // Improxy não tem campo ativo, assume sempre ativo
+    endereco: c.address ?? "",
+    contactoPrincipal: "",
+    emailCondominio: "",
+    improxyId: c.improxyId,
+  };
+}
+
 export default function Condominios() {
   const [searchTerm, setSearchTerm] = useState("");
   const [, navigate] = useLocation();
   const { data: condominios, isLoading } = trpc.condominios.list.useQuery();
 
-  const filteredCondominios = condominios?.filter((c: any) =>
-    c.nome.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    c.cidade?.toLowerCase().includes(searchTerm.toLowerCase())
-  ) || [];
+  // Normalizar dados e filtrar com proteção contra undefined
+  const filteredCondominios = (condominios ?? [])
+    .map(normalizeCondominio)
+    .filter((c) => {
+      const searchLower = searchTerm.toLowerCase();
+      return (
+        (c.nome ?? "").toLowerCase().includes(searchLower) ||
+        (c.cidade ?? "").toLowerCase().includes(searchLower) ||
+        (c.codigo ?? "").toString().toLowerCase().includes(searchLower) ||
+        (c.morada ?? "").toLowerCase().includes(searchLower)
+      );
+    });
 
   return (
     <div className="space-y-6">
@@ -27,7 +53,7 @@ export default function Condominios() {
             Gestão centralizada de condomínios
           </p>
         </div>
-        <Button>
+        <Button disabled>
           <Building2 className="h-4 w-4 mr-2" />
           Novo Condomínio
         </Button>
@@ -39,7 +65,7 @@ export default function Condominios() {
           <div className="flex items-center gap-2">
             <Search className="h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Pesquisar por nome ou cidade..."
+              placeholder="Pesquisar por nome, código, cidade ou morada..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="flex-1"
@@ -58,17 +84,26 @@ export default function Condominios() {
       ) : filteredCondominios.length === 0 ? (
         <Card>
           <CardContent className="pt-6">
-            <p className="text-muted-foreground text-center">Nenhum condomínio encontrado</p>
+            <p className="text-muted-foreground text-center">
+              {condominios?.length === 0 ? "Nenhum condomínio importado do Improxy" : "Nenhum condomínio encontrado"}
+            </p>
           </CardContent>
         </Card>
       ) : (
         <div className="grid gap-4">
-          {filteredCondominios.map((condominio: any) => (
+          {filteredCondominios.map((condominio) => (
             <Card key={condominio.id} className="hover:shadow-lg transition-shadow cursor-pointer">
               <CardHeader>
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <CardTitle className="text-lg">{condominio.nome}</CardTitle>
+                    <div className="flex items-center gap-2">
+                      <CardTitle className="text-lg">{condominio.nome}</CardTitle>
+                      {condominio.codigo && (
+                        <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
+                          Código: {condominio.codigo}
+                        </span>
+                      )}
+                    </div>
                     <CardDescription className="mt-1">
                       {condominio.cidade && `${condominio.cidade} • `}
                       {condominio.numeroFracoes ? `${condominio.numeroFracoes} frações` : "Sem frações registadas"}
@@ -88,19 +123,14 @@ export default function Condominios() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-2">
-                {condominio.endereco && (
+                {condominio.morada && (
                   <p className="text-sm text-muted-foreground">
-                    <strong>Endereço:</strong> {condominio.endereco}
+                    <strong>Morada:</strong> {condominio.morada}
                   </p>
                 )}
-                {condominio.contactoPrincipal && (
+                {condominio.nif && (
                   <p className="text-sm text-muted-foreground">
-                    <strong>Contacto:</strong> {condominio.contactoPrincipal}
-                  </p>
-                )}
-                {condominio.emailCondominio && (
-                  <p className="text-sm text-muted-foreground">
-                    <strong>Email:</strong> {condominio.emailCondominio}
+                    <strong>NIF:</strong> {condominio.nif}
                   </p>
                 )}
                 <div className="flex gap-2 pt-2">
@@ -135,6 +165,7 @@ export default function Condominios() {
           <CardContent className="pt-6">
             <p className="text-sm text-muted-foreground">
               Total: <strong>{filteredCondominios.length}</strong> condomínios
+              {searchTerm && ` (filtrados de ${condominios?.length ?? 0})`}
             </p>
           </CardContent>
         </Card>
