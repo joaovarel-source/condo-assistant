@@ -1,18 +1,17 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   FileText,
   Download,
-  Calendar,
-  BarChart3,
-  TrendingUp,
   AlertCircle,
+  TrendingUp,
+  Loader2,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { trpc } from "@/lib/trpc";
 
 interface RelatorioTemplate {
   id: string;
@@ -51,6 +50,9 @@ export default function Relatorios() {
   const [selectedPeriodo, setSelectedPeriodo] = useState('mes-atual');
   const [isGenerating, setIsGenerating] = useState(false);
 
+  // Carregar condomínios reais da base de dados
+  const { data: condominios, isLoading: isLoadingCondominios } = trpc.condominios.list.useQuery();
+
   const handleGenerateReport = async (templateId: string) => {
     if (!selectedCondominioId) {
       toast.error('Selecione um condomínio');
@@ -60,7 +62,15 @@ export default function Relatorios() {
     setIsGenerating(true);
     try {
       const template = relatorioTemplates.find(t => t.id === templateId);
-      toast.success(`${template?.nome} pronto para download`);
+      const condominio = condominios?.find(c => c.id === parseInt(selectedCondominioId));
+      
+      if (!condominio) {
+        toast.error('Condomínio não encontrado');
+        return;
+      }
+
+      // Simular geração de relatório
+      toast.success(`${template?.nome} para ${condominio.nome} pronto para download`);
     } catch (error) {
       toast.error('Erro ao gerar relatório');
     } finally {
@@ -100,18 +110,39 @@ export default function Relatorios() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="text-sm font-medium mb-2 block">
-                Condomínio
+                Condomínio *
               </label>
-              <select
-                value={selectedCondominioId}
-                onChange={(e) => setSelectedCondominioId(e.target.value)}
-                className="w-full px-3 py-2 border rounded-lg bg-background"
-              >
-                <option value="">Selecione um condomínio</option>
-                <option value="1">Condomínio A</option>
-                <option value="2">Condomínio B</option>
-                <option value="3">Condomínio C</option>
-              </select>
+              {isLoadingCondominios ? (
+                <div className="w-full px-3 py-2 border rounded-lg bg-background text-muted-foreground flex items-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Carregando condomínios...
+                </div>
+              ) : (
+                <select
+                  value={selectedCondominioId}
+                  onChange={(e) => setSelectedCondominioId(e.target.value)}
+                  className="w-full px-3 py-2 border rounded-lg bg-background"
+                >
+                  <option value="">Selecione um condomínio</option>
+                  {condominios && condominios.length > 0 ? (
+                    condominios.map((condominio) => (
+                      <option key={condominio.id} value={condominio.id.toString()}>
+                        {condominio.nome}
+                        {condominio.cidade ? ` (${condominio.cidade})` : ''}
+                      </option>
+                    ))
+                  ) : (
+                    <option value="" disabled>
+                      Nenhum condomínio disponível
+                    </option>
+                  )}
+                </select>
+              )}
+              {condominios && condominios.length === 0 && !isLoadingCondominios && (
+                <p className="text-xs text-amber-600 mt-1">
+                  Nenhum condomínio registado. Adicione condomínios na secção de Condomínios.
+                </p>
+              )}
             </div>
 
             <div>
@@ -162,12 +193,21 @@ export default function Relatorios() {
 
                 <Button
                   onClick={() => handleGenerateReport(template.id)}
-                  disabled={!selectedCondominioId || isGenerating}
+                  disabled={!selectedCondominioId || isGenerating || isLoadingCondominios}
                   className="w-full"
                   size="sm"
                 >
-                  <Download className="h-4 w-4 mr-2" />
-                  Gerar {template.formato.toUpperCase()}
+                  {isGenerating ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Gerando...
+                    </>
+                  ) : (
+                    <>
+                      <Download className="h-4 w-4 mr-2" />
+                      Gerar {template.formato.toUpperCase()}
+                    </>
+                  )}
                 </Button>
               </CardContent>
             </Card>
@@ -182,6 +222,17 @@ export default function Relatorios() {
           Os relatórios são gerados com base nos dados registados no sistema para o período e condomínio selecionados.
         </AlertDescription>
       </Alert>
+
+      {/* Aviso se não há condomínios */}
+      {condominios && condominios.length === 0 && !isLoadingCondominios && (
+        <Alert className="border-amber-200 bg-amber-50">
+          <AlertCircle className="h-4 w-4 text-amber-600" />
+          <AlertDescription className="text-amber-800">
+            Para gerar relatórios, é necessário ter pelo menos um condomínio registado. 
+            Aceda à secção de <strong>Condomínios</strong> para adicionar um novo condomínio.
+          </AlertDescription>
+        </Alert>
+      )}
     </div>
   );
 }
