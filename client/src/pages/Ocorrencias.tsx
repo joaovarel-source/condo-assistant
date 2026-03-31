@@ -28,6 +28,16 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { trpc } from "@/lib/trpc";
 
+// Normalizar dados do Improxy para formato esperado pelo frontend
+function normalizeCondominio(c: any) {
+  return {
+    id: c.id,
+    codigo: c.code ?? "",
+    nome: c.name ?? "Sem nome",
+    morada: c.address ?? "",
+    cidade: c.city ?? "",
+  };
+}
 
 const createOcorrenciaSchema = z.object({
   condominioId: z.number(),
@@ -227,11 +237,13 @@ export default function Ocorrencias() {
                     className="w-full px-3 py-2 border rounded-md break-words"
                   >
                     <option value="">Selecione um condomínio</option>
-                    {condominios?.map(c => (
-                      <option key={c.id} value={c.id}>
-                        {c.nome}
-                      </option>
-                    ))}
+                    {(condominios ?? [])
+                      .map(normalizeCondominio)
+                      .map(c => (
+                        <option key={c.id} value={c.id}>
+                          {c.codigo ? `${c.codigo} - ${c.nome}` : c.nome}
+                        </option>
+                      ))}
                   </select>
                   {errors.condominioId && (
                     <p className="text-xs text-red-500 mt-1">{errors.condominioId.message}</p>
