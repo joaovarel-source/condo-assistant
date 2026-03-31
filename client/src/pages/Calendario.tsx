@@ -31,7 +31,7 @@ type ViewType = "month" | "week";
 export default function Calendario() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewType, setViewType] = useState<ViewType>("month");
-  const [filterTipo, setFilterTipo] = useState<string>("");
+  const [filterTipo, setFilterTipo] = useState<string>("todos");
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
 
   // Calcular intervalo de datas para query
@@ -50,7 +50,7 @@ export default function Calendario() {
   // Filtrar eventos
   const filteredEvents = useMemo(() => {
     return (events || []).filter((e: any) => {
-      if (filterTipo && e.tipo !== filterTipo) return false;
+      if (filterTipo && filterTipo !== "todos" && e.tipo !== filterTipo) return false;
       return true;
     });
   }, [events, filterTipo]);
@@ -160,7 +160,7 @@ export default function Calendario() {
             <SelectValue placeholder="Filtrar por tipo" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">Todos os tipos</SelectItem>
+            <SelectItem value="todos">Todos os tipos</SelectItem>
             <SelectItem value="ocorrencia">Ocorrências</SelectItem>
             <SelectItem value="assembleia">Assembleias</SelectItem>
             <SelectItem value="inspecao">Inspeções</SelectItem>
