@@ -17,6 +17,7 @@ import SetupWizard from "@/pages/SetupWizard";
 import Relatorios from "./pages/Relatorios";
 import EntradaDados from "./pages/EntradaDados";
 import Condominios from "./pages/Condominios";
+import CondominioDetalhe from "./pages/CondominioDetalhe";
 import Assembleias from "./pages/Assembleias";
 import Atas from "./pages/Atas";
 import Judicial from "./pages/Judicial";
@@ -46,6 +47,7 @@ function Router() {
       <Route path={"/entrada-dados"} component={EntradaDados} />
       <Route path={"/relatorios"} component={Relatorios} />
       <Route path={"/condominios"} component={Condominios} />
+      <Route path={"/condominio/:id"} component={CondominioDetalhe} />
       <Route path={"/assembleias"} component={Assembleias} />
       <Route path={"/atas"} component={Atas} />
       <Route path={"/judicial"} component={Judicial} />

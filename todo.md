@@ -230,3 +230,42 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - ✓ Condomínios - criar, listar, editar, detalhe
 - ✓ Assembleias - criar, listar, editar, detalhe
 - ✓ Atas - criar, listar, editar, detalhe
+
+
+---
+
+## Correções de Usabilidade Real (Nova Iteração)
+
+### Fase 1: Formulários e Campos Longos
+- [ ] Corrigir modal de editar ocorrência (quebra de linha, textarea)
+- [ ] Garantir campos de descrição com ajuste de altura
+- [ ] Impedir overflow horizontal em selects/inputs
+- [ ] Garantir responsividade visual sem cortar texto
+
+### Fase 2: Módulo de Ocorrências
+- [ ] Adicionar estadoExecucao ao schema (pendente, em_curso, finalizada)
+- [ ] Adicionar prazoConclusao (data) ao schema
+- [ ] Adicionar dataConclusaoReal (opcional) ao schema
+- [ ] Adicionar observacoesExecucao ao schema
+- [ ] Criar procedures tRPC para editar estes campos
+- [ ] Mostrar campos na listagem e detalhe
+- [ ] Permitir filtrar por estadoExecucao
+- [ ] Manter coerência com estadoAnalise
+
+### Fase 3: Edição de Condomínios
+- [ ] Corrigir botão "Editar" na listagem
+- [ ] Implementar edição dentro da ficha do condomínio
+- [ ] Garantir persistência real na base de dados
+- [ ] Permitir editar: nome, morada, frações, NIF, administrador, contactos, observações, estado
+
+### Fase 4: Detalhe do Condomínio
+- [ ] Organizar secções: dados gerais, administração, frações, contactos
+- [ ] Adicionar secções: ocorrências, obras, inspeções, contratos, faturação, sinistros, judicial
+- [ ] Transformar em centro operacional real
+
+### Fase 5: Validação Final
+- [ ] Build sem erros
+- [ ] Formulários não rebentam com texto longo
+- [ ] Ocorrências têm estadoExecucao + prazo + conclusão
+- [ ] Editar condomínio funciona
+- [ ] Ficha de condomínio editável

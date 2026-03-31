@@ -1,0 +1,9 @@
+{
+  "query": "ALTER TABLE `condominios` ADD `nif` varchar(20);\nALTER TABLE `condominios` ADD `administracaoInterna` boolean DEFAULT false;\nALTER TABLE `condominios` ADD `estado` enum('ativo','inativo','suspenso') DEFAULT 'ativo';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway04.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3R6hSf7vdZesPw7.root --database hyrDzn5jrkFVNbmxrurzL7 --execute ALTER TABLE `condominios` ADD `nif` varchar(20);\nALTER TABLE `condominios` ADD `administracaoInterna` boolean DEFAULT false;\nALTER TABLE `condominios` ADD `estado` enum('ativo','inativo','suspenso') DEFAULT 'ativo';",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 2649
+}

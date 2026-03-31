@@ -1,13 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Building2, Search } from "lucide-react";
+import { Building2, Search, Edit2, Eye } from "lucide-react";
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 
 export default function Condominios() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [, navigate] = useLocation();
   const { data: condominios, isLoading } = trpc.condominios.list.useQuery();
 
   const filteredCondominios = condominios?.filter((c: any) =>
@@ -102,10 +104,22 @@ export default function Condominios() {
                   </p>
                 )}
                 <div className="flex gap-2 pt-2">
-                  <Button variant="outline" size="sm" className="flex-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1"
+                    onClick={() => navigate(`/condominio/${condominio.id}`)}
+                  >
+                    <Eye className="h-3 w-3 mr-1" />
                     Ver Detalhe
                   </Button>
-                  <Button variant="outline" size="sm" className="flex-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1"
+                    onClick={() => navigate(`/condominio/${condominio.id}`)}
+                  >
+                    <Edit2 className="h-3 w-3 mr-1" />
                     Editar
                   </Button>
                 </div>
