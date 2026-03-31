@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { LayoutDashboard, LogOut, PanelLeft, MessageSquare, AlertCircle, Database, Lightbulb, PenTool, Activity, FileText, ClipboardPaste, FileInput, History, Building2, Users, FileCheck, Scale, AlertTriangle, Wrench, DollarSign, Briefcase, Key } from "lucide-react";
+import { LayoutDashboard, LogOut, PanelLeft, MessageSquare, AlertCircle, Database, Lightbulb, PenTool, Activity, FileText, ClipboardPaste, FileInput, History, Building2, Users, FileCheck, Scale, AlertTriangle, Wrench, DollarSign, Briefcase, Key, Calendar } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -51,6 +51,7 @@ const menuItems = [
   { icon: FileText, label: "Templates", path: "/templates" },
   { icon: FileText, label: "Visitas", path: "/visitas" },
   { icon: FileText, label: "Relatórios", path: "/relatorios" },
+  { icon: Calendar, label: "Calendário", path: "/calendario" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";

@@ -31,6 +31,7 @@ import Chaves from "./pages/Chaves";
 import Visitas from "./pages/Visitas";
 import Templates from "./pages/Templates";
 import LogsSincronizacao from "./pages/LogsSincronizacao";
+import Calendario from "./pages/Calendario";
 
 function Router() {
   return (
@@ -61,7 +62,7 @@ function Router() {
       <Route path={"/visitas"} component={Visitas} />
       <Route path={"/templates"} component={Templates} />
       <Route path={"/logs-sincronizacao"} component={LogsSincronizacao} />
-      <Route path={"/404"} component={NotFound} />
+      <Route path={"/calendario"} component={Calendario} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -40,6 +40,7 @@ import {
 } from "./db";
 import { ImproxyClient } from "./improxy-axios";
 import { z } from "zod";
+import { getCalendarEvents } from "./calendar-events";
 import { getDb } from "./db";
 import { estadoRouter } from "./routers/estado-router";
 import { estadoCriticasRouter } from "./routers/estado-criticas-router";
@@ -801,6 +802,16 @@ export const appRouter = router({
   sinistrosReembolsos: sinistrosReembolsosRouter,
   chaves: chavesRouter,
   visitas: visitasRouter,
+  calendario: router({
+    events: protectedProcedure
+      .input(z.object({
+        startDate: z.date(),
+        endDate: z.date(),
+      }))
+      .query(async ({ ctx, input }) => {
+        return await getCalendarEvents(ctx.user.id, input.startDate, input.endDate);
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;
