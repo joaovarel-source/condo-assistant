@@ -114,12 +114,13 @@ export async function getCondominiosByUserId(userId: number) {
   const db = await getDb();
   if (!db) return [];
 
-  // Ordenar por código (numérico), depois por nome como fallback
-  return await db.select().from(condominios).where(
-    and(eq(condominios.userId, userId), eq(condominios.ativo, true))
+  // Fonte oficial: improxyCondominios (dados do Improxy)
+  // Ordenar por code (código do Improxy) numericamente
+  return await db.select().from(improxyCondominios).where(
+    eq(improxyCondominios.userId, userId)
   ).orderBy(
-    sql`CAST(${condominios.codigo} AS UNSIGNED)`,
-    asc(condominios.nome)
+    sql`CAST(${improxyCondominios.code} AS UNSIGNED)`,
+    asc(improxyCondominios.name)
   );
 }
 
@@ -127,8 +128,9 @@ export async function getCondominioById(id: number, userId: number) {
   const db = await getDb();
   if (!db) return undefined;
 
-  const result = await db.select().from(condominios).where(
-    and(eq(condominios.id, id), eq(condominios.userId, userId))
+  // Fonte oficial: improxyCondominios
+  const result = await db.select().from(improxyCondominios).where(
+    and(eq(improxyCondominios.id, id), eq(improxyCondominios.userId, userId))
   ).limit(1);
 
   return result.length > 0 ? result[0] : undefined;

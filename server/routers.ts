@@ -119,84 +119,8 @@ export const appRouter = router({
         return await getCondominioById(input.id, ctx.user.id);
       }),
 
-    create: protectedProcedure
-      .input(z.object({
-        nome: z.string().min(1),
-        nif: z.string().optional(),
-        endereco: z.string().optional(),
-        cidade: z.string().optional(),
-        codigoPostal: z.string().optional(),
-        contactoPrincipal: z.string().optional(),
-        emailCondominio: z.string().email().optional(),
-        telefonePrincipal: z.string().optional(),
-        numeroFracoes: z.number().optional(),
-        administracaoInterna: z.boolean().optional(),
-        estado: z.enum(["ativo", "inativo", "suspenso"]).optional(),
-      }))
-      .mutation(async ({ ctx, input }) => {
-        const result = await createCondominio({
-          userId: ctx.user.id,
-          ...input,
-        });
-
-        await createHistoricoAcao({
-          userId: ctx.user.id,
-          acao: "criar_condominio",
-          descricao: `Criado condomínio: ${input.nome}`,
-          tipoEntidade: "condominio",
-          dadosDepois: input,
-        });
-
-        return result;
-      }),
-
-    update: protectedProcedure
-      .input(z.object({
-        id: z.number(),
-        nome: z.string().optional(),
-        nif: z.string().optional(),
-        endereco: z.string().optional(),
-        cidade: z.string().optional(),
-        codigoPostal: z.string().optional(),
-        contactoPrincipal: z.string().optional(),
-        emailCondominio: z.string().email().optional(),
-        telefonePrincipal: z.string().optional(),
-        numeroFracoes: z.number().optional(),
-        administracaoInterna: z.boolean().optional(),
-        estado: z.enum(["ativo", "inativo", "suspenso"]).optional(),
-        notas: z.string().optional(),
-      }))
-      .mutation(async ({ ctx, input }) => {
-        const { id, ...updateData } = input;
-        const db = await getDb();
-        if (!db) throw new Error("Database connection failed");
-        const { condominios } = await import("../drizzle/schema");
-        
-        const existing = await getCondominioById(id, ctx.user.id);
-        if (!existing) {
-          throw new Error("Condomínio não encontrado");
-        }
-
-        await db
-          .update(condominios)
-          .set({
-            ...updateData,
-            updatedAt: new Date(),
-          })
-          .where(eq(condominios.id, id))
-          .execute();
-
-        await createHistoricoAcao({
-          userId: ctx.user.id,
-          acao: "atualizar_condominio",
-          descricao: `Atualizado condomínio: ${existing.nome}`,
-          tipoEntidade: "condominio",
-          dadosAntes: existing,
-          dadosDepois: updateData,
-        });
-
-        return await getCondominioById(id, ctx.user.id);
-      }),
+    // Condomínios são geridos apenas via Integração Improxy
+    // Criação e edição manual não são permitidas
   }),
 
   // ============================================
