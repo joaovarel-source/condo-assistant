@@ -1,4 +1,4 @@
-import { eq, and, desc, asc } from "drizzle-orm";
+import { eq, and, desc, asc, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   InsertUser, 
@@ -114,9 +114,13 @@ export async function getCondominiosByUserId(userId: number) {
   const db = await getDb();
   if (!db) return [];
 
+  // Ordenar por código (numérico), depois por nome como fallback
   return await db.select().from(condominios).where(
     and(eq(condominios.userId, userId), eq(condominios.ativo, true))
-  ).orderBy(asc(condominios.nome));
+  ).orderBy(
+    sql`CAST(${condominios.codigo} AS UNSIGNED)`,
+    asc(condominios.nome)
+  );
 }
 
 export async function getCondominioById(id: number, userId: number) {
@@ -132,7 +136,10 @@ export async function getCondominioById(id: number, userId: number) {
 
 export async function createCondominio(data: {
   userId: number;
+  codigo?: string;
   nome: string;
+  nif?: string;
+  morada?: string;
   endereco?: string;
   cidade?: string;
   codigoPostal?: string;
@@ -140,6 +147,15 @@ export async function createCondominio(data: {
   emailCondominio?: string;
   telefonePrincipal?: string;
   numeroFracoes?: number;
+  zonas?: number;
+  seguroColetivo?: boolean;
+  iban?: string;
+  gestor?: string;
+  inicioExercicio?: Date;
+  fimExercicio?: Date;
+  administracaoInterna?: boolean;
+  estado?: "ativo" | "inativo" | "suspenso";
+  notas?: string;
 }) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
