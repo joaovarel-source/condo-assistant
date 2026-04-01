@@ -262,6 +262,15 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [x] Melhorar tratamento de erros
 - [x] Testar fluxo completo de criação
 
+### Fase 2.6: Correção de Erro Real de Insert em Assembleias
+- [x] Diagnosticar erro real (migration 0014 não aplicada na BD)
+- [x] Aplicar migration 0014 na base de dados TiDB
+- [x] Validar schema Drizzle vs estrutura real da BD
+- [x] Criar testes de create de Assembleias (2 testes passando)
+- [x] Testar insert com todos os campos operacionais
+- [x] Validar gravação em BD com sucesso
+- [x] Confirmar fluxo completo: frontend → backend → BD → listagem
+
 ### Fase 3: Edição de Condomínios
 - [x] Corrigir botão "Editar" na listagem
 - [x] Implementar edição dentro da ficha do condomínio
@@ -279,3 +288,6 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [x] Ocorrências têm estadoExecucao + prazo + conclusão
 - [x] Editar condomínio funciona
 - [x] Ficha de condomínio editável
+- [x] Assembleias: create com todos os campos operacionais funciona
+- [x] Assembleias: insert grava corretamente na BD
+- [x] Assembleias: listagem mostra novos registos
