@@ -136,35 +136,8 @@ export async function getCondominioById(id: number, userId: number) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-export async function createCondominio(data: {
-  userId: number;
-  codigo?: string;
-  nome: string;
-  nif?: string;
-  morada?: string;
-  endereco?: string;
-  cidade?: string;
-  codigoPostal?: string;
-  contactoPrincipal?: string;
-  emailCondominio?: string;
-  telefonePrincipal?: string;
-  numeroFracoes?: number;
-  zonas?: number;
-  seguroColetivo?: boolean;
-  iban?: string;
-  gestor?: string;
-  inicioExercicio?: Date;
-  fimExercicio?: Date;
-  administracaoInterna?: boolean;
-  estado?: "ativo" | "inativo" | "suspenso";
-  notas?: string;
-}) {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
-
-  const result = await db.insert(condominios).values(data);
-  return result;
-}
+// Condomínios são geridos apenas via Improxy (tabela improxyCondominios)
+// Não usar createCondominio - condomínios são importados do Improxy
 
 // ============================================
 // Comunicações queries
@@ -587,6 +560,7 @@ export async function upsertImproxyCondominio(data: {
         endereco: data.address || undefined,
         cidade: data.city || undefined,
         codigoPostal: data.zipCode || undefined,
+        nif: data.vatNumber || undefined,
         notas: data.vatNumber ? `NIF: ${data.vatNumber}` : undefined,
       })
       .where(eq(condominios.id, localCondominioId));
@@ -594,10 +568,12 @@ export async function upsertImproxyCondominio(data: {
     // Create new local condominio
     const insertResult = await db.insert(condominios).values({
       userId: data.userId,
+      codigo: data.code || `IMPROXY-${data.improxyId}`,
       nome: data.name,
       endereco: data.address || undefined,
       cidade: data.city || undefined,
       codigoPostal: data.zipCode || undefined,
+      nif: data.vatNumber || undefined,
       notas: data.vatNumber ? `NIF: ${data.vatNumber}` : undefined,
       ativo: true,
     });

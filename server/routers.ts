@@ -8,7 +8,6 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import {
   getCondominiosByUserId,
   getCondominioById,
-  createCondominio,
   getComunicacoesByUserId,
   getComunicacoesByCondominio,
   createComunicacao,
@@ -467,13 +466,13 @@ export const appRouter = router({
         const data = await getCondominiosByUserId(ctx.user.id);
         return data.map(c => ({
           id: c.id,
-          nome: c.nome,
-          endereco: c.endereco || '',
-          cidade: c.cidade || '',
-          codigoPostal: c.codigoPostal || '',
-          email: c.emailCondominio || '',
-          telefone: c.telefonePrincipal || '',
-          fracoes: c.numeroFracoes || 0,
+          nome: c.name,
+          endereco: c.address || '',
+          cidade: c.city || '',
+          codigoPostal: c.zipCode || '',
+          email: '',
+          telefone: '',
+          fracoes: 0,
         }));
       }),
 

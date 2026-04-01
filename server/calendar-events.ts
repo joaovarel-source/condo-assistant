@@ -1,4 +1,5 @@
 import { getDb } from "./db";
+import { and, between, eq } from "drizzle-orm";
 
 export interface CalendarEvent {
   id: string;
@@ -21,15 +22,17 @@ export async function getCalendarEvents(
   const events: CalendarEvent[] = [];
 
   try {
-    const db = await getDb();
+    const db = await getDb() as any;
+    if (!db) return events;
 
     // Ocorrências
     try {
-      const ocorrenciasData = await db.execute(`
-        SELECT id, titulo, prazoConclusao, condominioId, estadoExecucao, descricao, urgencia
-        FROM ocorrencias
-        WHERE userId = ? AND prazoConclusao BETWEEN ? AND ?
-      `, [userId, startDate, endDate]);
+      const ocorrenciasData = await db.query.ocorrencias.findMany({
+        where: (occ: any) => and(
+          eq(occ.userId, userId),
+          between(occ.prazoConclusao, startDate, endDate)
+        ),
+      });
 
       if (Array.isArray(ocorrenciasData) && ocorrenciasData.length > 0) {
         for (const occ of ocorrenciasData) {
@@ -52,11 +55,12 @@ export async function getCalendarEvents(
 
     // Assembleias
     try {
-      const assembleiasData = await db.execute(`
-        SELECT id, titulo, dataAssembleia, condominioId, estado, descricao
-        FROM assembleias
-        WHERE userId = ? AND dataAssembleia BETWEEN ? AND ?
-      `, [userId, startDate, endDate]);
+      const assembleiasData = await db.query.assembleias.findMany({
+        where: (asm: any) => and(
+          eq(asm.userId, userId),
+          between(asm.dataAssembleia, startDate, endDate)
+        ),
+      });
 
       if (Array.isArray(assembleiasData) && assembleiasData.length > 0) {
         for (const asm of assembleiasData) {
@@ -78,11 +82,12 @@ export async function getCalendarEvents(
 
     // Tarefas
     try {
-      const tarefasData = await db.execute(`
-        SELECT id, titulo, dataPrazo, condominioId, estado, descricao
-        FROM tarefas
-        WHERE userId = ? AND dataPrazo BETWEEN ? AND ?
-      `, [userId, startDate, endDate]);
+      const tarefasData = await db.query.tarefas.findMany({
+        where: (tar: any) => and(
+          eq(tar.userId, userId),
+          between(tar.dataPrazo, startDate, endDate)
+        ),
+      });
 
       if (Array.isArray(tarefasData) && tarefasData.length > 0) {
         for (const tar of tarefasData) {

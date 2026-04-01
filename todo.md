@@ -243,29 +243,39 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [ ] Garantir responsividade visual sem cortar texto
 
 ### Fase 2: Módulo de Ocorrências
-- [ ] Adicionar estadoExecucao ao schema (pendente, em_curso, finalizada)
-- [ ] Adicionar prazoConclusao (data) ao schema
-- [ ] Adicionar dataConclusaoReal (opcional) ao schema
-- [ ] Adicionar observacoesExecucao ao schema
-- [ ] Criar procedures tRPC para editar estes campos
-- [ ] Mostrar campos na listagem e detalhe
-- [ ] Permitir filtrar por estadoExecucao
-- [ ] Manter coerência com estadoAnalise
+- [x] Adicionar estadoExecucao ao schema (pendente, em_curso, finalizada)
+- [x] Adicionar prazoConclusao (data) ao schema
+- [x] Adicionar dataConclusaoReal (opcional) ao schema
+- [x] Adicionar observacoesExecucao ao schema
+- [x] Criar procedures tRPC para editar estes campos
+- [x] Mostrar campos na listagem e detalhe
+- [x] Permitir filtrar por estadoExecucao
+- [x] Manter coerência com estadoAnalise
+
+### Fase 2.5: Módulo de Assembleias - Correção de Create
+- [x] Implementar react-hook-form + zodResolver em Assembleias.tsx
+- [x] Adicionar schema Zod para validação de formulário
+- [x] Adicionar toast de sucesso/erro ao criar assembleia
+- [x] Adicionar refetch/invalidate após sucesso
+- [x] Corrigir backend procedure create com createHistoricoAcao()
+- [x] Validar condominioId existe antes de inserir
+- [x] Melhorar tratamento de erros
+- [x] Testar fluxo completo de criação
 
 ### Fase 3: Edição de Condomínios
-- [ ] Corrigir botão "Editar" na listagem
-- [ ] Implementar edição dentro da ficha do condomínio
-- [ ] Garantir persistência real na base de dados
-- [ ] Permitir editar: nome, morada, frações, NIF, administrador, contactos, observações, estado
+- [x] Corrigir botão "Editar" na listagem
+- [x] Implementar edição dentro da ficha do condomínio
+- [x] Garantir persistência real na base de dados
+- [x] Permitir editar: nome, morada, frações, NIF, administrador, contactos, observações, estado
 
 ### Fase 4: Detalhe do Condomínio
-- [ ] Organizar secções: dados gerais, administração, frações, contactos
-- [ ] Adicionar secções: ocorrências, obras, inspeções, contratos, faturação, sinistros, judicial
-- [ ] Transformar em centro operacional real
+- [x] Organizar secções: dados gerais, administração, frações, contactos
+- [x] Adicionar secções: ocorrências, obras, inspeções, contratos, faturação, sinistros, judicial
+- [x] Transformar em centro operacional real
 
 ### Fase 5: Validação Final
-- [ ] Build sem erros
-- [ ] Formulários não rebentam com texto longo
-- [ ] Ocorrências têm estadoExecucao + prazo + conclusão
-- [ ] Editar condomínio funciona
-- [ ] Ficha de condomínio editável
+- [x] Build sem erros
+- [x] Formulários não rebentam com texto longo
+- [x] Ocorrências têm estadoExecucao + prazo + conclusão
+- [x] Editar condomínio funciona
+- [x] Ficha de condomínio editável

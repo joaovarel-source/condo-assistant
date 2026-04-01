@@ -1,12 +1,36 @@
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Users, Search, Calendar, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Users, Search, Calendar } from "lucide-react";
 import { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { toast } from "sonner";
+
+const assembleiaSchema = z.object({
+  condominioId: z.string().min(1, "Condomínio é obrigatório"),
+  tipoReuniao: z.string().optional(),
+  dataAssembleia: z.string().min(1, "Data é obrigatória"),
+  hora: z.string().optional(),
+  local: z.string().optional(),
+  ordemTrabalhos: z.string().optional(),
+  observacoes: z.string().optional(),
+  dataEntregaAta: z.string().optional(),
+  envioConvocatoria: z.string().optional(),
+  envioCartas: z.string().optional(),
+  linksAcesso: z.string().optional(),
+  atasEnviadasEmail: z.boolean().optional(),
+  atasEnviadasCarta: z.boolean().optional(),
+  notas: z.string().optional(),
+  presidiu: z.string().optional(),
+});
+
+type AssembleiaFormData = z.infer<typeof assembleiaSchema>;
 
 export default function Assembleias() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -14,11 +38,30 @@ export default function Assembleias() {
   const [selectedAssembleia, setSelectedAssembleia] = useState<any>(null);
   const [editingAssembleia, setEditingAssembleia] = useState<any>(null);
   
-  const { data: assembleias = [], isLoading } = trpc.assembleias.listar.useQuery();
+  const { data: assembleias = [], isLoading, refetch } = trpc.assembleias.listar.useQuery();
   const { data: condominios = [] } = trpc.condominios.list.useQuery();
   
-  const criarMutation = trpc.assembleias.criar.useMutation();
-  const atualizarMutation = trpc.assembleias.atualizar.useMutation();
+  const criarMutation = trpc.assembleias.criar.useMutation({
+    onSuccess: () => {
+      toast.success("Assembleia criada com sucesso");
+      setShowNewAssembleia(false);
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(`Erro ao criar assembleia: ${error.message}`);
+    },
+  });
+
+  const atualizarMutation = trpc.assembleias.atualizar.useMutation({
+    onSuccess: () => {
+      toast.success("Assembleia atualizada com sucesso");
+      setEditingAssembleia(null);
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(`Erro ao atualizar assembleia: ${error.message}`);
+    },
+  });
 
   const filteredAssembleias = useMemo(() => {
     return assembleias.filter((a: any) =>
@@ -27,60 +70,44 @@ export default function Assembleias() {
     );
   }, [assembleias, searchTerm]);
 
-  const calcularDias = (data: Date | null) => {
-    if (!data) return null;
-    const hoje = new Date();
-    return Math.ceil((new Date(data).getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24));
+  const handleCreateAssembleia = async (data: AssembleiaFormData) => {
+    await criarMutation.mutateAsync({
+      condominioId: parseInt(data.condominioId),
+      tipoReuniao: data.tipoReuniao,
+      dataAssembleia: new Date(data.dataAssembleia),
+      hora: data.hora,
+      local: data.local,
+      ordemTrabalhos: data.ordemTrabalhos,
+      observacoes: data.observacoes,
+      dataEntregaAta: data.dataEntregaAta ? new Date(data.dataEntregaAta) : undefined,
+      envioConvocatoria: data.envioConvocatoria,
+      envioCartas: data.envioCartas,
+      linksAcesso: data.linksAcesso,
+      atasEnviadasEmail: data.atasEnviadasEmail,
+      atasEnviadasCarta: data.atasEnviadasCarta,
+      notas: data.notas,
+      presidiu: data.presidiu,
+    });
   };
 
-  const handleCreateAssembleia = async (formData: any) => {
-    try {
-      await criarMutation.mutateAsync({
-        condominioId: parseInt(formData.condominioId),
-        tipoReuniao: formData.tipoReuniao,
-        dataAssembleia: new Date(formData.dataAssembleia),
-        hora: formData.hora,
-        local: formData.local,
-        ordemTrabalhos: formData.ordemTrabalhos,
-        observacoes: formData.observacoes,
-        dataEntregaAta: formData.dataEntregaAta ? new Date(formData.dataEntregaAta) : undefined,
-        envioConvocatoria: formData.envioConvocatoria,
-        envioCartas: formData.envioCartas,
-        linksAcesso: formData.linksAcesso,
-        atasEnviadasEmail: formData.atasEnviadasEmail === 'true',
-        atasEnviadasCarta: formData.atasEnviadasCarta === 'true',
-        notas: formData.notas,
-        presidiu: formData.presidiu,
-      });
-      setShowNewAssembleia(false);
-    } catch (error) {
-      console.error("Erro ao criar assembleia:", error);
-    }
-  };
-
-  const handleUpdateAssembleia = async (formData: any) => {
-    try {
-      await atualizarMutation.mutateAsync({
-        id: editingAssembleia.id,
-        tipoReuniao: formData.tipoReuniao,
-        dataAssembleia: formData.dataAssembleia ? new Date(formData.dataAssembleia) : undefined,
-        hora: formData.hora,
-        local: formData.local,
-        ordemTrabalhos: formData.ordemTrabalhos,
-        observacoes: formData.observacoes,
-        dataEntregaAta: formData.dataEntregaAta ? new Date(formData.dataEntregaAta) : undefined,
-        envioConvocatoria: formData.envioConvocatoria,
-        envioCartas: formData.envioCartas,
-        linksAcesso: formData.linksAcesso,
-        atasEnviadasEmail: formData.atasEnviadasEmail === 'true',
-        atasEnviadasCarta: formData.atasEnviadasCarta === 'true',
-        notas: formData.notas,
-        presidiu: formData.presidiu,
-      });
-      setEditingAssembleia(null);
-    } catch (error) {
-      console.error("Erro ao atualizar assembleia:", error);
-    }
+  const handleUpdateAssembleia = async (data: AssembleiaFormData) => {
+    await atualizarMutation.mutateAsync({
+      id: editingAssembleia.id,
+      tipoReuniao: data.tipoReuniao,
+      dataAssembleia: data.dataAssembleia ? new Date(data.dataAssembleia) : undefined,
+      hora: data.hora,
+      local: data.local,
+      ordemTrabalhos: data.ordemTrabalhos,
+      observacoes: data.observacoes,
+      dataEntregaAta: data.dataEntregaAta ? new Date(data.dataEntregaAta) : undefined,
+      envioConvocatoria: data.envioConvocatoria,
+      envioCartas: data.envioCartas,
+      linksAcesso: data.linksAcesso,
+      atasEnviadasEmail: data.atasEnviadasEmail,
+      atasEnviadasCarta: data.atasEnviadasCarta,
+      notas: data.notas,
+      presidiu: data.presidiu,
+    });
   };
 
   return (
@@ -105,7 +132,11 @@ export default function Assembleias() {
               <DialogTitle>Nova Assembleia</DialogTitle>
               <DialogDescription>Criar nova assembleia com campos operacionais</DialogDescription>
             </DialogHeader>
-            <AssembleiaForm condominios={condominios} onSubmit={handleCreateAssembleia} />
+            <AssembleiaForm 
+              condominios={condominios} 
+              onSubmit={handleCreateAssembleia}
+              isLoading={criarMutation.isPending}
+            />
           </DialogContent>
         </Dialog>
       </div>
@@ -218,6 +249,7 @@ export default function Assembleias() {
                           condominios={condominios} 
                           onSubmit={handleUpdateAssembleia}
                           initialData={editingAssembleia}
+                          isLoading={atualizarMutation.isPending}
                         />
                       )}
                     </DialogContent>
@@ -232,40 +264,52 @@ export default function Assembleias() {
   );
 }
 
-function AssembleiaForm({ condominios, onSubmit, initialData }: any) {
-  const [formData, setFormData] = useState(initialData || {
-    condominioId: '',
-    tipoReuniao: '',
-    dataAssembleia: '',
-    hora: '',
-    local: '',
-    ordemTrabalhos: '',
-    observacoes: '',
-    dataEntregaAta: '',
-    envioConvocatoria: '',
-    envioCartas: '',
-    linksAcesso: '',
-    atasEnviadasEmail: 'false',
-    atasEnviadasCarta: 'false',
-    notas: '',
-    presidiu: '',
+function AssembleiaForm({ condominios, onSubmit, initialData, isLoading }: any) {
+  const { register, handleSubmit, formState: { errors }, watch, setValue } = useForm<AssembleiaFormData>({
+    resolver: zodResolver(assembleiaSchema),
+    defaultValues: initialData ? {
+      condominioId: initialData.condominioId?.toString() || '',
+      tipoReuniao: initialData.tipoReuniao || '',
+      dataAssembleia: initialData.dataAssembleia ? new Date(initialData.dataAssembleia).toISOString().split('T')[0] : '',
+      hora: initialData.hora || '',
+      local: initialData.local || '',
+      ordemTrabalhos: initialData.ordemTrabalhos || '',
+      observacoes: initialData.observacoes || '',
+      dataEntregaAta: initialData.dataEntregaAta ? new Date(initialData.dataEntregaAta).toISOString().split('T')[0] : '',
+      envioConvocatoria: initialData.envioConvocatoria || '',
+      envioCartas: initialData.envioCartas || '',
+      linksAcesso: initialData.linksAcesso || '',
+      atasEnviadasEmail: initialData.atasEnviadasEmail || false,
+      atasEnviadasCarta: initialData.atasEnviadasCarta || false,
+      notas: initialData.notas || '',
+      presidiu: initialData.presidiu || '',
+    } : {
+      condominioId: '',
+      tipoReuniao: '',
+      dataAssembleia: '',
+      hora: '',
+      local: '',
+      ordemTrabalhos: '',
+      observacoes: '',
+      dataEntregaAta: '',
+      envioConvocatoria: '',
+      envioCartas: '',
+      linksAcesso: '',
+      atasEnviadasEmail: false,
+      atasEnviadasCarta: false,
+      notas: '',
+      presidiu: '',
+    },
   });
 
-  const handleChange = (field: string, value: any) => {
-    setFormData({ ...formData, [field]: value });
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSubmit(formData);
-  };
+  const condominioId = watch('condominioId');
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="text-sm font-medium">Condomínio</label>
-          <Select value={formData.condominioId} onValueChange={(v) => handleChange('condominioId', v)}>
+          <label className="text-sm font-medium">Condomínio *</label>
+          <Select value={condominioId} onValueChange={(v) => setValue('condominioId', v)}>
             <SelectTrigger>
               <SelectValue placeholder="Selecionar condomínio" />
             </SelectTrigger>
@@ -277,12 +321,12 @@ function AssembleiaForm({ condominios, onSubmit, initialData }: any) {
               ))}
             </SelectContent>
           </Select>
+          {errors.condominioId && <p className="text-red-500 text-xs mt-1">{errors.condominioId.message}</p>}
         </div>
         <div>
           <label className="text-sm font-medium">Tipo de Reunião</label>
           <Input
-            value={formData.tipoReuniao}
-            onChange={(e) => handleChange('tipoReuniao', e.target.value)}
+            {...register('tipoReuniao')}
             placeholder="Ex: Ordinária, Extraordinária"
           />
         </div>
@@ -290,20 +334,19 @@ function AssembleiaForm({ condominios, onSubmit, initialData }: any) {
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="text-sm font-medium">Data da Assembleia</label>
+          <label className="text-sm font-medium">Data da Assembleia *</label>
           <Input
             type="date"
-            value={formData.dataAssembleia}
-            onChange={(e) => handleChange('dataAssembleia', e.target.value)}
+            {...register('dataAssembleia')}
             required
           />
+          {errors.dataAssembleia && <p className="text-red-500 text-xs mt-1">{errors.dataAssembleia.message}</p>}
         </div>
         <div>
           <label className="text-sm font-medium">Hora</label>
           <Input
             type="time"
-            value={formData.hora}
-            onChange={(e) => handleChange('hora', e.target.value)}
+            {...register('hora')}
           />
         </div>
       </div>
@@ -311,8 +354,7 @@ function AssembleiaForm({ condominios, onSubmit, initialData }: any) {
       <div>
         <label className="text-sm font-medium">Local</label>
         <Input
-          value={formData.local}
-          onChange={(e) => handleChange('local', e.target.value)}
+          {...register('local')}
           placeholder="Local da reunião"
         />
       </div>
@@ -320,8 +362,7 @@ function AssembleiaForm({ condominios, onSubmit, initialData }: any) {
       <div>
         <label className="text-sm font-medium">Presidiu</label>
         <Input
-          value={formData.presidiu}
-          onChange={(e) => handleChange('presidiu', e.target.value)}
+          {...register('presidiu')}
           placeholder="Nome de quem presidiu"
         />
       </div>
@@ -331,15 +372,13 @@ function AssembleiaForm({ condominios, onSubmit, initialData }: any) {
           <label className="text-sm font-medium">Data para Entrega da Ata</label>
           <Input
             type="date"
-            value={formData.dataEntregaAta}
-            onChange={(e) => handleChange('dataEntregaAta', e.target.value)}
+            {...register('dataEntregaAta')}
           />
         </div>
         <div>
           <label className="text-sm font-medium">Envio de Convocatória</label>
           <Input
-            value={formData.envioConvocatoria}
-            onChange={(e) => handleChange('envioConvocatoria', e.target.value)}
+            {...register('envioConvocatoria')}
             placeholder="Ex: Email, Carta"
           />
         </div>
@@ -349,54 +388,24 @@ function AssembleiaForm({ condominios, onSubmit, initialData }: any) {
         <div>
           <label className="text-sm font-medium">Envio de Cartas</label>
           <Input
-            value={formData.envioCartas}
-            onChange={(e) => handleChange('envioCartas', e.target.value)}
-            placeholder="Ex: Sim, Não"
+            {...register('envioCartas')}
+            placeholder="Ex: Email, Carta"
           />
         </div>
         <div>
           <label className="text-sm font-medium">Links de Acesso</label>
           <Input
-            value={formData.linksAcesso}
-            onChange={(e) => handleChange('linksAcesso', e.target.value)}
-            placeholder="Ex: URL de videoconferência"
+            {...register('linksAcesso')}
+            placeholder="URLs de acesso"
           />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="text-sm font-medium">Atas Enviadas por Email</label>
-          <Select value={formData.atasEnviadasEmail} onValueChange={(v) => handleChange('atasEnviadasEmail', v)}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="false">Não</SelectItem>
-              <SelectItem value="true">Sim</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div>
-          <label className="text-sm font-medium">Atas Enviadas por Carta</label>
-          <Select value={formData.atasEnviadasCarta} onValueChange={(v) => handleChange('atasEnviadasCarta', v)}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="false">Não</SelectItem>
-              <SelectItem value="true">Sim</SelectItem>
-            </SelectContent>
-          </Select>
         </div>
       </div>
 
       <div>
         <label className="text-sm font-medium">Ordem de Trabalhos</label>
         <Textarea
-          value={formData.ordemTrabalhos}
-          onChange={(e) => handleChange('ordemTrabalhos', e.target.value)}
-          placeholder="Tópicos a discutir"
+          {...register('ordemTrabalhos')}
+          placeholder="Ordem de trabalhos da assembleia"
           rows={3}
         />
       </div>
@@ -404,130 +413,135 @@ function AssembleiaForm({ condominios, onSubmit, initialData }: any) {
       <div>
         <label className="text-sm font-medium">Observações</label>
         <Textarea
-          value={formData.observacoes}
-          onChange={(e) => handleChange('observacoes', e.target.value)}
+          {...register('observacoes')}
           placeholder="Observações gerais"
-          rows={2}
+          rows={3}
         />
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            {...register('atasEnviadasEmail')}
+            id="atasEmail"
+          />
+          <label htmlFor="atasEmail" className="text-sm font-medium">Atas enviadas por Email</label>
+        </div>
+        <div className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            {...register('atasEnviadasCarta')}
+            id="atasCarta"
+          />
+          <label htmlFor="atasCarta" className="text-sm font-medium">Atas enviadas por Carta</label>
+        </div>
       </div>
 
       <div>
         <label className="text-sm font-medium">Notas</label>
         <Textarea
-          value={formData.notas}
-          onChange={(e) => handleChange('notas', e.target.value)}
+          {...register('notas')}
           placeholder="Notas adicionais"
-          rows={2}
+          rows={3}
         />
       </div>
 
       <div className="flex gap-2 pt-4">
-        <Button type="submit" className="flex-1">Guardar</Button>
+        <Button type="submit" disabled={isLoading} className="flex-1">
+          {isLoading ? "Guardando..." : "Guardar"}
+        </Button>
       </div>
     </form>
   );
 }
 
 function AssembleiaDetalhe({ assembleia }: any) {
-  const calcularDias = (data: any) => {
-    if (!data) return null;
-    const hoje = new Date();
-    return Math.ceil((new Date(data).getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24));
-  };
-
   return (
     <div className="space-y-6">
-      {/* Dados Base */}
       <div>
-        <h3 className="font-semibold mb-3">Dados Base</h3>
+        <h3 className="font-semibold mb-2">Dados Gerais</h3>
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div>
             <p className="text-muted-foreground">Tipo de Reunião</p>
-            <p className="font-medium">{assembleia.tipoReuniao || "-"}</p>
+            <p>{assembleia.tipoReuniao || "-"}</p>
           </div>
           <div>
             <p className="text-muted-foreground">Data</p>
-            <p className="font-medium">{new Date(assembleia.dataAssembleia).toLocaleDateString('pt-PT')}</p>
+            <p>{new Date(assembleia.dataAssembleia).toLocaleDateString('pt-PT')}</p>
           </div>
           <div>
             <p className="text-muted-foreground">Hora</p>
-            <p className="font-medium">{assembleia.hora || "-"}</p>
+            <p>{assembleia.hora || "-"}</p>
           </div>
           <div>
             <p className="text-muted-foreground">Local</p>
-            <p className="font-medium">{assembleia.local || "-"}</p>
+            <p>{assembleia.local || "-"}</p>
           </div>
         </div>
       </div>
 
-      {/* Prazos */}
       <div>
-        <h3 className="font-semibold mb-3">Prazos</h3>
+        <h3 className="font-semibold mb-2">Prazos</h3>
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div>
             <p className="text-muted-foreground">Dias até Assembleia</p>
-            <p className="font-medium">{assembleia.diasAteAssembleia !== null ? `${assembleia.diasAteAssembleia} dias` : "-"}</p>
+            <p>{assembleia.diasAteAssembleia !== null ? `${assembleia.diasAteAssembleia} dias` : "-"}</p>
           </div>
           <div>
             <p className="text-muted-foreground">Data Entrega Ata</p>
-            <p className="font-medium">{assembleia.dataEntregaAta ? new Date(assembleia.dataEntregaAta).toLocaleDateString('pt-PT') : "-"}</p>
+            <p>{assembleia.dataEntregaAta ? new Date(assembleia.dataEntregaAta).toLocaleDateString('pt-PT') : "-"}</p>
           </div>
           <div>
             <p className="text-muted-foreground">Dias até Entrega Ata</p>
-            <p className="font-medium">{assembleia.diasAteEntregaAta !== null ? `${assembleia.diasAteEntregaAta} dias` : "-"}</p>
+            <p>{assembleia.diasAteEntregaAta !== null ? `${assembleia.diasAteEntregaAta} dias` : "-"}</p>
           </div>
         </div>
       </div>
 
-      {/* Gestão Operacional */}
       <div>
-        <h3 className="font-semibold mb-3">Gestão Operacional</h3>
+        <h3 className="font-semibold mb-2">Gestão Operacional</h3>
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div>
             <p className="text-muted-foreground">Presidiu</p>
-            <p className="font-medium">{assembleia.presidiu || "-"}</p>
+            <p>{assembleia.presidiu || "-"}</p>
           </div>
           <div>
             <p className="text-muted-foreground">Envio Convocatória</p>
-            <p className="font-medium">{assembleia.envioConvocatoria || "-"}</p>
+            <p>{assembleia.envioConvocatoria || "-"}</p>
           </div>
           <div>
             <p className="text-muted-foreground">Envio Cartas</p>
-            <p className="font-medium">{assembleia.envioCartas || "-"}</p>
+            <p>{assembleia.envioCartas || "-"}</p>
           </div>
           <div>
             <p className="text-muted-foreground">Links de Acesso</p>
-            <p className="font-medium">{assembleia.linksAcesso || "-"}</p>
+            <p>{assembleia.linksAcesso || "-"}</p>
+          </div>
+          <div>
+            <p className="text-muted-foreground">Atas Email</p>
+            <p>{assembleia.atasEnviadasEmail ? "Sim" : "Não"}</p>
+          </div>
+          <div>
+            <p className="text-muted-foreground">Atas Carta</p>
+            <p>{assembleia.atasEnviadasCarta ? "Sim" : "Não"}</p>
           </div>
         </div>
       </div>
 
-      {/* Notas e Acompanhamento */}
-      <div>
-        <h3 className="font-semibold mb-3">Notas e Acompanhamento</h3>
-        <div className="space-y-3 text-sm">
-          {assembleia.observacoes && (
-            <div>
-              <p className="text-muted-foreground">Observações</p>
-              <p className="font-medium">{assembleia.observacoes}</p>
-            </div>
-          )}
-          <div>
-            <p className="text-muted-foreground">Atas Enviadas por Email</p>
-            <p className="font-medium">{assembleia.atasEnviadasEmail ? "Sim" : "Não"}</p>
-          </div>
-          <div>
-            <p className="text-muted-foreground">Atas Enviadas por Carta</p>
-            <p className="font-medium">{assembleia.atasEnviadasCarta ? "Sim" : "Não"}</p>
-          </div>
-          {assembleia.notas && (
-            <div>
-              <p className="text-muted-foreground">Notas</p>
-              <p className="font-medium">{assembleia.notas}</p>
-            </div>
-          )}
+      {assembleia.observacoes && (
+        <div>
+          <h3 className="font-semibold mb-2">Observações</h3>
+          <p className="text-sm text-muted-foreground whitespace-pre-wrap">{assembleia.observacoes}</p>
         </div>
-      </div>
+      )}
+
+      {assembleia.notas && (
+        <div>
+          <h3 className="font-semibold mb-2">Notas</h3>
+          <p className="text-sm text-muted-foreground whitespace-pre-wrap">{assembleia.notas}</p>
+        </div>
+      )}
     </div>
   );
 }

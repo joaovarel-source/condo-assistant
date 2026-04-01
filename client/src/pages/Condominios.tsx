@@ -7,39 +7,20 @@ import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 
-// Normalizar dados do Improxy para formato esperado pelo frontend
-function normalizeCondominio(c: any) {
-  return {
-    id: c.id,
-    codigo: c.code ?? "",
-    nome: c.name ?? "Sem nome",
-    morada: c.address ?? "",
-    cidade: c.city ?? "",
-    nif: c.vatNumber ?? "",
-    numeroFracoes: c.numberOfUnits ?? 0,
-    ativo: true, // Improxy não tem campo ativo, assume sempre ativo
-    endereco: c.address ?? "",
-    contactoPrincipal: "",
-    emailCondominio: "",
-    improxyId: c.improxyId,
-  };
-}
-
 export default function Condominios() {
   const [searchTerm, setSearchTerm] = useState("");
   const [, navigate] = useLocation();
   const { data: condominios, isLoading } = trpc.condominios.list.useQuery();
 
-  // Normalizar dados e filtrar com proteção contra undefined
+  // Filtrar com proteção contra undefined
   const filteredCondominios = (condominios ?? [])
-    .map(normalizeCondominio)
     .filter((c) => {
       const searchLower = searchTerm.toLowerCase();
       return (
-        (c.nome ?? "").toLowerCase().includes(searchLower) ||
-        (c.cidade ?? "").toLowerCase().includes(searchLower) ||
-        (c.codigo ?? "").toString().toLowerCase().includes(searchLower) ||
-        (c.morada ?? "").toLowerCase().includes(searchLower)
+        (c.name ?? "").toLowerCase().includes(searchLower) ||
+        (c.city ?? "").toLowerCase().includes(searchLower) ||
+        (c.code ?? "").toString().toLowerCase().includes(searchLower) ||
+        (c.address ?? "").toLowerCase().includes(searchLower)
       );
     });
 
@@ -97,20 +78,20 @@ export default function Condominios() {
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <CardTitle className="text-lg">{condominio.nome}</CardTitle>
-                      {condominio.codigo && (
+                      <CardTitle className="text-lg">{condominio.name}</CardTitle>
+                      {condominio.code && (
                         <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
-                          Código: {condominio.codigo}
+                          Código: {condominio.code}
                         </span>
                       )}
                     </div>
                     <CardDescription className="mt-1">
-                      {condominio.cidade && `${condominio.cidade} • `}
-                      {condominio.numeroFracoes ? `${condominio.numeroFracoes} frações` : "Sem frações registadas"}
+                      {condominio.city && `${condominio.city} • `}
+                      {condominio.isPremium ? "Premium" : "Standard"}
                     </CardDescription>
                   </div>
                   <div className="text-right">
-                    {condominio.ativo ? (
+                    {true ? (
                       <span className="inline-block px-2 py-1 bg-green-100 text-green-800 text-xs rounded">
                         Ativo
                       </span>
@@ -123,14 +104,14 @@ export default function Condominios() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-2">
-                {condominio.morada && (
+                {condominio.address && (
                   <p className="text-sm text-muted-foreground">
-                    <strong>Morada:</strong> {condominio.morada}
+                    <strong>Morada:</strong> {condominio.address}
                   </p>
                 )}
-                {condominio.nif && (
+                {condominio.vatNumber && (
                   <p className="text-sm text-muted-foreground">
-                    <strong>NIF:</strong> {condominio.nif}
+                    <strong>NIF:</strong> {condominio.vatNumber}
                   </p>
                 )}
                 <div className="flex gap-2 pt-2">

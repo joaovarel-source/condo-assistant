@@ -146,8 +146,8 @@ export default function EntradaDados() {
                 </SelectTrigger>
                 <SelectContent>
                   {condominios?.map(c => (
-                    <SelectItem key={c.id} value={c.nome || `condo-${c.id}`}>
-                      {c.nome}
+                    <SelectItem key={c.id} value={c.name || `condo-${c.id}`}>
+                      {c.name}
                     </SelectItem>
                   ))}
                 </SelectContent>

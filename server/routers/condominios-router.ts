@@ -48,6 +48,7 @@ export const condominiosRouter = router({
       
       const result = await db.insert(condominios).values({
         userId: ctx.user.id,
+        codigo: `MANUAL-${Date.now()}`,
         nome: input.nome,
         endereco: input.endereco,
         cidade: input.cidade,
