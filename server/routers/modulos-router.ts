@@ -31,10 +31,21 @@ export const assembleiasRouter = router({
       ordemTrabalhos: z.string().optional(),
       observacoes: z.string().optional(),
       estado: z.enum(['agendada', 'realizada', 'cancelada']).optional(),
+      dataEntregaAta: z.date().optional(),
+      envioConvocatoria: z.string().optional(),
+      envioCartas: z.string().optional(),
+      linksAcesso: z.string().optional(),
+      atasEnviadasEmail: z.boolean().optional(),
+      atasEnviadasCarta: z.boolean().optional(),
+      notas: z.string().optional(),
+      presidiu: z.string().optional(),
     }))
     .mutation(async ({ ctx, input }) => {
       const db = await getDb();
       if (!db) throw new Error("Erro ao conectar à base de dados");
+      const hoje = new Date();
+      const diasAteAssembleia = input.dataAssembleia ? Math.ceil((input.dataAssembleia.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24)) : null;
+      const diasAteEntregaAta = input.dataEntregaAta ? Math.ceil((input.dataEntregaAta.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24)) : null;
       const result = await db.insert(assembleias).values({
         condominioId: input.condominioId,
         tipoReuniao: input.tipoReuniao,
@@ -44,6 +55,16 @@ export const assembleiasRouter = router({
         ordemTrabalhos: input.ordemTrabalhos,
         observacoes: input.observacoes,
         estado: input.estado || 'agendada',
+        diasAteAssembleia,
+        dataEntregaAta: input.dataEntregaAta,
+        diasAteEntregaAta,
+        envioConvocatoria: input.envioConvocatoria,
+        envioCartas: input.envioCartas,
+        linksAcesso: input.linksAcesso,
+        atasEnviadasEmail: input.atasEnviadasEmail || false,
+        atasEnviadasCarta: input.atasEnviadasCarta || false,
+        notas: input.notas,
+        presidiu: input.presidiu,
       });
       return result;
     }),
@@ -58,14 +79,34 @@ export const assembleiasRouter = router({
       ordemTrabalhos: z.string().optional(),
       observacoes: z.string().optional(),
       estado: z.enum(['agendada', 'realizada', 'cancelada']).optional(),
+      dataEntregaAta: z.date().optional(),
+      envioConvocatoria: z.string().optional(),
+      envioCartas: z.string().optional(),
+      linksAcesso: z.string().optional(),
+      atasEnviadasEmail: z.boolean().optional(),
+      atasEnviadasCarta: z.boolean().optional(),
+      notas: z.string().optional(),
+      presidiu: z.string().optional(),
     }))
     .mutation(async ({ ctx, input }) => {
       const db = await getDb();
       if (!db) throw new Error("Erro ao conectar à base de dados");
-      const { id, ...dados } = input;
-      await db.update(assembleias).set(dados).where(eq(assembleias.id, id));
+      const { id, dataAssembleia, dataEntregaAta, ...dados } = input;
+      const hoje = new Date();
+      const updateData: any = dados;
+      if (dataAssembleia) {
+        const diasAteAssembleia = Math.ceil((dataAssembleia.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24));
+        updateData.dataAssembleia = dataAssembleia;
+        updateData.diasAteAssembleia = diasAteAssembleia;
+      }
+      if (dataEntregaAta) {
+        const diasAteEntregaAta = Math.ceil((dataEntregaAta.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24));
+        updateData.dataEntregaAta = dataEntregaAta;
+        updateData.diasAteEntregaAta = diasAteEntregaAta;
+      }
+      await db.update(assembleias).set(updateData).where(eq(assembleias.id, id));
       return { success: true };
-    }),
+    })
 });
 
 // ============ ATAS ============
