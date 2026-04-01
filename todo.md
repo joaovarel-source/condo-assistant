@@ -291,3 +291,15 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [x] Assembleias: create com todos os campos operacionais funciona
 - [x] Assembleias: insert grava corretamente na BD
 - [x] Assembleias: listagem mostra novos registos
+
+
+### Fase 6: Módulo Obras - Expansão com 21 Campos Operacionais
+- [x] Atualizar schema Drizzle com 21 campos operacionais
+- [x] Aplicar migration 0015 na base de dados TiDB
+- [x] Criar procedures tRPC: criar, atualizar, deletar, listar, obterPorId
+- [x] Implementar formulário de Nova Obra com 5 secções
+- [x] Implementar edição de Obra
+- [x] Implementar detalhe de Obra com 5 secções
+- [x] Criar testes de CRUD de Obras (5 testes passando)
+- [x] Validar gravação em BD com sucesso
+- [x] Confirmar fluxo completo: frontend → backend → BD

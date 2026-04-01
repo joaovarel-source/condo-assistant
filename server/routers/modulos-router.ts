@@ -2,7 +2,7 @@ import { protectedProcedure, router } from "../_core/trpc";
 import { z } from "zod";
 import { getDb } from "../db";
 import { assembleias, atas, judicial, sinistros, inspecoes, obras, faturacao } from "../../drizzle/schema";
-import { eq } from "drizzle-orm";
+import { eq, isNull } from "drizzle-orm";
 
 // ============ ASSEMBLEIAS ============
 export const assembleiasRouter = router({
@@ -222,7 +222,7 @@ export const obrasRouter = router({
   listar: protectedProcedure.query(async ({ ctx }) => {
     const db = await getDb();
     if (!db) throw new Error("Erro ao conectar à base de dados");
-    return await db.select().from(obras);
+    return await db.select().from(obras).where(isNull(obras.deletedAt));
   }),
 
   obterPorId: protectedProcedure
@@ -232,6 +232,108 @@ export const obrasRouter = router({
       if (!db) throw new Error("Erro ao conectar à base de dados");
       const result = await db.select().from(obras).where(eq(obras.id, input)).limit(1);
       return result[0] || null;
+    }),
+
+  criar: protectedProcedure
+    .input(z.object({
+      condominioId: z.number(),
+      localOcorrencia: z.string().optional(),
+      descricaoObra: z.string().min(1, "Descrição é obrigatória"),
+      dataPedidoOrcamentos: z.date().optional(),
+      empresas: z.string().optional(),
+      valorOrcamento: z.number().optional(),
+      numeroOrcamento: z.string().optional(),
+      estado: z.enum(['proposta', 'aprovada', 'em_execucao', 'concluida', 'cancelada']).optional(),
+      dataOrcamentos: z.date().optional(),
+      enviadoCondominosData: z.date().optional(),
+      assembleiaSN: z.boolean().optional(),
+      dataComunicacao: z.date().optional(),
+      temEngenheiroCivil: z.boolean().optional(),
+      dataAprovacaoOrcamento: z.date().optional(),
+      dataInicioObra: z.date().optional(),
+      horario: z.string().optional(),
+      tipoComunicacao: z.string().optional(),
+      dataTermino: z.date().optional(),
+      dataPagamento: z.date().optional(),
+      observacoes: z.string().optional(),
+      obs: z.string().optional(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const db = await getDb();
+      if (!db) throw new Error("Erro ao conectar à base de dados");
+      
+      const result = await db.insert(obras).values({
+        condominioId: input.condominioId,
+        localOcorrencia: input.localOcorrencia,
+        descricaoObra: input.descricaoObra,
+        dataPedidoOrcamentos: input.dataPedidoOrcamentos,
+        empresas: input.empresas,
+        valorOrcamento: input.valorOrcamento ? String(input.valorOrcamento) : undefined,
+        numeroOrcamento: input.numeroOrcamento,
+        estado: input.estado || 'proposta',
+        dataOrcamentos: input.dataOrcamentos,
+        enviadoCondominosData: input.enviadoCondominosData,
+        assembleiaSN: input.assembleiaSN || false,
+        dataComunicacao: input.dataComunicacao,
+        temEngenheiroCivil: input.temEngenheiroCivil || false,
+        dataAprovacaoOrcamento: input.dataAprovacaoOrcamento,
+        dataInicioObra: input.dataInicioObra,
+        horario: input.horario,
+        tipoComunicacao: input.tipoComunicacao,
+        dataTermino: input.dataTermino,
+        dataPagamento: input.dataPagamento,
+        observacoes: input.observacoes,
+        obs: input.obs,
+      });
+      
+      return result;
+    }),
+
+  atualizar: protectedProcedure
+    .input(z.object({
+      id: z.number(),
+      localOcorrencia: z.string().optional(),
+      descricaoObra: z.string().optional(),
+      dataPedidoOrcamentos: z.date().optional(),
+      empresas: z.string().optional(),
+      valorOrcamento: z.number().optional(),
+      numeroOrcamento: z.string().optional(),
+      estado: z.enum(['proposta', 'aprovada', 'em_execucao', 'concluida', 'cancelada']).optional(),
+      dataOrcamentos: z.date().optional(),
+      enviadoCondominosData: z.date().optional(),
+      assembleiaSN: z.boolean().optional(),
+      dataComunicacao: z.date().optional(),
+      temEngenheiroCivil: z.boolean().optional(),
+      dataAprovacaoOrcamento: z.date().optional(),
+      dataInicioObra: z.date().optional(),
+      horario: z.string().optional(),
+      tipoComunicacao: z.string().optional(),
+      dataTermino: z.date().optional(),
+      dataPagamento: z.date().optional(),
+      observacoes: z.string().optional(),
+      obs: z.string().optional(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const db = await getDb();
+      if (!db) throw new Error("Erro ao conectar à base de dados");
+      
+      const { id, ...updateData } = input;
+      const updateValues: any = { ...updateData };
+      if (updateData.valorOrcamento) {
+        updateValues.valorOrcamento = String(updateData.valorOrcamento);
+      }
+      const result = await db.update(obras).set(updateValues).where(eq(obras.id, id));
+      return result;
+    }),
+
+  deletar: protectedProcedure
+    .input(z.number())
+    .mutation(async ({ ctx, input }) => {
+      const db = await getDb();
+      if (!db) throw new Error("Erro ao conectar à base de dados");
+      
+      const result = await db.update(obras).set({ deletedAt: new Date() }).where(eq(obras.id, input));
+      return result;
     }),
 });
 
