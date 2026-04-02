@@ -15,7 +15,7 @@ import {
 
 interface CalendarEvent {
   id: string;
-  tipo: "ocorrencia" | "assembleia" | "inspecao" | "visita" | "obra" | "tarefa";
+  tipo: "ocorrencia" | "assembleia" | "inspecao" | "visita" | "obra" | "extintor";
   titulo: string;
   data: Date | string;
   dataFim?: Date | string;
@@ -68,7 +68,7 @@ export default function Calendario() {
         return "bg-green-100 text-green-800";
       case "obra":
         return "bg-orange-100 text-orange-800";
-      case "tarefa":
+      case "extintor":
         return "bg-yellow-100 text-yellow-800";
       default:
         return "bg-gray-100 text-gray-800";

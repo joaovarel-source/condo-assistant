@@ -317,3 +317,21 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [x] Testar vista semanal do Calendário com ocorrências
 - [x] Validar clique em ocorrência no Calendário
 - [x] Build sem erros (2 erros menores não relacionados)
+
+
+### Fase 9: Integração Real do Calendário com Módulos
+- [ ] Rever backend de agregação de eventos (calendar-events.ts)
+- [ ] Implementar queries reais para Ocorrências (prazoConclusao/dataConclusaoReal)
+- [ ] Implementar queries reais para Assembleias (dataAssembleia)
+- [ ] Implementar queries reais para Inspeções (dataInspecao)
+- [ ] Implementar queries reais para Visitas (dataVisita)
+- [ ] Implementar queries reais para Obras (dataInicioObra)
+- [ ] Implementar queries reais para Extintores (validaAte)
+- [ ] Normalizar formato de eventos com campos obrigatórios
+- [ ] Corrigir renderização de eventos na vista mensal
+- [ ] Corrigir renderização de eventos na vista semanal
+- [ ] Implementar clique em evento com detalhe simples
+- [ ] Validar filtros de tipo de evento
+- [ ] Diagnosticar eventos por módulo
+- [ ] Validar que todos os módulos aparecem no calendário
+- [ ] Build sem erros

@@ -333,7 +333,7 @@ export default function CondominioDetalhe() {
       </Card>
 
       {/* Dados Fiscais/Administrativos */}
-      {condominio && <Card>
+      {condominio && (condominio as any) && <Card>
         <CardHeader>
           <CardTitle>Dados Fiscais/Administrativos</CardTitle>
         </CardHeader>

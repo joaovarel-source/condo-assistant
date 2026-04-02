@@ -3,7 +3,7 @@ import { and, between, eq } from "drizzle-orm";
 
 export interface CalendarEvent {
   id: string;
-  tipo: "ocorrencia" | "assembleia" | "inspecao" | "visita" | "obra" | "tarefa";
+  tipo: "ocorrencia" | "assembleia" | "inspecao" | "visita" | "obra" | "extintor";
   titulo: string;
   data: Date;
   dataFim?: Date;
@@ -86,31 +86,113 @@ export async function getCalendarEvents(
       console.log("Tabela assembleias não disponível ou erro na query");
     }
 
-    // Tarefas
+    // Inspeções
     try {
-      const tarefasData = await db.query.tarefas.findMany({
-        where: (tar: any) => and(
-          eq(tar.userId, userId),
-          between(tar.dataPrazo, startDate, endDate)
+      const inspecoesData = await db.query.inspecoes.findMany({
+        where: (ins: any) => and(
+          eq(ins.userId, userId),
+          between(ins.dataInspecao, startDate, endDate)
         ),
       });
 
-      if (Array.isArray(tarefasData) && tarefasData.length > 0) {
-        for (const tar of tarefasData) {
+      if (Array.isArray(inspecoesData) && inspecoesData.length > 0) {
+        for (const ins of inspecoesData) {
           events.push({
-            id: `tar-${tar.id}`,
-            tipo: "tarefa",
-            titulo: tar.titulo || "Tarefa",
-            data: new Date(tar.dataPrazo),
-            condominioId: tar.condominioId,
+            id: `ins-${ins.id}`,
+            tipo: "inspecao",
+            titulo: ins.titulo || "Inspeção",
+            data: new Date(ins.dataInspecao),
+            condominioId: ins.condominioId,
             nomeCondominio: "Condomínio",
-            estado: tar.estado,
-            descricao: tar.descricao,
+            estado: ins.estado,
+            descricao: ins.descricao,
           });
         }
       }
     } catch (e) {
-      console.log("Tabela tarefas não disponível ou erro na query");
+      console.log("Tabela inspecoes não disponível ou erro na query");
+    }
+
+    // Visitas
+    try {
+      const visitasData = await db.query.visitas.findMany({
+        where: (vis: any) => and(
+          eq(vis.userId, userId),
+          between(vis.dataVisita, startDate, endDate)
+        ),
+      });
+
+      if (Array.isArray(visitasData) && visitasData.length > 0) {
+        for (const vis of visitasData) {
+          events.push({
+            id: `vis-${vis.id}`,
+            tipo: "visita",
+            titulo: vis.titulo || "Visita",
+            data: new Date(vis.dataVisita),
+            condominioId: vis.condominioId,
+            nomeCondominio: "Condomínio",
+            estado: vis.estado,
+            descricao: vis.descricao,
+          });
+        }
+      }
+    } catch (e) {
+      console.log("Tabela visitas não disponível ou erro na query");
+    }
+
+    // Obras
+    try {
+      const obrasData = await db.query.obras.findMany({
+        where: (obr: any) => and(
+          eq(obr.userId, userId),
+          between(obr.dataInicioObra, startDate, endDate)
+        ),
+      });
+
+      if (Array.isArray(obrasData) && obrasData.length > 0) {
+        for (const obr of obrasData) {
+          events.push({
+            id: `obr-${obr.id}`,
+            tipo: "obra",
+            titulo: obr.descricaoObra || "Obra",
+            data: new Date(obr.dataInicioObra),
+            dataFim: obr.dataTermino ? new Date(obr.dataTermino) : undefined,
+            condominioId: obr.condominioId,
+            nomeCondominio: "Condomínio",
+            estado: obr.estado,
+            descricao: obr.observacoes,
+          });
+        }
+      }
+    } catch (e) {
+      console.log("Tabela obras não disponível ou erro na query");
+    }
+
+    // Extintores / Equipamentos
+    try {
+      const extintoresData = await db.query.extintores.findMany({
+        where: (ext: any) => and(
+          eq(ext.userId, userId),
+          between(ext.validaAte, startDate, endDate)
+        ),
+      });
+
+      if (Array.isArray(extintoresData) && extintoresData.length > 0) {
+        for (const ext of extintoresData) {
+          events.push({
+            id: `ext-${ext.id}`,
+            tipo: "extintor",
+            titulo: `${ext.tipo || "Extintor"} - ${ext.empresa || ""}`,
+            data: new Date(ext.validaAte),
+            condominioId: ext.condominioId,
+            nomeCondominio: "Condomínio",
+            estado: ext.diasAteProximaInspecao && ext.diasAteProximaInspecao <= 0 ? "vencido" : ext.diasAteProximaInspecao && ext.diasAteProximaInspecao <= 30 ? "perto_vencimento" : "válido",
+            descricao: ext.observacoes,
+          });
+        }
+      }
+    } catch (e) {
+      console.log("Tabela extintores não disponível ou erro na query");
     }
   } catch (error) {
     console.error("Erro ao obter eventos do calendário:", error);
