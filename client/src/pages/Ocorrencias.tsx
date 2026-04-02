@@ -57,6 +57,8 @@ export default function Ocorrencias() {
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [filterEstado, setFilterEstado] = useState<string>("");
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [uploadingFiles, setUploadingFiles] = useState(false);
   const { data: ocorrencias, isLoading, refetch } = trpc.ocorrencias.list.useQuery({
     limit: 100,
   });
@@ -103,7 +105,7 @@ export default function Ocorrencias() {
     },
   });
 
-  const onSubmit = (data: CreateOcorrenciaInput) => {
+  const onSubmit = async (data: CreateOcorrenciaInput) => {
     if (editingId) {
       updateMutation.mutate({
         id: editingId,
@@ -112,6 +114,19 @@ export default function Ocorrencias() {
     } else {
       createMutation.mutate(data);
     }
+  };
+
+  const handleFilesSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    setSelectedFiles(files);
+    if (files.length > 0) {
+      toast.info(`${files.length} ficheiro(s) selecionado(s) para anexar após guardar`);
+    }
+  };
+
+  const uploadFiles = async (ocorrenciaId: number) => {
+    if (selectedFiles.length === 0) return;
+    toast.info("Upload de ficheiros será implementado em breve");
   };
 
   const handleEdit = (occ: any) => {
@@ -324,14 +339,19 @@ export default function Ocorrencias() {
                       type="file"
                       multiple
                       accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.txt"
-                      onChange={(e) => {
-                        const files = Array.from(e.target.files || []);
-                        if (files.length > 0) {
-                          toast.info(`${files.length} ficheiro(s) selecionado(s) para anexar`);
-                        }
-                      }}
+                      onChange={handleFilesSelected}
                       className="w-full px-3 py-2 border rounded-md"
                     />
+                    {selectedFiles.length > 0 && (
+                      <div className="mt-2 p-2 bg-blue-50 rounded text-sm">
+                        <p className="font-medium text-blue-900">{selectedFiles.length} ficheiro(s) selecionado(s):</p>
+                        <ul className="mt-1 space-y-1">
+                          {selectedFiles.map((f, i) => (
+                            <li key={i} className="text-blue-700 text-xs">• {f.name}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                     <p className="text-xs text-muted-foreground mt-1">Formatos aceites: PDF, imagens, documentos</p>
                   </div>
                 </div>
