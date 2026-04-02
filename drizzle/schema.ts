@@ -635,3 +635,20 @@ export const extintores = mysqlTable("extintores", {
 
 export type Extintor = typeof extintores.$inferSelect;
 export type InsertExtintor = typeof extintores.$inferInsert;
+
+
+/**
+ * Anexos de Ocorrências
+ */
+export const ocorrenciaAnexos = mysqlTable("ocorrenciaAnexos", {
+  id: int("id").autoincrement().primaryKey(),
+  ocorrenciaId: int("ocorrenciaId").notNull(),
+  nomeFicheiro: varchar("nomeFicheiro", { length: 255 }).notNull(),
+  url: text("url").notNull(),
+  tipoMime: varchar("tipoMime", { length: 100 }),
+  tamanho: int("tamanho"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type OcorrenciaAnexo = typeof ocorrenciaAnexos.$inferSelect;
+export type InsertOcorrenciaAnexo = typeof ocorrenciaAnexos.$inferInsert;

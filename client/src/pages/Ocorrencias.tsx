@@ -317,6 +317,26 @@ export default function Ocorrencias() {
                 </div>
 
                 <div className="border-t pt-4">
+                  <h4 className="text-sm font-semibold mb-3">Anexos</h4>
+                  <div>
+                    <label className="text-sm font-medium mb-2 block">Anexar Ficheiros</label>
+                    <input
+                      type="file"
+                      multiple
+                      accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.txt"
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files || []);
+                        if (files.length > 0) {
+                          toast.info(`${files.length} ficheiro(s) selecionado(s) para anexar`);
+                        }
+                      }}
+                      className="w-full px-3 py-2 border rounded-md"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">Formatos aceites: PDF, imagens, documentos</p>
+                  </div>
+                </div>
+
+                <div className="border-t pt-4">
                   <h4 className="text-sm font-semibold mb-3">Execução</h4>
                   <div className="grid grid-cols-2 gap-4 mb-4">
                     <div>

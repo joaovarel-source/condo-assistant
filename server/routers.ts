@@ -269,6 +269,41 @@ export const appRouter = router({
 
         return result;
       }),
+
+    anexos: protectedProcedure
+      .input(z.number())
+      .query(async ({ ctx, input: ocorrenciaId }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Erro ao conectar à base de dados");
+        const { ocorrenciaAnexos } = await import("../drizzle/schema");
+        return await db.select().from(ocorrenciaAnexos).where(eq(ocorrenciaAnexos.ocorrenciaId, ocorrenciaId));
+      }),
+
+    adicionarAnexo: protectedProcedure
+      .input(z.object({
+        ocorrenciaId: z.number(),
+        nomeFicheiro: z.string().min(1),
+        url: z.string().url(),
+        tipoMime: z.string().optional(),
+        tamanho: z.number().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Erro ao conectar à base de dados");
+        const { ocorrenciaAnexos } = await import("../drizzle/schema");
+        const result = await db.insert(ocorrenciaAnexos).values(input);
+        return result;
+      }),
+
+    removerAnexo: protectedProcedure
+      .input(z.number())
+      .mutation(async ({ ctx, input: anexoId }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Erro ao conectar à base de dados");
+        const { ocorrenciaAnexos } = await import("../drizzle/schema");
+        const result = await db.delete(ocorrenciaAnexos).where(eq(ocorrenciaAnexos.id, anexoId));
+        return result;
+      }),
   }),
 
   // ============================================
