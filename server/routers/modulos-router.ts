@@ -2,7 +2,7 @@ import { protectedProcedure, router } from "../_core/trpc";
 import { z } from "zod";
 import { getDb } from "../db";
 import { assembleias, atas, judicial, sinistros, inspecoes, obras, faturacao, extintores } from "../../drizzle/schema";
-import { eq, isNull } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 // ============ ASSEMBLEIAS ============
 export const assembleiasRouter = router({
