@@ -25,22 +25,28 @@ export async function getCalendarEvents(
     const db = await getDb() as any;
     if (!db) return events;
 
-    // Ocorrências
+    // Ocorrências - usar prazoConclusao ou dataConclusaoReal
     try {
       const ocorrenciasData = await db.query.ocorrencias.findMany({
-        where: (occ: any) => and(
-          eq(occ.userId, userId),
-          between(occ.prazoConclusao, startDate, endDate)
-        ),
+        where: (occ: any) => {
+          const eventDate = occ.dataConclusaoReal || occ.prazoConclusao;
+          return eventDate ? and(
+            eq(occ.userId, userId),
+            between(eventDate, startDate, endDate)
+          ) : undefined;
+        },
       });
 
       if (Array.isArray(ocorrenciasData) && ocorrenciasData.length > 0) {
         for (const occ of ocorrenciasData) {
+          // Usar dataConclusaoReal se existir, senão usar prazoConclusao
+          const eventDate = occ.dataConclusaoReal ? new Date(occ.dataConclusaoReal) : new Date(occ.prazoConclusao);
+          
           events.push({
             id: `occ-${occ.id}`,
             tipo: "ocorrencia",
             titulo: occ.titulo || "Ocorrência",
-            data: new Date(occ.prazoConclusao),
+            data: eventDate,
             condominioId: occ.condominioId,
             nomeCondominio: "Condomínio",
             estado: occ.estadoExecucao,

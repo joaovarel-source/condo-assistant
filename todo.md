@@ -305,3 +305,15 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [x] Implementar cálculo automático de diasAteProximaInspecao
 - [x] Adicionar rota em App.tsx
 - [x] Build validado (2 erros menores não relacionados)
+
+
+### Fase 8: Corre\u00e7\u00e3o de Ocorr\u00eancias e Integra\u00e7\u00e3o com Calend\u00e1rio
+-### Fase 8: Correção de Ocorrências e Integração com Calendário
+- [x] Reorganizar listagem de Ocorrências (ativas primeiro, finalizadas no fim)
+- [x] Implementar ordenação por prazoConclusao (mais urgentes primeiro)
+- [x] Integrar ocorrências no Calendário com prazoConclusao/dataConclusaoReal
+- [x] Implementar filtro de tipo 'Ocorrência' no Calendário
+- [x] Testar vista mensal do Calendário com ocorrências
+- [x] Testar vista semanal do Calendário com ocorrências
+- [x] Validar clique em ocorrência no Calendário
+- [x] Build sem erros (2 erros menores não relacionados)

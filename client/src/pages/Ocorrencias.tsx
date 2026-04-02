@@ -181,9 +181,23 @@ export default function Ocorrencias() {
     }
   };
 
+  // Separar ocorrências ativas e finalizadas, ordenar por prazo
+  const sortedOcorrencias = ocorrencias ? [...ocorrencias].sort((a, b) => {
+    // Ativas primeiro, finalizadas no fim
+    const aFinalized = a.estadoExecucao === 'finalizada';
+    const bFinalized = b.estadoExecucao === 'finalizada';
+    if (aFinalized !== bFinalized) return aFinalized ? 1 : -1;
+    
+    // Dentro de cada grupo, ordenar por prazoConclusao (mais urgentes primeiro)
+    if (a.prazoConclusao && b.prazoConclusao) {
+      return new Date(a.prazoConclusao).getTime() - new Date(b.prazoConclusao).getTime();
+    }
+    return 0;
+  }) : [];
+
   const filteredOcorrencias = filterEstado
-    ? ocorrencias?.filter(o => o.estadoExecucao === filterEstado)
-    : ocorrencias;
+    ? sortedOcorrencias.filter(o => o.estadoExecucao === filterEstado)
+    : sortedOcorrencias;
 
   return (
     <div className="space-y-6">
