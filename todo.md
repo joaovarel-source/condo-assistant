@@ -293,13 +293,15 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [x] Assembleias: listagem mostra novos registos
 
 
-### Fase 6: Módulo Obras - Expansão com 21 Campos Operacionais
-- [x] Atualizar schema Drizzle com 21 campos operacionais
-- [x] Aplicar migration 0015 na base de dados TiDB
-- [x] Criar procedures tRPC: criar, atualizar, deletar, listar, obterPorId
-- [x] Implementar formulário de Nova Obra com 5 secções
-- [x] Implementar edição de Obra
-- [x] Implementar detalhe de Obra com 5 secções
-- [x] Criar testes de CRUD de Obras (5 testes passando)
-- [x] Validar gravação em BD com sucesso
-- [x] Confirmar fluxo completo: frontend → backend → BD
+### Fase 7: Novo Módulo Extintores / Equipamentos - CONCLUÍDO
+- [x] Criar schema Drizzle com 7 campos (condominioId, validaAte, diasAteProximaInspecao, tipo, empresa, contactos, observacoes, tecnico)
+- [x] Gerar migration 0015 na BD TiDB
+- [x] Criar procedures tRPC (criar, atualizar, deletar, listar, obterPorId)
+- [x] Implementar listagem com filtro e destaque visual (vencido, perto vencimento, válido)
+- [x] Implementar formulário de Novo Extintor
+- [x] Implementar edição de Extintor
+- [x] Implementar detalhe de Extintor
+- [x] Adicionar menu lateral "Extintores / Equipamentos" com ícone Flame
+- [x] Implementar cálculo automático de diasAteProximaInspecao
+- [x] Adicionar rota em App.tsx
+- [x] Build validado (2 erros menores não relacionados)

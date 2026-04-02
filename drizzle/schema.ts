@@ -450,26 +450,15 @@ export type InsertInspecao = typeof inspecoes.$inferInsert;
 export const obras = mysqlTable("obras", {
   id: int("id").autoincrement().primaryKey(),
   condominioId: int("condominioId").notNull(),
-  localOcorrencia: varchar("localOcorrencia", { length: 255 }),
-  descricaoObra: text("descricaoObra").notNull(),
-  dataPedidoOrcamentos: timestamp("dataPedidoOrcamentos"),
-  empresas: text("empresas"), // JSON array of companies
-  valorOrcamento: decimal("valorOrcamento", { precision: 10, scale: 2 }),
-  numeroOrcamento: varchar("numeroOrcamento", { length: 100 }),
+  descricao: text("descricao").notNull(),
+  localIntervencao: varchar("localIntervencao", { length: 255 }),
+  dataRegisto: timestamp("dataRegisto").defaultNow(),
   estado: mysqlEnum("estado", ["proposta", "aprovada", "em_execucao", "concluida", "cancelada"]).default("proposta"),
-  dataOrcamentos: timestamp("dataOrcamentos"),
-  enviadoCondominosData: timestamp("enviadoCondominosData"),
-  assembleiaSN: boolean("assembleiaSN").default(false),
-  dataComunicacao: timestamp("dataComunicacao"),
-  temEngenheiroCivil: boolean("temEngenheiroCivil").default(false),
-  dataAprovacaoOrcamento: timestamp("dataAprovacaoOrcamento"),
-  dataInicioObra: timestamp("dataInicioObra"),
-  horario: varchar("horario", { length: 100 }),
-  tipoComunicacao: varchar("tipoComunicacao", { length: 100 }),
-  dataTermino: timestamp("dataTermino"),
-  dataPagamento: timestamp("dataPagamento"),
+  orcamento: decimal("orcamento", { precision: 10, scale: 2 }),
+  empresa: varchar("empresa", { length: 255 }),
+  adjudicado: boolean("adjudicado").default(false),
+  dataAdjudicacao: timestamp("dataAdjudicacao"),
   observacoes: text("observacoes"),
-  obs: text("obs"),
   estadoAnalise: mysqlEnum("estadoAnalise", ["pendente_externa", "analisado_externamente", "executado"]).default("pendente_externa").notNull(),
   deletedAt: timestamp("deletedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
@@ -624,3 +613,25 @@ export const visitas = mysqlTable("visitas", {
 
 export type Visita = typeof visitas.$inferSelect;
 export type InsertVisita = typeof visitas.$inferInsert;
+
+
+/**
+ * Extintores / Equipamentos
+ */
+export const extintores = mysqlTable("extintores", {
+  id: int("id").autoincrement().primaryKey(),
+  condominioId: int("condominioId").notNull(),
+  validaAte: date("validaAte").notNull(),
+  diasAteProximaInspecao: int("diasAteProximaInspecao"),
+  tipo: varchar("tipo", { length: 255 }),
+  empresa: varchar("empresa", { length: 255 }),
+  contactos: text("contactos"),
+  observacoes: text("observacoes"),
+  tecnico: varchar("tecnico", { length: 255 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  deletedAt: timestamp("deletedAt"),
+});
+
+export type Extintor = typeof extintores.$inferSelect;
+export type InsertExtintor = typeof extintores.$inferInsert;

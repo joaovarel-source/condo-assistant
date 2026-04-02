@@ -32,6 +32,7 @@ import Visitas from "./pages/Visitas";
 import Templates from "./pages/Templates";
 import LogsSincronizacao from "./pages/LogsSincronizacao";
 import Calendario from "./pages/Calendario";
+import Extintores from "./pages/Extintores";
 
 function Router() {
   return (
@@ -63,6 +64,7 @@ function Router() {
       <Route path={"/templates"} component={Templates} />
       <Route path={"/logs-sincronizacao"} component={LogsSincronizacao} />
       <Route path={"/calendario"} component={Calendario} />
+      <Route path={"/extintores"} component={Extintores} />
       <Route component={NotFound} />
     </Switch>
   );

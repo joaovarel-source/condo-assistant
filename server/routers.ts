@@ -43,7 +43,7 @@ import { getCalendarEvents } from "./calendar-events";
 import { getDb } from "./db";
 import { estadoRouter } from "./routers/estado-router";
 import { estadoCriticasRouter } from "./routers/estado-criticas-router";
-import { assembleiasRouter, atasRouter, judicialRouter, sinistrosRouter, inspecoesRouter, obrasRouter, faturacaoRouter } from "./routers/modulos-router";
+import { assembleiasRouter, atasRouter, judicialRouter, sinistrosRouter, inspecoesRouter, obrasRouter, faturacaoRouter, extintoresRouter } from "./routers/modulos-router";
 import { contratosRouter, sinistrosReembolsosRouter, chavesRouter } from "./routers/prioridade2-router";
 import { visitasRouter } from "./routers/visitas-router";
 // Google OAuth removido - usando importação manual de emails
@@ -797,6 +797,7 @@ export const appRouter = router({
   inspecoes: inspecoesRouter,
   obras: obrasRouter,
   faturacao: faturacaoRouter,
+  extintores: extintoresRouter,
   contratos: contratosRouter,
   sinistrosReembolsos: sinistrosReembolsosRouter,
   chaves: chavesRouter,
