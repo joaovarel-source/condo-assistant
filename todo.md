@@ -193,16 +193,6 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 
 **Sistema desenvolvido para gestão manual de condomínios em Portugal. Pronto para operação em produção. Sem pendências abertas.**
 
----
-
-## Alinhamento de Código-Fonte com Runtime (Confirmado)
-
-- [x] Verificado: App.tsx tem rotas de Calendario e Extintores
-- [x] Verificado: DashboardLayout.tsx tem menu items de Calendario e Extintores
-- [x] Verificado: Ficheiros de páginas existem (Calendario.tsx, Extintores.tsx)
-- [x] Verificado: Menu em ordem alfabética com Dashboard no topo
-- [x] Confirmado: Código-fonte e runtime totalmente alinhados (checkpoint fda4a75d)
-
 
 ---
 

@@ -204,7 +204,7 @@ export const inspecoesRouter = router({
   listar: protectedProcedure.query(async ({ ctx }) => {
     const db = await getDb();
     if (!db) throw new Error("Erro ao conectar à base de dados");
-    return await db.select().from(inspecoes).where(eq(inspecoes.deletedAt, null));
+    return await db.select().from(inspecoes);
   }),
 
   obterPorId: protectedProcedure
@@ -212,64 +212,8 @@ export const inspecoesRouter = router({
     .query(async ({ ctx, input }) => {
       const db = await getDb();
       if (!db) throw new Error("Erro ao conectar à base de dados");
-      const result = await db.select().from(inspecoes).where(and(eq(inspecoes.id, input), eq(inspecoes.deletedAt, null))).limit(1);
+      const result = await db.select().from(inspecoes).where(eq(inspecoes.id, input)).limit(1);
       return result[0] || null;
-    }),
-
-  criar: protectedProcedure
-    .input(z.object({
-      condominioId: z.number(),
-      tipoInspecao: z.enum(["gas", "elevadores", "scie_incendio", "eletricidade", "carregamento_ve", "avac_ventilacao", "outros"]),
-      entidadeEmpresa: z.string().optional(),
-      tecnico: z.string().optional(),
-      dataUltimaInspecao: z.date().optional(),
-      dataProximaInspecao: z.date().optional(),
-      estado: z.enum(["pendente", "concluida", "com_problemas"]).optional(),
-      resultado: z.string().optional(),
-      observacoes: z.string().optional(),
-      referenciaRelatorio: z.string().optional(),
-      numeroCertificado: z.string().optional(),
-      obrigatoria: z.boolean().optional(),
-    }))
-    .mutation(async ({ ctx, input }) => {
-      const db = await getDb();
-      if (!db) throw new Error("Erro ao conectar à base de dados");
-      const diasAteProxima = input.dataProximaInspecao ? Math.ceil((input.dataProximaInspecao.getTime() - Date.now()) / (1000 * 60 * 60 * 24)) : null;
-      const result = await db.insert(inspecoes).values({ ...input, diasAteProximaInspecao: diasAteProxima });
-      return result;
-    }),
-
-  atualizar: protectedProcedure
-    .input(z.object({
-      id: z.number(),
-      condominioId: z.number().optional(),
-      tipoInspecao: z.enum(["gas", "elevadores", "scie_incendio", "eletricidade", "carregamento_ve", "avac_ventilacao", "outros"]).optional(),
-      entidadeEmpresa: z.string().optional(),
-      tecnico: z.string().optional(),
-      dataUltimaInspecao: z.date().optional(),
-      dataProximaInspecao: z.date().optional(),
-      estado: z.enum(["pendente", "concluida", "com_problemas"]).optional(),
-      resultado: z.string().optional(),
-      observacoes: z.string().optional(),
-      referenciaRelatorio: z.string().optional(),
-      numeroCertificado: z.string().optional(),
-      obrigatoria: z.boolean().optional(),
-    }))
-    .mutation(async ({ ctx, input }) => {
-      const db = await getDb();
-      if (!db) throw new Error("Erro ao conectar à base de dados");
-      const { id, ...updateData } = input;
-      const diasAteProxima = updateData.dataProximaInspecao ? Math.ceil((updateData.dataProximaInspecao.getTime() - Date.now()) / (1000 * 60 * 60 * 24)) : undefined;
-      const result = await db.update(inspecoes).set({ ...updateData, ...(diasAteProxima !== undefined && { diasAteProximaInspecao: diasAteProxima }) }).where(eq(inspecoes.id, id));
-      return result;
-    }),
-
-  deletar: protectedProcedure
-    .input(z.number())
-    .mutation(async ({ ctx, input }) => {
-      const db = await getDb();
-      if (!db) throw new Error("Erro ao conectar à base de dados");
-      return await db.update(inspecoes).set({ deletedAt: new Date() }).where(eq(inspecoes.id, input));
     }),
 });
 
