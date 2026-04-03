@@ -86,27 +86,39 @@ export async function getCalendarEvents(
       console.log("Tabela assembleias não disponível ou erro na query");
     }
 
-    // Inspeções
+    // Inspeções - usar dataProximaInspecao como data principal
     try {
       const inspecoesData = await db.query.inspecoes.findMany({
-        where: (ins: any) => and(
-          eq(ins.userId, userId),
-          between(ins.dataInspecao, startDate, endDate)
-        ),
+        where: (ins: any) => ins.dataProximaInspecao ? and(
+          between(ins.dataProximaInspecao, startDate, endDate)
+        ) : undefined,
       });
 
       if (Array.isArray(inspecoesData) && inspecoesData.length > 0) {
         for (const ins of inspecoesData) {
-          events.push({
-            id: `ins-${ins.id}`,
-            tipo: "inspecao",
-            titulo: ins.titulo || "Inspeção",
-            data: new Date(ins.dataInspecao),
-            condominioId: ins.condominioId,
-            nomeCondominio: "Condomínio",
-            estado: ins.estado,
-            descricao: ins.descricao,
-          });
+          if (ins.dataProximaInspecao) {
+            const tipoLabel: Record<string, string> = {
+              gas: "Inspeção de Gás",
+              elevadores: "Inspeção de Elevadores",
+              scie_incendio: "Inspeção SCIE Incêndio",
+              eletricidade: "Inspeção Eletricidade",
+              carregamento_ve: "Inspeção Carregamento VE",
+              avac_ventilacao: "Inspeção AVAC/Ventilação",
+              outros: "Inspeção Outros",
+            };
+            
+            events.push({
+              id: `ins-${ins.id}`,
+              tipo: "inspecao",
+              titulo: `${tipoLabel[ins.tipoInspecao] || "Inspeção"} - ${ins.entidadeEmpresa || "Sem empresa"}`,
+              data: new Date(ins.dataProximaInspecao),
+              condominioId: ins.condominioId,
+              nomeCondominio: "Condomínio",
+              estado: ins.estado,
+              descricao: `Técnico: ${ins.tecnico || "N/A"} | Dias até inspeção: ${ins.diasAteProximaInspecao || "N/A"}`,
+              urgencia: ins.diasAteProximaInspecao && ins.diasAteProximaInspecao < 30 ? "alta" : undefined,
+            });
+          }
         }
       }
     } catch (e) {

@@ -136,8 +136,22 @@ export async function getCondominioById(id: number, userId: number) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// Condomínios são geridos apenas via Improxy (tabela improxyCondominios)
-// Não usar createCondominio - condomínios são importados do Improxy
+// Função para obter condomínios criados manualmente
+export async function getCondominiosManuaisByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(condominios).where(
+    eq(condominios.userId, userId)
+  ).orderBy(
+    sql`CAST(${condominios.codigo} AS UNSIGNED)`,
+    asc(condominios.nome)
+  );
+}
+
+// Condomínios podem vir de duas fontes:
+// 1. improxyCondominios (dados do Improxy)
+// 2. condominios (criados manualmente)
 
 // ============================================
 // Comunicações queries

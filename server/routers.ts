@@ -8,6 +8,7 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import {
   getCondominiosByUserId,
   getCondominioById,
+  getCondominiosManuaisByUserId,
   getComunicacoesByUserId,
   getComunicacoesByCondominio,
   createComunicacao,
@@ -110,7 +111,7 @@ export const appRouter = router({
   // ============================================
   condominios: router({
     list: protectedProcedure.query(async ({ ctx }) => {
-      return await getCondominiosByUserId(ctx.user.id);
+      return await getCondominiosManuaisByUserId(ctx.user.id);
     }),
 
     get: protectedProcedure
@@ -119,8 +120,74 @@ export const appRouter = router({
         return await getCondominioById(input.id, ctx.user.id);
       }),
 
-    // Condomínios são geridos apenas via Integração Improxy
-    // Criação e edição manual não são permitidas
+    create: protectedProcedure
+      .input(z.object({
+        codigo: z.string().min(1),
+        nome: z.string().min(1),
+        morada: z.string().min(1),
+        nif: z.string().optional(),
+        endereco: z.string().optional(),
+        cidade: z.string().optional(),
+        codigoPostal: z.string().optional(),
+        contactoPrincipal: z.string().optional(),
+        emailCondominio: z.string().optional(),
+        telefonePrincipal: z.string().optional(),
+        numeroFracoes: z.number().optional(),
+        zonas: z.number().optional(),
+        seguroColetivo: z.boolean().optional(),
+        iban: z.string().optional(),
+        gestor: z.string().optional(),
+        inicioExercicio: z.date().optional(),
+        fimExercicio: z.date().optional(),
+        administracaoInterna: z.boolean().optional(),
+        estado: z.enum(["ativo", "inativo", "suspenso"]).optional(),
+        dataConstituicao: z.date().optional(),
+        notas: z.string().optional(),
+        ativo: z.boolean().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Erro ao conectar a base de dados");
+        const result = await db.insert(condominios).values({
+          userId: ctx.user.id,
+          ...input,
+        });
+        return result;
+      }),
+
+    update: protectedProcedure
+      .input(z.object({
+        id: z.number(),
+        codigo: z.string().optional(),
+        nome: z.string().optional(),
+        morada: z.string().optional(),
+        nif: z.string().optional(),
+        endereco: z.string().optional(),
+        cidade: z.string().optional(),
+        codigoPostal: z.string().optional(),
+        contactoPrincipal: z.string().optional(),
+        emailCondominio: z.string().optional(),
+        telefonePrincipal: z.string().optional(),
+        numeroFracoes: z.number().optional(),
+        zonas: z.number().optional(),
+        seguroColetivo: z.boolean().optional(),
+        iban: z.string().optional(),
+        gestor: z.string().optional(),
+        inicioExercicio: z.date().optional(),
+        fimExercicio: z.date().optional(),
+        administracaoInterna: z.boolean().optional(),
+        estado: z.enum(["ativo", "inativo", "suspenso"]).optional(),
+        dataConstituicao: z.date().optional(),
+        notas: z.string().optional(),
+        ativo: z.boolean().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Erro ao conectar a base de dados");
+        const { id, ...updateData } = input;
+        const result = await db.update(condominios).set(updateData).where(eq(condominios.id, id));
+        return result;
+      }),
   }),
 
   // ============================================
