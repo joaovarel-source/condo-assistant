@@ -1,4 +1,4 @@
- (cd "$(git rev-parse --show-toplevel)" && git apply --3way <<'EOF' 
+  (cd "$(git rev-parse --show-toplevel)" && git apply --3way <<'EOF' 
 diff --git a/client/src/pages/Login.tsx b/client/src/pages/Login.tsx
 index 893b5097370f3ca52f9c54a82334d48f486b4cc2..f88cec9df09965c1e1097851b01e9375305c5b7d 100644
 --- a/client/src/pages/Login.tsx
