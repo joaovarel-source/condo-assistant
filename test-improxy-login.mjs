@@ -1,132 +1,107 @@
-import { chromium } from 'playwright';
-import fs from 'fs';
+// Test script to simulate Improxy login and capture exact responses
+import axios from 'axios';
+import { CookieJar } from 'tough-cookie';
+import { wrapper } from 'axios-cookiejar-support';
 
-const EMAIL = '18.gestor@gmail.com';
-const PASSWORD = 'Greathouse18';
-const URL = 'https://admin1.improxy.com/';
+const baseUrl = 'https://admin1.improxy.com';
+const cookieJar = new CookieJar();
 
-async function testImproxyLogin() {
-  const browser = await chromium.launch({ headless: false }); // headless: false para ver o browser
-  const page = await browser.newPage();
-  
-  const logs = [];
-  
-  // Interceptar requisições
-  page.on('response', response => {
-    logs.push({
-      url: response.url(),
-      status: response.status(),
-      timestamp: new Date().toISOString(),
-    });
-    console.log(`[RESPONSE] ${response.status()} ${response.url()}`);
-  });
+const client = wrapper(
+  axios.create({
+    baseURL: baseUrl,
+    jar: cookieJar,
+    withCredentials: true,
+    timeout: 30000,
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+      'Accept': 'application/json, text/javascript, */*; q=0.01',
+      'Accept-Language': 'pt-PT,pt;q=0.9,en-US;q=0.8,en;q=0.7',
+      'X-Requested-With': 'XMLHttpRequest',
+      'Referer': 'https://admin1.improxy.com/',
+    },
+  })
+);
 
+async function testLogin() {
   try {
-    console.log('\n=== INICIANDO TESTE DE LOGIN DO IMPROXY ===\n');
-    
-    // 1. Navegar para a página
-    console.log('1. Navegando para ' + URL);
-    await page.goto(URL, { waitUntil: 'networkidle', timeout: 30000 });
-    console.log('✓ Página carregada');
-    
-    // 2. Capturar screenshot
-    await page.screenshot({ path: 'improxy-login-page.png' });
-    console.log('✓ Screenshot salvo: improxy-login-page.png');
-    
-    // 3. Verificar elementos da página
-    console.log('\n2. Procurando elementos de login...');
-    const emailInput = await page.$('input[type="email"], input[name*="email"], input[placeholder*="email"], input[id*="email"]');
-    const passwordInput = await page.$('input[type="password"]');
-    const submitButton = await page.$('button[type="submit"], button:has-text("Login"), button:has-text("Entrar"), input[type="submit"]');
-    
-    console.log(`   - Email input: ${emailInput ? '✓ Encontrado' : '✗ Não encontrado'}`);
-    console.log(`   - Password input: ${passwordInput ? '✓ Encontrado' : '✗ Não encontrado'}`);
-    console.log(`   - Submit button: ${submitButton ? '✓ Encontrado' : '✗ Não encontrado'}`);
-    
-    // 4. Listar todos os inputs
-    const allInputs = await page.$$('input');
-    console.log(`\n   Total de inputs na página: ${allInputs.length}`);
-    for (let i = 0; i < allInputs.length; i++) {
-      const type = await allInputs[i].getAttribute('type');
-      const name = await allInputs[i].getAttribute('name');
-      const id = await allInputs[i].getAttribute('id');
-      const placeholder = await allInputs[i].getAttribute('placeholder');
-      console.log(`   Input ${i}: type=${type}, name=${name}, id=${id}, placeholder=${placeholder}`);
-    }
-    
-    // 5. Listar todos os buttons
-    const allButtons = await page.$$('button');
-    console.log(`\n   Total de buttons na página: ${allButtons.length}`);
-    for (let i = 0; i < allButtons.length; i++) {
-      const text = await allButtons[i].textContent();
-      const type = await allButtons[i].getAttribute('type');
-      console.log(`   Button ${i}: type=${type}, text=${text?.trim()}`);
-    }
-    
-    // 6. Tentar fazer login
-    if (emailInput && passwordInput) {
-      console.log('\n3. Preenchendo formulário de login...');
-      await emailInput.fill(EMAIL);
-      console.log(`   ✓ Email preenchido: ${EMAIL}`);
-      
-      await passwordInput.fill(PASSWORD);
-      console.log(`   ✓ Password preenchida`);
-      
-      if (submitButton) {
-        console.log('\n4. Clicando em submit...');
-        await submitButton.click();
-      } else {
-        console.log('\n4. Pressionando Enter...');
-        await passwordInput.press('Enter');
+    // Step 1: Get session cookie
+    console.log('=== STEP 1: Get Session Cookie ===');
+    const step1 = await client.get('/', {
+      headers: { 'Accept': 'text/html', 'X-Requested-With': undefined },
+      validateStatus: () => true,
+    });
+    console.log('Status:', step1.status);
+    console.log('Headers:', JSON.stringify(Object.fromEntries(
+      Object.entries(step1.headers).filter(([k]) => ['set-cookie', 'content-type', 'location'].includes(k.toLowerCase()))
+    ), null, 2));
+    const cookies1 = await cookieJar.getCookies(baseUrl);
+    console.log('Cookies:', cookies1.map(c => `${c.key}=${c.value.substring(0, 20)}...`).join(', '));
+    console.log('');
+
+    // Step 2: Login - we need real credentials for this
+    // For now, test with dummy credentials to see the response format
+    console.log('=== STEP 2: Login (dummy credentials) ===');
+    const token = {
+      Type: 0,
+      Culture: 'pt-PT',
+      Guid: '',
+      Company: '',
+      UserName: 'test@example.com',
+      Password: 'testpassword',
+      ExpireDate: null,
+      Link: null,
+      Error: 0,
+      PageTitle: '',
+      KeepToken: false,
+      UserID: 0,
+      FeedBackUrl: null,
+      Default: '',
+      RedirectUrl: '',
+      Retry: 2,
+      UserNameRecover: '',
+    };
+
+    const step2 = await client.get(
+      '/App_Modules/core/login/handlers/login.ashx',
+      {
+        params: {
+          action: '0',
+          checkmultiaccess: 'true',
+          closesession: 'true',
+          token: JSON.stringify(token),
+          is_deco: 'false',
+          screen_width: '1920',
+        },
+        validateStatus: () => true,
       }
-      
-      // Aguardar navegação
-      console.log('\n5. Aguardando resposta do servidor...');
-      try {
-        await page.waitForNavigation({ waitUntil: 'networkidle', timeout: 15000 });
-        console.log('✓ Navegação concluída');
-      } catch (e) {
-        console.log('⚠ Timeout na navegação (pode ser normal)');
-      }
-      
-      // Capturar screenshot após login
-      await page.screenshot({ path: 'improxy-after-login.png' });
-      console.log('✓ Screenshot salvo: improxy-after-login.png');
-      
-      // Verificar se login foi bem-sucedido
-      const currentUrl = page.url();
-      console.log(`\n6. URL atual: ${currentUrl}`);
-      
-      const logoutButton = await page.$('a:has-text("Logout"), a:has-text("Sair"), button:has-text("Logout")');
-      if (logoutButton) {
-        console.log('✓ Login bem-sucedido! (Botão Logout encontrado)');
-      } else if (currentUrl.includes('login') || currentUrl.includes('auth')) {
-        console.log('✗ Login falhou - ainda na página de login');
-      } else {
-        console.log('? Status incerto - não está na página de login mas logout não encontrado');
-      }
-      
-      // Capturar conteúdo da página
-      const pageContent = await page.content();
-      fs.writeFileSync('improxy-page-content.html', pageContent);
-      console.log('✓ Conteúdo da página salvo: improxy-page-content.html');
-      
-    } else {
-      console.log('✗ Não foi possível encontrar os campos de login');
-    }
-    
-    // Aguardar um pouco para visualizar
-    console.log('\n7. Aguardando 10 segundos para visualização...');
-    await page.waitForTimeout(10000);
-    
+    );
+    console.log('Status:', step2.status);
+    console.log('Content-Type:', step2.headers['content-type']);
+    console.log('Data type:', typeof step2.data);
+    console.log('Data:', JSON.stringify(step2.data).substring(0, 500));
+    const cookies2 = await cookieJar.getCookies(baseUrl);
+    console.log('Cookies:', cookies2.map(c => `${c.key}=${c.value.substring(0, 20)}...`).join(', '));
+    console.log('');
+
+    // Step 3: Setup (will fail with dummy credentials, but shows response format)
+    console.log('=== STEP 3: Setup ===');
+    const step3 = await client.get(
+      '/App_Modules/core/login/handlers/login.ashx',
+      { params: { action: '1' }, validateStatus: () => true }
+    );
+    console.log('Status:', step3.status);
+    console.log('Content-Type:', step3.headers['content-type']);
+    console.log('Data type:', typeof step3.data);
+    console.log('Data:', JSON.stringify(step3.data).substring(0, 500));
+    console.log('');
+
   } catch (error) {
-    console.error('\n✗ ERRO:', error.message);
-  } finally {
-    await browser.close();
-    console.log('\n=== TESTE CONCLUÍDO ===\n');
-    console.log('Logs de requisições:');
-    console.log(JSON.stringify(logs, null, 2));
+    console.error('Error:', error.message);
+    if (error.response) {
+      console.error('Response status:', error.response.status);
+      console.error('Response data:', JSON.stringify(error.response.data).substring(0, 500));
+    }
   }
 }
 
-testImproxyLogin().catch(console.error);
+testLogin();

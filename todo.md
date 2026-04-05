@@ -335,3 +335,24 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [ ] Diagnosticar eventos por módulo
 - [ ] Validar que todos os módulos aparecem no calendário
 - [ ] Build sem erros
+
+
+### Fase 10: Correção BD + Improxy
+- [ ] Criar migration para alinhar tabela condominios com schema (colunas faltando)
+- [ ] Aplicar migration na BD e validar query sem erro 500
+- [ ] Diagnosticar e corrigir login/setup Improxy (Setup falhou)
+- [ ] Testar sincronização Improxy completa
+- [ ] Validar contador "No Sistema" atualizado
+
+
+### Fase 11: Migration Segura Inspecoes + Validação BD
+- [x] Verificar se migration 0020 (condominios) foi aplicada na BD
+- [x] Corrigir erros TypeScript (isNull em modulos-router.ts)
+- [x] Aplicar migration 0020 segura (ADD sem UNIQUE INDEX)
+- [x] Analisar estrutura atual da tabela inspecoes na BD
+- [x] Mapear campos antigos → novos de inspecoes
+- [x] Criar migration 0021 (ADD COLUMN novos campos)
+- [x] Criar migration 0022 (UPDATE dados antigos → novos)
+- [x] Aplicar migrations 0021 + 0022
+- [x] Validar build e alinhamento backend-BD
+- [x] Entregar relatório final com ficheiros alterados

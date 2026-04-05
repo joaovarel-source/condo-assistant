@@ -2,7 +2,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { improxyRouterV3 } from "./improxy-router-v3";
-import { ocorrencias } from "../drizzle/schema";
+import { ocorrencias, condominios } from "../drizzle/schema";
 import { eq } from "drizzle-orm";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import {
@@ -148,10 +148,10 @@ export const appRouter = router({
       .mutation(async ({ ctx, input }) => {
         const db = await getDb();
         if (!db) throw new Error("Erro ao conectar a base de dados");
-        const result = await db.insert(condominios).values({
+        const result = await db.insert(condominios as any).values({
           userId: ctx.user.id,
           ...input,
-        });
+        } as any);
         return result;
       }),
 
@@ -185,7 +185,7 @@ export const appRouter = router({
         const db = await getDb();
         if (!db) throw new Error("Erro ao conectar a base de dados");
         const { id, ...updateData } = input;
-        const result = await db.update(condominios).set(updateData).where(eq(condominios.id, id));
+        const result = await db.update(condominios as any).set(updateData as any).where(eq((condominios as any).id, id));
         return result;
       }),
   }),

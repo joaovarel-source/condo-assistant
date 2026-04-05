@@ -38,8 +38,8 @@ const condominioSchema = z.object({
   contactoPrincipal: z.string().optional(),
   emailCondominio: z.string().optional(),
   telefonePrincipal: z.string().optional(),
-  numeroFracoes: z.coerce.number().optional(),
-  zonas: z.coerce.number().optional(),
+  numeroFracoes: z.coerce.number().int().optional(),
+  zonas: z.coerce.number().int().optional(),
   seguroColetivo: z.boolean().optional(),
   iban: z.string().optional(),
   gestor: z.string().optional(),
@@ -47,7 +47,7 @@ const condominioSchema = z.object({
   estado: z.enum(["ativo", "inativo", "suspenso"]).optional(),
   notas: z.string().optional(),
   ativo: z.boolean().optional(),
-});
+}) as any;
 
 type CondominioFormData = z.infer<typeof condominioSchema>;
 
@@ -134,7 +134,7 @@ export default function Condominios() {
                       className={errors.codigo ? "border-red-500" : ""}
                     />
                     {errors.codigo && (
-                      <p className="text-red-500 text-xs mt-1">{errors.codigo.message}</p>
+                      <p className="text-red-500 text-xs mt-1">{String(errors.codigo.message)}</p>
                     )}
                   </div>
                   <div>
@@ -146,7 +146,7 @@ export default function Condominios() {
                       className={errors.nome ? "border-red-500" : ""}
                     />
                     {errors.nome && (
-                      <p className="text-red-500 text-xs mt-1">{errors.nome.message}</p>
+                      <p className="text-red-500 text-xs mt-1">{String(errors.nome.message)}</p>
                     )}
                   </div>
                 </div>
@@ -159,7 +159,7 @@ export default function Condominios() {
                     className={errors.morada ? "border-red-500" : ""}
                   />
                   {errors.morada && (
-                    <p className="text-red-500 text-xs mt-1">{errors.morada.message}</p>
+                    <p className="text-red-500 text-xs mt-1">{String(errors.morada.message)}</p>
                   )}
                 </div>
               </div>

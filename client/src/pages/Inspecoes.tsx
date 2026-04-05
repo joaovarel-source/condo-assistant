@@ -14,17 +14,17 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { AlertCircle, CheckCircle2, Clock, Plus, Trash2, Edit2 } from "lucide-react";
 
-const tiposInspecao = ["gas", "elevadores", "scie_incendio", "eletricidade", "carregamento_ve", "avac_ventilacao", "outros"];
+const tiposInspecao = ["gas", "elevadores", "scie_incendio", "eletricidade", "carregamento_ve", "avac_ventilacao", "outros"] as const;
 const estados = ["pendente", "concluida", "com_problemas"];
 
 const inspecaoSchema = z.object({
   condominioId: z.number().min(1, "Condomínio obrigatório"),
-  tipoInspecao: z.enum(tiposInspecao as [string, ...string[]]),
+  tipoInspecao: z.enum(tiposInspecao),
   entidadeEmpresa: z.string().optional(),
   tecnico: z.string().optional(),
   dataUltimaInspecao: z.date().optional(),
   dataProximaInspecao: z.date().optional(),
-  estado: z.enum(estados as [string, ...string[]]).optional(),
+  estado: z.enum(["pendente", "concluida", "com_problemas"] as const).optional(),
   resultado: z.string().optional(),
   observacoes: z.string().optional(),
   referenciaRelatorio: z.string().optional(),
@@ -40,7 +40,7 @@ export default function Inspecoes() {
   const [searchTerm, setSearchTerm] = useState("");
 
   const { data: inspecoes = [], isLoading, refetch } = trpc.inspecoes.listar.useQuery();
-  const { data: condominios = [] } = trpc.condominios.listar.useQuery();
+  const { data: condominios = [] } = trpc.condominios.list.useQuery();
   const criarMutation = trpc.inspecoes.criar.useMutation();
   const atualizarMutation = trpc.inspecoes.atualizar.useMutation();
   const deletarMutation = trpc.inspecoes.deletar.useMutation();

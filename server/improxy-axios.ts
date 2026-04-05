@@ -175,9 +175,14 @@ class ImproxyClient {
       );
 
       const loginData = loginResp.data;
-      if (!loginData?.success) {
-        this.addLog('Login', 'error', 'Login falhou - credenciais inválidas', loginData);
-        return { success: false, error: 'Credenciais inválidas' };
+      this.addLog('Login', 'warning', `Login response: success=${loginData?.success}, result=${loginData?.result}, message=${loginData?.message}`);
+      
+      // IMPORTANTE: O Improxy retorna success=true mesmo com credenciais erradas!
+      // O campo correto para verificar é "result" (true = login OK, false = credenciais inválidas)
+      if (!loginData?.result) {
+        const errorMsg = loginData?.message || loginData?.submessage || 'Credenciais inválidas';
+        this.addLog('Login', 'error', `Login falhou: ${errorMsg}`, loginData);
+        return { success: false, error: `Credenciais inválidas: ${errorMsg}` };
       }
       this.addLog('Login', 'success', 'Credenciais aceites!');
 
@@ -189,9 +194,37 @@ class ImproxyClient {
       );
       
       const setupData = setupResp.data;
+      this.addLog('Login', 'warning', `Setup response status: ${setupResp.status}`, {
+        statusCode: setupResp.status,
+        headers: Object.fromEntries(Object.entries(setupResp.headers || {}).filter(([k]) => ['content-type', 'set-cookie', 'location'].includes(k.toLowerCase()))),
+        dataType: typeof setupData,
+        dataPreview: typeof setupData === 'string' ? setupData.substring(0, 500) : JSON.stringify(setupData)?.substring(0, 500),
+      });
+      
       if (!setupData?.success) {
-        this.addLog('Login', 'error', 'Setup falhou', setupData);
-        return { success: false, error: 'Setup falhou' };
+        // Tentar interpretar resposta como string (pode ser HTML redirect)
+        if (typeof setupData === 'string' && (setupData.includes('default.aspx') || setupData.includes('redirect'))) {
+          this.addLog('Login', 'warning', 'Setup retornou HTML em vez de JSON - tentando extrair redirect URL');
+          const redirectMatch = setupData.match(/url['"]?\s*[:=]\s*['"]([^'"]+)['"]/);
+          if (redirectMatch) {
+            this.addLog('Login', 'success', `URL extraída do HTML: ${redirectMatch[1]}`);
+            // Continue with extracted URL
+            const setupDataOverride = { success: true, url: redirectMatch[1] };
+            Object.assign(setupData || {}, setupDataOverride);
+          }
+        }
+        
+        // Se ainda falha, verificar se é um problema de cookies
+        const cookies = await this.cookieJar.getCookies(this.baseUrl);
+        this.addLog('Login', 'warning', `Cookies ativos: ${cookies.map(c => c.key).join(', ')}`);
+        
+        if (!setupData?.success) {
+          this.addLog('Login', 'error', 'Setup falhou - resposta detalhada', {
+            status: setupResp.status,
+            data: typeof setupData === 'string' ? setupData.substring(0, 1000) : setupData,
+          });
+          return { success: false, error: `Setup falhou (HTTP ${setupResp.status})` };
+        }
       }
       this.addLog('Login', 'success', `URL de redirecionamento: ${setupData.url}`);
 

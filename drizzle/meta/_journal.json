@@ -127,6 +127,20 @@
       "when": 1775135497065,
       "tag": "0017_chemical_post",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "5",
+      "when": 1775218202779,
+      "tag": "0018_fine_leader",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "5",
+      "when": 1775340555198,
+      "tag": "0019_misty_lady_mastermind",
+      "breakpoints": true
     }
   ]
 }

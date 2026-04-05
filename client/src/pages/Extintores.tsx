@@ -130,7 +130,7 @@ export default function Extintores() {
     const condominio = condominios?.find((c: any) => c.id === ext.condominioId);
     const searchLower = searchTerm.toLowerCase();
     return (
-      condominio?.name?.toLowerCase().includes(searchLower) ||
+      condominio?.nome?.toLowerCase().includes(searchLower) ||
       ext.tipo?.toLowerCase().includes(searchLower) ||
       ext.empresa?.toLowerCase().includes(searchLower) ||
       ext.tecnico?.toLowerCase().includes(searchLower)
@@ -160,7 +160,7 @@ export default function Extintores() {
                 <select {...register("condominioId", { valueAsNumber: true })} className="w-full border rounded px-3 py-2">
                   <option value="">Selecione um condomínio</option>
                   {condominios?.map((c: any) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
+                    <option key={c.id} value={c.id}>{c.nome}</option>
                   ))}
                 </select>
                 {errors.condominioId && <p className="text-red-500 text-xs">{errors.condominioId.message}</p>}
@@ -233,7 +233,7 @@ export default function Extintores() {
                   <div className="flex justify-between items-start">
                     <div>
                       <CardTitle className="flex items-center gap-2">
-                        {condominio?.name || "Condomínio desconhecido"}
+                        {condominio?.nome || "Condomínio desconhecido"}
                         {getStatusBadge(extintor.diasAteProximaInspecao)}
                       </CardTitle>
                       <CardDescription>{extintor.tipo || "Tipo não especificado"}</CardDescription>
@@ -289,7 +289,7 @@ export default function Extintores() {
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
                     <p className="text-muted-foreground">Condomínio</p>
-                    <p>{condominios?.find((c: any) => c.id === selectedExtintor.condominioId)?.name}</p>
+                    <p>{condominios?.find((c: any) => c.id === selectedExtintor.condominioId)?.nome}</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">Tipo</p>

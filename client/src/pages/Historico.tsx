@@ -216,8 +216,8 @@ export default function Historico() {
                 <SelectContent>
                   <SelectItem value="">Todos</SelectItem>
                   {condominios?.map(c => (
-                    <SelectItem key={c.id} value={c.name || `condo-${c.id}`}>
-                      {c.name}
+                    <SelectItem key={c.id} value={c.nome || `condo-${c.id}`}>
+                      {c.nome}
                     </SelectItem>
                   ))}
                 </SelectContent>

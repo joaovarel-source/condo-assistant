@@ -70,7 +70,7 @@ export default function Relatorios() {
       }
 
       // Simular geração de relatório
-      toast.success(`${template?.nome} para ${condominio.name} pronto para download`);
+      toast.success(`${template?.nome} para ${condominio.nome} pronto para download`);
     } catch (error) {
       toast.error('Erro ao gerar relatório');
     } finally {
@@ -127,8 +127,8 @@ export default function Relatorios() {
                   {condominios && condominios.length > 0 ? (
                     condominios.map((condominio) => (
                       <option key={condominio.id} value={condominio.id.toString()}>
-                        {condominio.name}
-                        {condominio.city ? ` (${condominio.city})` : ''}
+                        {condominio.nome}
+                        {condominio.cidade ? ` (${condominio.cidade})` : ''}
                       </option>
                     ))
                   ) : (
