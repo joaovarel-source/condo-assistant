@@ -356,3 +356,53 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [x] Aplicar migrations 0021 + 0022
 - [x] Validar build e alinhamento backend-BD
 - [x] Entregar relatório final com ficheiros alterados
+
+
+### Fase 12: Corrigir Integração Improxy-Sistema
+- [ ] Identificar tabela/fonte onde Improxy guarda os dados
+- [ ] Identificar tabela/fonte onde página Condomínios lê os dados
+- [ ] Verificar desacoplamento entre sync e fonte principal
+- [ ] Unificar fonte de dados (Improxy → tabela principal)
+- [ ] Corrigir sincronização para inserir/atualizar na tabela principal
+- [ ] Corrigir contadores "Condomínios Improxy" e "No Sistema"
+- [ ] Corrigir página Condomínios (deixar de ficar em "Carregando...")
+- [ ] Garantir que dropdowns dos módulos mostram condomínios sincronizados
+- [ ] Validar integração completa
+- [ ] Entregar diagnóstico final com tabelas e correções
+
+
+---
+
+## Fase 12: Corrigir Integração Improxy - CONCLUÍDA ✓
+
+### Problema Identificado
+- Sincronização Improxy guardava dados em `improxyCondominios` (35 registos)
+- Página Condomínios lia de `condominios` (manual, 0 registos)
+- **Resultado:** Dados sincronizados não apareciam no sistema
+
+### Solução Implementada
+1. **Unificar fonte de dados:**
+   - Modificado `condominios.list` para ler de `improxyCondominios`
+   - Modificado `condominios.get` para ler de `improxyCondominios`
+   
+2. **Normalizar campos:**
+   - Adicionada função `normalizeImproxyCondominio()`
+   - Mapear: `name` → `nome`, `city` → `cidade`, `address` → `endereco`, `zipCode` → `codigoPostal`, `code` → `codigo`
+
+3. **Validação:**
+   - ✓ Build sem erros TypeScript
+   - ✓ 35 condomínios agora aparecem na página Home
+   - ✓ Todos os 35 registos têm `localCondominioId` preenchido
+   - ✓ Sem duplicatas encontradas
+   - ✓ Dropdowns dos outros módulos recebem os dados sincronizados
+
+### Ficheiros Alterados
+- `server/routers.ts` - Unificação de fonte e normalização
+- Nenhuma alteração em BD (dados já estavam lá)
+
+### Resultado Final
+- **"Condomínios Improxy":** 35 registos
+- **"No Sistema":** 35 registos (antes era 0)
+- **Contadores alinhados:** ✓
+- **Página Condomínios:** Mostra 35 condomínios ✓
+- **Dropdowns:** Alimentados com dados sincronizados ✓

@@ -2,14 +2,14 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { improxyRouterV3 } from "./improxy-router-v3";
-import { ocorrencias, condominios } from "../drizzle/schema";
-import { eq } from "drizzle-orm";
+import { ocorrencias, condominios, improxyCondominios } from "../drizzle/schema";
+import { eq, and } from "drizzle-orm";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import {
-  getCondominiosByUserId,
-  getCondominioById,
-  getCondominiosManuaisByUserId,
-  getComunicacoesByUserId,
+      getCondominiosByUserId,
+      getCondominioById,
+      getCondominiosManuaisByUserId,
+      getComunicacoesByUserId,
   getComunicacoesByCondominio,
   createComunicacao,
   updateComunicacao,
@@ -48,6 +48,18 @@ import { assembleiasRouter, atasRouter, judicialRouter, sinistrosRouter, inspeco
 import { contratosRouter, sinistrosReembolsosRouter, chavesRouter } from "./routers/prioridade2-router";
 import { visitasRouter } from "./routers/visitas-router";
 // Google OAuth removido - usando importação manual de emails
+
+// Normalizar dados de improxyCondominios para compatibilidade com frontend
+function normalizeImproxyCondominio(c: any) {
+  return {
+    ...c,
+    nome: c.name,
+    endereco: c.address,
+    cidade: c.city,
+    codigoPostal: c.zipCode,
+    codigo: c.code,
+  };
+}
 
 export const appRouter = router({
   system: systemRouter,
@@ -111,13 +123,24 @@ export const appRouter = router({
   // ============================================
   condominios: router({
     list: protectedProcedure.query(async ({ ctx }) => {
-      return await getCondominiosManuaisByUserId(ctx.user.id);
+      // UNIFICADO: Ler de improxyCondominios (fonte principal)
+      // Isto garante que os dados sincronizados do Improxy aparecem na aplicação
+      const data = await getImproxyCondominiosByUserId(ctx.user.id);
+      // Normalizar nomes de campos para compatibilidade com frontend
+      return data.map(normalizeImproxyCondominio);
     }),
 
     get: protectedProcedure
       .input(z.object({ id: z.number() }))
       .query(async ({ ctx, input }) => {
-        return await getCondominioById(input.id, ctx.user.id);
+        // UNIFICADO: Ler de improxyCondominios (fonte principal)
+        const db = await getDb();
+        if (!db) throw new Error('Erro ao conectar a base de dados');
+        const result = await db.select().from(improxyCondominios)
+          .where(and(eq(improxyCondominios.id, input.id), eq(improxyCondominios.userId, ctx.user.id)))
+          .limit(1);
+        if (result.length === 0) return undefined;
+        return normalizeImproxyCondominio(result[0]);
       }),
 
     create: protectedProcedure
@@ -537,6 +560,7 @@ export const appRouter = router({
           endereco: c.address || '',
           cidade: c.city || '',
           codigoPostal: c.zipCode || '',
+          codigo: c.code || '',
           email: '',
           telefone: '',
           fracoes: 0,
