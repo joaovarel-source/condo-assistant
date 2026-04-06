@@ -521,6 +521,23 @@ export type InsertContratoAvença = typeof contratosAvenças.$inferInsert;
 export const sinistros = mysqlTable("sinistros", {
   id: int("id").autoincrement().primaryKey(),
   condominioId: int("condominioId").notNull(),
+  
+  // Identificação base
+  localizacao: text("localizacao"),
+  numeroProcessoSeguradora: varchar("numeroProcessoSeguradora", { length: 100 }),
+  dataParticipacao: date("dataParticipacao"),
+  numeroProcessoPerito: varchar("numeroProcessoPerito", { length: 100 }),
+  agendamentoPeritagem: date("agendamentoPeritagem"),
+  
+  // Gestão documental / envio
+  elementos: text("elementos"),
+  diaPedido: date("diaPedido"),
+  diaEnvio: date("diaEnvio"),
+  elementosEnviados: text("elementosEnviados"),
+  email: varchar("email", { length: 255 }),
+  hora: varchar("hora", { length: 10 }),
+  
+  // Campos legados (manter compatibilidade)
   dataSinistro: timestamp("dataSinistro"),
   tipoSinistro: varchar("tipoSinistro", { length: 255 }),
   descricao: text("descricao"),
