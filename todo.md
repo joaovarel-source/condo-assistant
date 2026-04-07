@@ -406,3 +406,19 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - **Contadores alinhados:** ✓
 - **Página Condomínios:** Mostra 35 condomínios ✓
 - **Dropdowns:** Alimentados com dados sincronizados ✓
+
+
+### Fase 13: Módulo Sinistros Operacional - Implementação Completa
+- [x] Verificar schema Sinistros e confirmar todos os 13 campos
+- [x] Criar/aplicar migration para campos faltantes
+- [x] Implementar procedures tRPC (criar, atualizar, listar, obterPorId)
+- [x] Implementar formulário create com todos os campos
+- [x] Implementar formulário edit com carregamento de dados
+- [x] Implementar detalhe com 3 secções (Dados base, Envio, Observações)
+- [x] Implementar listagem com campos operacionais
+- [ ] Testar create → grava na BD
+- [ ] Testar edit → atualiza na BD
+- [ ] Testar detalhe → mostra dados corretamente
+- [ ] Testar listagem → mostra dados sincronizados
+- [x] Validar build sem erros
+- [ ] Entregar módulo operacional completo
