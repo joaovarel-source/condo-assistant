@@ -734,3 +734,5 @@ export const fornecedores = mysqlTable("fornecedores", {
 
 export type Fornecedor = typeof fornecedores.$inferSelect;
 export type InsertFornecedor = typeof fornecedores.$inferInsert;
+
+
