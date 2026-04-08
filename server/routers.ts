@@ -48,6 +48,7 @@ import { assembleiasRouter, atasRouter, judicialRouter, inspecoesRouter, obrasRo
 import { faturacaoRouter } from "./routers/faturacao-router";
 import { sinistrosRouter } from "./routers/sinistros-router";
 import { contratosRouter, sinistrosReembolsosRouter, chavesRouter } from "./routers/prioridade2-router";
+import { quotaExtraRouter } from "./routers/quotaExtra-router";
 import { visitasRouter } from "./routers/visitas-router";
 // Google OAuth removido - usando importação manual de emails
 
@@ -895,6 +896,7 @@ export const appRouter = router({
   sinistrosReembolsos: sinistrosReembolsosRouter,
   chaves: chavesRouter,
   visitas: visitasRouter,
+  quotaExtra: quotaExtraRouter,
   calendario: router({
     events: protectedProcedure
       .input(z.object({

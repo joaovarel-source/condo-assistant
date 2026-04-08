@@ -680,3 +680,38 @@ export const extintores = mysqlTable("extintores", {
 
 export type Extintor = typeof extintores.$inferSelect;
 export type InsertExtintor = typeof extintores.$inferInsert;
+
+
+/**
+ * Quota Extra - Quotas extraordinárias por condomínio
+ */
+export const quotaExtra = mysqlTable("quota_extra", {
+  id: int("id").autoincrement().primaryKey(),
+  condominioId: int("condominioId").notNull(),
+  
+  // Identificação base
+  descricao: varchar("descricao", { length: 255 }).notNull(),
+  motivo: text("motivo"),
+  
+  // Valores e periodicidade
+  valorTotal: decimal("valorTotal", { precision: 12, scale: 2 }).notNull(),
+  valorPorFracao: decimal("valorPorFracao", { precision: 12, scale: 2 }),
+  numeroPrestacoes: int("numeroPrestacoes"),
+  valorPrestacao: decimal("valorPrestacao", { precision: 12, scale: 2 }),
+  dataInicio: date("dataInicio"),
+  dataFim: date("dataFim"),
+  
+  // Aprovação e contexto
+  dataAprovacao: date("dataAprovacao"),
+  assembleiaId: int("assembleiaId"),
+  
+  // Estado
+  estado: mysqlEnum("estado", ["ativa", "concluida", "suspensa", "anulada"]).default("ativa").notNull(),
+  observacoes: text("observacoes"),
+  
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type QuotaExtra = typeof quotaExtra.$inferSelect;
+export type InsertQuotaExtra = typeof quotaExtra.$inferInsert;
