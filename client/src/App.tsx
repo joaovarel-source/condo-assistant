@@ -34,6 +34,7 @@ import LogsSincronizacao from "./pages/LogsSincronizacao";
 import Calendario from "./pages/Calendario";
 import Extintores from "./pages/Extintores";
 import QuotaExtra from "./pages/QuotaExtra";
+import Fornecedores from "./pages/Fornecedores";
 
 function Router() {
   return (
@@ -58,6 +59,7 @@ function Router() {
       <Route path={"/inspecoes"} component={Inspecoes} />
       <Route path={"/obras"} component={Obras} />
       <Route path={"/faturacao"} component={Faturacao} />
+      <Route path={"/fornecedores"} component={Fornecedores} />
       <Route path={"/contratos"} component={Contratos} />
       <Route path={"/sinistros-reembolsos"} component={SinistrosReembolsos} />
       <Route path={"/chaves"} component={Chaves} />

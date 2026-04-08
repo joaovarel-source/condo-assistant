@@ -715,3 +715,22 @@ export const quotaExtra = mysqlTable("quota_extra", {
 
 export type QuotaExtra = typeof quotaExtra.$inferSelect;
 export type InsertQuotaExtra = typeof quotaExtra.$inferInsert;
+
+
+/**
+ * Fornecedores (Suppliers)
+ */
+export const fornecedores = mysqlTable("fornecedores", {
+  id: varchar("id", { length: 36 }).primaryKey(),
+  condominioId: int("condominioId").notNull(),
+  categoria: varchar("categoria", { length: 150 }).notNull(),
+  nome: varchar("nome", { length: 255 }).notNull(),
+  telefone: varchar("telefone", { length: 50 }),
+  email: varchar("email", { length: 255 }),
+  observacoes: text("observacoes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Fornecedor = typeof fornecedores.$inferSelect;
+export type InsertFornecedor = typeof fornecedores.$inferInsert;
