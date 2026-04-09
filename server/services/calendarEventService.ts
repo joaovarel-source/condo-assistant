@@ -1,8 +1,8 @@
 import { getDb } from "../db";
-import { assembleias } from "../../drizzle/schema";
+import { assembleias, ocorrencias } from "../../drizzle/schema";
 import { eq, and, gte, lte } from "drizzle-orm";
 
-export type CalendarEventType = "assembleia" | "sinistro" | "obra" | "inspecao" | "visita";
+export type CalendarEventType = "assembleia" | "ocorrencia" | "sinistro" | "obra" | "inspecao" | "visita";
 
 export interface CalendarEvent {
   id: string;
@@ -56,6 +56,42 @@ export async function getCalendarEvents(
         tipoReuniao: assembleia.tipoReuniao,
         hora: assembleia.hora,
         condominioId: assembleia.condominioId,
+      },
+    });
+  }
+
+  // Get Ocorrências
+  const ocorrenciasData = await db
+    .select()
+    .from(ocorrencias)
+    .where(
+      and(
+        gte(ocorrencias.dataAbertura, startDate),
+        lte(ocorrencias.dataAbertura, endDate)
+      )
+    );
+
+  const priorityColors: Record<string, string> = {
+    critica: "#ef4444",
+    alta: "#f97316",
+    media: "#eab308",
+    baixa: "#22c55e",
+  };
+
+  for (const ocorrencia of ocorrenciasData) {
+    if (!ocorrencia.dataAbertura) continue;
+    events.push({
+      id: `ocorrencia-${ocorrencia.id}`,
+      type: "ocorrencia",
+      title: `Ocorrência - ${ocorrencia.titulo || "Sem título"}`,
+      start: ocorrencia.dataAbertura,
+      referenceId: String(ocorrencia.id),
+      metadata: {
+        descricao: ocorrencia.descricao,
+        tipo: ocorrencia.tipo,
+        urgencia: ocorrencia.urgencia,
+        color: priorityColors[ocorrencia.urgencia || "media"] || "#eab308",
+        condominioId: ocorrencia.condominioId,
       },
     });
   }

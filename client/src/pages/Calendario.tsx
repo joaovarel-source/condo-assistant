@@ -15,7 +15,7 @@ import {
 
 interface CalendarEvent {
   id: string;
-  type: "assembleia" | "sinistro" | "obra" | "inspecao" | "visita";
+  type: "assembleia" | "ocorrencia" | "sinistro" | "obra" | "inspecao" | "visita";
   title: string;
   start: Date | string;
   end?: Date | string;
@@ -53,7 +53,22 @@ export default function Calendario() {
   }, [events, filterTipo]);
 
   // Cores por tipo
-  const getEventColor = (type: string) => {
+  const getEventColor = (type: string, metadata?: any) => {
+    if (type === "ocorrencia") {
+      const urgencia = metadata?.urgencia || "media";
+      switch (urgencia) {
+        case "critica":
+          return "bg-red-100 text-red-800";
+        case "alta":
+          return "bg-orange-100 text-orange-800";
+        case "media":
+          return "bg-yellow-100 text-yellow-800";
+        case "baixa":
+          return "bg-green-100 text-green-800";
+        default:
+          return "bg-yellow-100 text-yellow-800";
+      }
+    }
     switch (type) {
       case "assembleia":
         return "bg-blue-100 text-blue-800";
@@ -214,7 +229,8 @@ export default function Calendario() {
                               key={event.id}
                               onClick={() => setSelectedEvent(event)}
                               className={`text-xs p-0.5 rounded cursor-pointer truncate ${getEventColor(
-                                event.type
+                                event.type,
+                                event.metadata
                               )}`}
                             >
                               {event.title}
@@ -257,7 +273,8 @@ export default function Calendario() {
                       key={event.id}
                       onClick={() => setSelectedEvent(event)}
                       className={`p-3 rounded border cursor-pointer hover:shadow-md transition ${getEventColor(
-                        event.type
+                        event.type,
+                        event.metadata
                       )}`}
                     >
                       <div className="flex justify-between items-start">
@@ -297,30 +314,67 @@ export default function Calendario() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div>
-              <span className="font-semibold">Data:</span>{" "}
-              {new Date(selectedEvent.start).toLocaleDateString("pt-PT")}
-            </div>
-            {selectedEvent.metadata.tipoReuniao && (
-              <div>
-                <span className="font-semibold">Tipo:</span> {selectedEvent.metadata.tipoReuniao}
-              </div>
-            )}
-            {selectedEvent.metadata.local && (
-              <div>
-                <span className="font-semibold">Local:</span> {selectedEvent.metadata.local}
-              </div>
-            )}
-            {selectedEvent.metadata.presidiu && (
-              <div>
-                <span className="font-semibold">Presidiu:</span> {selectedEvent.metadata.presidiu}
-              </div>
-            )}
-            {selectedEvent.metadata.observacoes && (
-              <div>
-                <span className="font-semibold">Observações:</span>
-                <p className="text-sm mt-1">{selectedEvent.metadata.observacoes}</p>
-              </div>
+            {selectedEvent.type === "ocorrencia" ? (
+              <>
+                <div>
+                  <span className="font-semibold">Prioridade:</span>
+                  <Badge className="ml-2" variant="outline">
+                    {selectedEvent.metadata.urgencia || "Média"}
+                  </Badge>
+                </div>
+                <div>
+                  <span className="font-semibold">Tipo:</span> {selectedEvent.metadata.tipo || "N/A"}
+                </div>
+                <div>
+                  <span className="font-semibold">Data:</span>{" "}
+                  {new Date(selectedEvent.start).toLocaleDateString("pt-PT")}
+                </div>
+                {selectedEvent.metadata.descricao && (
+                  <div>
+                    <span className="font-semibold">Descrição:</span>
+                    <p className="text-sm mt-1">{selectedEvent.metadata.descricao}</p>
+                  </div>
+                )}
+                <Button className="w-full mt-4" variant="outline">
+                  Ver Detalhe
+                </Button>
+              </>
+            ) : selectedEvent.type === "assembleia" ? (
+              <>
+                <div>
+                  <span className="font-semibold">Tipo:</span> {selectedEvent.metadata.tipoReuniao}
+                </div>
+                <div>
+                  <span className="font-semibold">Data:</span>{" "}
+                  {new Date(selectedEvent.start).toLocaleDateString("pt-PT")}
+                </div>
+                {selectedEvent.metadata.hora && (
+                  <div>
+                    <span className="font-semibold">Hora:</span> {selectedEvent.metadata.hora}
+                  </div>
+                )}
+                {selectedEvent.metadata.local && (
+                  <div>
+                    <span className="font-semibold">Local:</span> {selectedEvent.metadata.local}
+                  </div>
+                )}
+                {selectedEvent.metadata.presidiu && (
+                  <div>
+                    <span className="font-semibold">Presidiu:</span> {selectedEvent.metadata.presidiu}
+                  </div>
+                )}
+                {selectedEvent.metadata.observacoes && (
+                  <div>
+                    <span className="font-semibold">Observações:</span>
+                    <p className="text-sm mt-1">{selectedEvent.metadata.observacoes}</p>
+                  </div>
+                )}
+                <Button className="w-full mt-4" variant="outline">
+                  Ver Detalhe
+                </Button>
+              </>
+            ) : (
+              <div className="text-muted-foreground">Evento não suportado</div>
             )}
           </CardContent>
         </Card>
