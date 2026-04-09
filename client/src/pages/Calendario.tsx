@@ -15,15 +15,12 @@ import {
 
 interface CalendarEvent {
   id: string;
-  tipo: "ocorrencia" | "assembleia" | "inspecao" | "visita" | "obra" | "extintor";
-  titulo: string;
-  data: Date | string;
-  dataFim?: Date | string;
-  condominioId?: number;
-  nomeCondominio?: string;
-  estado?: string;
-  descricao?: string;
-  urgencia?: string;
+  type: "assembleia" | "sinistro" | "obra" | "inspecao" | "visita";
+  title: string;
+  start: Date | string;
+  end?: Date | string;
+  referenceId: string;
+  metadata: Record<string, any>;
 }
 
 type ViewType = "month" | "week";
@@ -42,7 +39,7 @@ export default function Calendario() {
     return { start, end };
   }, [currentDate]);
 
-  const { data: events = [], isLoading } = trpc.calendario.events.useQuery({
+  const { data: events = [], isLoading } = trpc.calendar.getEvents.useQuery({
     startDate: dateRange.start,
     endDate: dateRange.end,
   });
@@ -50,26 +47,24 @@ export default function Calendario() {
   // Filtrar eventos
   const filteredEvents = useMemo(() => {
     return (events || []).filter((e: any) => {
-      if (filterTipo && filterTipo !== "todos" && e.tipo !== filterTipo) return false;
+      if (filterTipo && filterTipo !== "todos" && e.type !== filterTipo) return false;
       return true;
     });
   }, [events, filterTipo]);
 
   // Cores por tipo
-  const getEventColor = (tipo: string) => {
-    switch (tipo) {
-      case "ocorrencia":
-        return "bg-red-100 text-red-800";
+  const getEventColor = (type: string) => {
+    switch (type) {
       case "assembleia":
         return "bg-blue-100 text-blue-800";
+      case "sinistro":
+        return "bg-red-100 text-red-800";
+      case "obra":
+        return "bg-orange-100 text-orange-800";
       case "inspecao":
         return "bg-purple-100 text-purple-800";
       case "visita":
         return "bg-green-100 text-green-800";
-      case "obra":
-        return "bg-orange-100 text-orange-800";
-      case "extintor":
-        return "bg-yellow-100 text-yellow-800";
       default:
         return "bg-gray-100 text-gray-800";
     }
@@ -93,7 +88,7 @@ export default function Calendario() {
   const getEventsForDay = (day: number) => {
     const targetDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
     return filteredEvents.filter((e: any) => {
-      const eventDate = new Date(e.data);
+      const eventDate = new Date(e.start);
       return (
         eventDate.getDate() === day &&
         eventDate.getMonth() === targetDate.getMonth() &&
@@ -219,10 +214,10 @@ export default function Calendario() {
                               key={event.id}
                               onClick={() => setSelectedEvent(event)}
                               className={`text-xs p-0.5 rounded cursor-pointer truncate ${getEventColor(
-                                event.tipo
+                                event.type
                               )}`}
                             >
-                              {event.titulo}
+                              {event.title}
                             </div>
                           ))}
                           {dayEvents.length > 2 && (
@@ -262,17 +257,17 @@ export default function Calendario() {
                       key={event.id}
                       onClick={() => setSelectedEvent(event)}
                       className={`p-3 rounded border cursor-pointer hover:shadow-md transition ${getEventColor(
-                        event.tipo
+                        event.type
                       )}`}
                     >
                       <div className="flex justify-between items-start">
                         <div>
-                          <div className="font-semibold">{event.titulo}</div>
+                          <div className="font-semibold">{event.title}</div>
                           <div className="text-xs mt-1">
-                            {new Date(event.data).toLocaleDateString("pt-PT")}
+                            {new Date(event.start).toLocaleDateString("pt-PT")}
                           </div>
                         </div>
-                        <Badge variant="secondary">{event.tipo}</Badge>
+                        <Badge variant="secondary">{event.type}</Badge>
                       </div>
                     </div>
                   ))
@@ -288,7 +283,7 @@ export default function Calendario() {
         <Card className="border-2 border-blue-300">
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
-              <span>{selectedEvent.titulo}</span>
+              <span>{selectedEvent.title}</span>
               <Button
                 variant="ghost"
                 size="sm"
@@ -298,28 +293,33 @@ export default function Calendario() {
               </Button>
             </CardTitle>
             <CardDescription>
-              <Badge className="mt-2">{selectedEvent.tipo}</Badge>
+              <Badge className="mt-2">{selectedEvent.type}</Badge>
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
               <span className="font-semibold">Data:</span>{" "}
-              {new Date(selectedEvent.data).toLocaleDateString("pt-PT")}
+              {new Date(selectedEvent.start).toLocaleDateString("pt-PT")}
             </div>
-            {selectedEvent.estado && (
+            {selectedEvent.metadata.tipoReuniao && (
               <div>
-                <span className="font-semibold">Estado:</span> {selectedEvent.estado}
+                <span className="font-semibold">Tipo:</span> {selectedEvent.metadata.tipoReuniao}
               </div>
             )}
-            {selectedEvent.urgencia && (
+            {selectedEvent.metadata.local && (
               <div>
-                <span className="font-semibold">Urgência:</span> {selectedEvent.urgencia}
+                <span className="font-semibold">Local:</span> {selectedEvent.metadata.local}
               </div>
             )}
-            {selectedEvent.descricao && (
+            {selectedEvent.metadata.presidiu && (
               <div>
-                <span className="font-semibold">Descrição:</span>
-                <p className="text-sm mt-1">{selectedEvent.descricao}</p>
+                <span className="font-semibold">Presidiu:</span> {selectedEvent.metadata.presidiu}
+              </div>
+            )}
+            {selectedEvent.metadata.observacoes && (
+              <div>
+                <span className="font-semibold">Observações:</span>
+                <p className="text-sm mt-1">{selectedEvent.metadata.observacoes}</p>
               </div>
             )}
           </CardContent>

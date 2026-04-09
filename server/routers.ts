@@ -2,6 +2,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { improxyRouterV3 } from "./improxy-router-v3";
+import { calendarRouter } from "./routers/calendar-router";
 import { ocorrencias, condominios, improxyCondominios } from "../drizzle/schema";
 import { eq, and } from "drizzle-orm";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
@@ -67,6 +68,7 @@ function normalizeImproxyCondominio(c: any) {
 
 export const appRouter = router({
   system: systemRouter,
+  calendar: calendarRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
