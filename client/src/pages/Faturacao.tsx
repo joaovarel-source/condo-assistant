@@ -163,14 +163,9 @@ export default function Faturacao() {
               <select {...register("condominioId", { valueAsNumber: true })} className="w-full border rounded p-2">
                 <option value="">Selecione um condomínio</option>
                 {condominios
-                  ?.sort((a, b) => {
-                    const codeA = parseInt(a.code || "0") || 0;
-                    const codeB = parseInt(b.code || "0") || 0;
-                    return codeA - codeB;
-                  })
-                  .map((cond) => (
+                  ?.map((cond: any) => (
                     <option key={cond.id} value={cond.id}>
-                      {cond.code} - {cond.nome}
+                      {cond.nome || `Condomínio ID: ${cond.id}`}
                     </option>
                   ))}
               </select>

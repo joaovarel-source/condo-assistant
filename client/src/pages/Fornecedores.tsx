@@ -85,8 +85,8 @@ export default function Fornecedores() {
     setDeleteId(null);
   };
 
-  const sortedCondominios = (condominios.data || []).sort((a, b) =>
-    (a.codigo || "").localeCompare(b.codigo || "")
+  const sortedCondominios = (condominios.data || []).sort((a: any, b: any) =>
+    (a.nome || "").localeCompare(b.nome || "")
   );
 
   return (
@@ -105,7 +105,7 @@ export default function Fornecedores() {
             <SelectContent>
               {sortedCondominios.map((c) => (
                 <SelectItem key={c.id} value={c.id.toString()}>
-                  {c.codigo} - {c.nome}
+                  {(c as any).nome || `Condomínio ID: ${c.id}`}
                 </SelectItem>
               ))}
             </SelectContent>

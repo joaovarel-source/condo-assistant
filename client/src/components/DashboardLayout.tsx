@@ -21,7 +21,9 @@ import {
 } from "@/components/ui/sidebar";
 import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { LayoutDashboard, LogOut, PanelLeft, MessageSquare, AlertCircle, Database, Lightbulb, PenTool, Activity, FileText, ClipboardPaste, FileInput, History, Building2, Users, FileCheck, Scale, AlertTriangle, Wrench, DollarSign, Briefcase, Key, Calendar, Flame, TrendingUp, Users2 } from "lucide-react";
+import {
+  LayoutDashboard, LogOut, PanelLeft, MessageSquare, AlertCircle, Database, Lightbulb, PenTool, Activity, FileText, ClipboardPaste, FileInput, History, Building2, Users, FileCheck, Scale, AlertTriangle, Wrench, DollarSign, Briefcase, Key, Calendar, Flame, TrendingUp, Users2, Download
+} from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -46,6 +48,7 @@ const menuItems = [
   { icon: AlertCircle, label: "Ocorrências", path: "/ocorrencias" },
   { icon: Activity, label: "Logs de Sincronização", path: "/logs-sincronizacao" },
   { icon: FileText, label: "Visitas", path: "/visitas" },
+  { icon: Download, label: "Relatórios PDF", path: "/relatorios" },
   { icon: Calendar, label: "Calendário", path: "/calendario" },
 ];
 

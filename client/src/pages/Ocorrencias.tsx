@@ -35,7 +35,7 @@ function getCondominioLabel(c: any) {
 }
 
 const createOcorrenciaSchema = z.object({
-  condominioId: z.union([z.number(), z.string().transform(v => Number(v))]),
+  condominioId: z.number(),
   titulo: z.string().min(1, "Título é obrigatório"),
   descricao: z.string().optional(),
   tipo: z.enum(["obra", "quota", "reclamacao", "fornecedor", "assembleia", "outro"]),

@@ -54,6 +54,7 @@ import { quotaExtraRouter } from "./routers/quotaExtra-router";
 import { fornecedoresRouter } from "./routers/fornecedores-router";
 import { visitasRouter } from "./routers/visitas-router";
 import { auditoriaRouter } from "./routers/auditoria-router";
+import { relatoriosRouter } from "./routers/relatorios-router";
 // Google OAuth removido - usando importação manual de emails
 
 // Normalizar dados de improxyCondominios para compatibilidade com frontend
@@ -952,6 +953,7 @@ export const appRouter = router({
       }),
   }),
   auditoria: auditoriaRouter,
+  relatorios: relatoriosRouter,
 });
 
 export type AppRouter = typeof appRouter;
