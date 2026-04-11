@@ -169,7 +169,24 @@ export const judicialRouter = router({
   listar: protectedProcedure.query(async ({ ctx }) => {
     const db = await getDb();
     if (!db) throw new Error("Erro ao conectar à base de dados");
-    return await db.select().from(judicial);
+    const result = await db
+      .select({
+        id: judicial.id,
+        condominioId: judicial.condominioId,
+        tipoProcesso: judicial.tipoProcesso,
+        entidade: judicial.entidade,
+        descricao: judicial.descricao,
+        dataAbertura: judicial.dataAbertura,
+        estado: judicial.estado,
+        valor: judicial.valor,
+        observacoes: judicial.observacoes,
+        condominioNome: condominios.nome,
+        condominioCode: improxyCondominios.code,
+      })
+      .from(judicial)
+      .leftJoin(condominios, eq(judicial.condominioId, condominios.id))
+      .leftJoin(improxyCondominios, eq(condominios.id, improxyCondominios.localCondominioId));
+    return result;
   }),
 
   obterPorId: protectedProcedure
@@ -177,8 +194,77 @@ export const judicialRouter = router({
     .query(async ({ ctx, input }) => {
       const db = await getDb();
       if (!db) throw new Error("Erro ao conectar à base de dados");
-      const result = await db.select().from(judicial).where(eq(judicial.id, input)).limit(1);
+      const result = await db
+        .select({
+          id: judicial.id,
+          condominioId: judicial.condominioId,
+          tipoProcesso: judicial.tipoProcesso,
+          entidade: judicial.entidade,
+          descricao: judicial.descricao,
+          dataAbertura: judicial.dataAbertura,
+          estado: judicial.estado,
+          valor: judicial.valor,
+          observacoes: judicial.observacoes,
+          condominioNome: condominios.nome,
+        })
+        .from(judicial)
+        .leftJoin(condominios, eq(judicial.condominioId, condominios.id))
+        .where(eq(judicial.id, input))
+        .limit(1);
       return result[0] || null;
+    }),
+
+  criar: protectedProcedure
+    .input(z.object({
+      condominioId: z.number(),
+      tipoProcesso: z.string().optional(),
+      entidade: z.string().optional(),
+      descricao: z.string().optional(),
+      dataAbertura: z.date().optional(),
+      estado: z.enum(["aberto", "em_curso", "resolvido", "fechado"]).optional(),
+      valor: z.string().optional(),
+      observacoes: z.string().optional(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const db = await getDb();
+      if (!db) throw new Error("Erro ao conectar à base de dados");
+      const result = await db.insert(judicial).values({
+        condominioId: input.condominioId,
+        tipoProcesso: input.tipoProcesso,
+        entidade: input.entidade,
+        descricao: input.descricao,
+        dataAbertura: input.dataAbertura,
+        estado: input.estado || "aberto",
+        valor: input.valor ? parseFloat(input.valor) : null,
+        observacoes: input.observacoes,
+      } as any);
+      return result;
+    }),
+
+  update: protectedProcedure
+    .input(z.object({
+      id: z.number(),
+      condominioId: z.number().optional(),
+      tipoProcesso: z.string().optional(),
+      entidade: z.string().optional(),
+      descricao: z.string().optional(),
+      dataAbertura: z.date().optional(),
+      estado: z.enum(["aberto", "em_curso", "resolvido", "fechado"]).optional(),
+      valor: z.string().optional(),
+      observacoes: z.string().optional(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const db = await getDb();
+      if (!db) throw new Error("Erro ao conectar à base de dados");
+      const { id, ...updateData } = input;
+      const result = await db
+        .update(judicial)
+        .set({
+          ...updateData,
+          valor: updateData.valor ? parseFloat(updateData.valor) : undefined,
+        } as any)
+        .where(eq(judicial.id, id));
+      return result;
     }),
 });
 
