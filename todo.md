@@ -422,3 +422,12 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [ ] Testar listagem → mostra dados sincronizados
 - [x] Validar build sem erros
 - [ ] Entregar módulo operacional completo
+
+### Correção QuotaExtra - Select de Condomínio
+- [x] Tabela quota_extra criada na BD real (não existia)
+- [x] Router quotaExtra.listar corrigido (remover filtro errado por ctx.user.id)
+- [x] Frontend refatorado para state direto (sem react-hook-form instável)
+- [x] Select de condomínio persiste valor corretamente
+- [x] Create funcional com persistência na BD
+- [x] Edit funcional com persistência na BD
+- [x] Detalhe mostra dados corretos

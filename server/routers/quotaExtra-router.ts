@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "../db";
 
 export const quotaExtraRouter = router({
-  listar: protectedProcedure.query(async ({ ctx }) => {
+  listar: protectedProcedure.query(async () => {
     const db = await getDb();
     if (!db) throw new Error('Database not available');
     const result = await db
@@ -27,15 +27,14 @@ export const quotaExtraRouter = router({
         createdAt: quotaExtra.createdAt,
         updatedAt: quotaExtra.updatedAt,
       })
-      .from(quotaExtra)
-      .where(eq(quotaExtra.condominioId, ctx.user.id));
+      .from(quotaExtra);
 
     return result;
   }),
 
   obterPorId: protectedProcedure
     .input(z.number())
-    .query(async ({ ctx, input }) => {
+    .query(async ({ input }) => {
       const db = await getDb();
       if (!db) throw new Error('Database not available');
       const result = await db
@@ -112,6 +111,7 @@ export const quotaExtraRouter = router({
       const result = await db
         .update(quotaExtra)
         .set({
+          condominioId: input.condominioId,
           descricao: input.descricao,
           motivo: input.motivo,
           valorTotal: String(input.valorTotal),
