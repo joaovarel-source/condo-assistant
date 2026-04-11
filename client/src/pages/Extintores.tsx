@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { trpc } from "@/lib/trpc";
+import { useCondominios, formatCondominio } from "@/hooks/useCondominios";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -31,7 +32,7 @@ export default function Extintores() {
   const [showDetail, setShowDetail] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const { data: condominios } = trpc.condominios.list.useQuery();
+  const { condominios } = useCondominios();
   const { data: extintores, refetch } = trpc.extintores.listar.useQuery();
 
   const criarMutation = trpc.extintores.criar.useMutation({
@@ -127,10 +128,10 @@ export default function Extintores() {
   };
 
   const filteredExtintores = extintores?.filter((ext: any) => {
-    const condominio = condominios?.find((c: any) => c.id === ext.condominioId);
+    const condLabel = formatCondominio(ext.condominioId, condominios);
     const searchLower = searchTerm.toLowerCase();
     return (
-      condominio?.nome?.toLowerCase().includes(searchLower) ||
+      condLabel.toLowerCase().includes(searchLower) ||
       ext.tipo?.toLowerCase().includes(searchLower) ||
       ext.empresa?.toLowerCase().includes(searchLower) ||
       ext.tecnico?.toLowerCase().includes(searchLower)
@@ -159,8 +160,8 @@ export default function Extintores() {
                 <label className="text-sm font-medium">Condomínio *</label>
                 <select {...register("condominioId", { valueAsNumber: true })} className="w-full border rounded px-3 py-2">
                   <option value="">Selecione um condomínio</option>
-                  {condominios?.map((c: any) => (
-                    <option key={c.id} value={c.id}>{c.nome}</option>
+                  {condominios.map((c) => (
+                    <option key={c.id} value={c.id}>{c.label}</option>
                   ))}
                 </select>
                 {errors.condominioId && <p className="text-red-500 text-xs">{errors.condominioId.message}</p>}
@@ -226,14 +227,14 @@ export default function Extintores() {
           </Card>
         ) : (
           filteredExtintores.map((extintor: any) => {
-            const condominio = condominios?.find((c: any) => c.id === extintor.condominioId);
+            const condLabel = formatCondominio(extintor.condominioId, condominios);
             return (
               <Card key={extintor.id}>
                 <CardHeader>
                   <div className="flex justify-between items-start">
                     <div>
                       <CardTitle className="flex items-center gap-2">
-                        {condominio?.nome || "Condomínio desconhecido"}
+                        {condLabel}
                         {getStatusBadge(extintor.diasAteProximaInspecao)}
                       </CardTitle>
                       <CardDescription>{extintor.tipo || "Tipo não especificado"}</CardDescription>
@@ -289,7 +290,7 @@ export default function Extintores() {
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
                     <p className="text-muted-foreground">Condomínio</p>
-                    <p>{condominios?.find((c: any) => c.id === selectedExtintor.condominioId)?.nome}</p>
+                    <p>{formatCondominio(selectedExtintor.condominioId, condominios)}</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">Tipo</p>

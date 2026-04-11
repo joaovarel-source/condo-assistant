@@ -135,6 +135,28 @@ export const appRouter = router({
       if (!db) throw new Error("Database not available");
       return await db.select().from(condominios).where(eq(condominios.userId, ctx.user.id));
     }),
+    listarComCodigo: protectedProcedure.query(async ({ ctx }) => {
+      // Retorna TODOS os condomínios locais com código Improxy quando disponível
+      // Ordenados por código numérico crescente (sem código vai para o fim)
+      const db = await getDb();
+      if (!db) throw new Error("Database not available");
+      const rows = await db
+        .select({
+          id: condominios.id,
+          nome: condominios.nome,
+          morada: condominios.morada,
+          codigo: improxyCondominios.code,
+        })
+        .from(condominios)
+        .leftJoin(improxyCondominios, eq(improxyCondominios.localCondominioId, condominios.id))
+        .where(eq(condominios.userId, ctx.user.id));
+      // Ordenar: com código primeiro (numérico crescente), sem código no fim
+      return rows.sort((a, b) => {
+        const ca = a.codigo ? parseInt(a.codigo, 10) : Infinity;
+        const cb = b.codigo ? parseInt(b.codigo, 10) : Infinity;
+        return ca - cb;
+      });
+    }),
     list: protectedProcedure.query(async ({ ctx }) => {
       // Retornar condomínios locais com dados do Improxy
       const db = await getDb();

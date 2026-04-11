@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
+import { useCondominios } from "@/hooks/useCondominios";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -61,7 +62,7 @@ export default function Inspecoes() {
   const [formData, setFormData] = useState<FormData>({ ...emptyForm });
 
   const { data: inspecoes = [], isLoading, refetch } = trpc.inspecoes.listar.useQuery();
-  const { data: condominios = [] } = trpc.condominios.list.useQuery();
+  const { condominios } = useCondominios();
   const criarMutation = trpc.inspecoes.criar.useMutation();
   const atualizarMutation = trpc.inspecoes.atualizar.useMutation();
   const deletarMutation = trpc.inspecoes.deletar.useMutation();
@@ -216,9 +217,9 @@ export default function Inspecoes() {
                           <SelectValue placeholder="Selecionar condomínio" />
                         </SelectTrigger>
                         <SelectContent>
-                          {condominios.map((c: any) => (
+                          {condominios.map((c) => (
                             <SelectItem key={c.id} value={c.id.toString()}>
-                              {c.nome}
+                              {c.label}
                             </SelectItem>
                           ))}
                         </SelectContent>

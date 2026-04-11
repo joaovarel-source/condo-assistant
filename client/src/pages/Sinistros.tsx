@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { AlertTriangle, Search, X } from "lucide-react";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
+import { useCondominios } from "@/hooks/useCondominios";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -49,7 +50,7 @@ export default function Sinistros() {
   const [selectedSinistro, setSelectedSinistro] = useState<any>(null);
 
   const { data: sinistros, isLoading, refetch } = trpc.sinistros.listar.useQuery();
-  const { data: condominios } = trpc.condominios.list.useQuery();
+  const { condominios } = useCondominios();
   const createMutation = trpc.sinistros.criar.useMutation();
   const getDetailQuery = trpc.sinistros.obterPorId.useQuery(selectedSinistro?.id || 0, {
     enabled: !!selectedSinistro?.id,
@@ -245,9 +246,9 @@ export default function Sinistros() {
                     <SelectValue placeholder="Selecionar condomínio" />
                   </SelectTrigger>
                   <SelectContent>
-                    {condominios?.map((c: any) => (
+                    {condominios.map((c) => (
                       <SelectItem key={c.id} value={c.id.toString()}>
-                        {c.nome}
+                        {c.label}
                       </SelectItem>
                     ))}
                   </SelectContent>

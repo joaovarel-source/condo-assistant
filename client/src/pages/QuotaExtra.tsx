@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
+import { useCondominios, formatCondominio } from "@/hooks/useCondominios";
 import { toast } from "sonner";
 
 interface FormData {
@@ -47,7 +48,7 @@ export default function QuotaExtra() {
   const [formData, setFormData] = useState<FormData>({ ...emptyForm });
 
   const { data: quotas, isLoading, refetch } = trpc.quotaExtra.listar.useQuery();
-  const { data: condominios } = trpc.condominios.list.useQuery();
+  const { condominios } = useCondominios();
   const createMutation = trpc.quotaExtra.criar.useMutation();
   const updateMutation = trpc.quotaExtra.atualizar.useMutation();
 
@@ -125,14 +126,7 @@ export default function QuotaExtra() {
     setIsCreateOpen(true);
   };
 
-  const getCondominioNome = (condominioId: number) => {
-    const c = condominios?.find((c: any) => c.id === condominioId);
-    return c ? (c as any).nome : `Cond. ${condominioId}`;
-  };
-
-  const sortedCondominios = condominios
-    ?.slice()
-    .sort((a: any, b: any) => (a.nome || "").localeCompare(b.nome || "")) || [];
+  const getCondominioNome = (condominioId: number) => formatCondominio(condominioId, condominios);
 
   const sortedQuotas = quotas
     ?.slice()
@@ -230,9 +224,9 @@ export default function QuotaExtra() {
                 className="w-full border rounded p-2"
               >
                 <option value="">Selecione um condomínio</option>
-                {sortedCondominios.map((cond: any) => (
+                {condominios.map((cond) => (
                   <option key={cond.id} value={String(cond.id)}>
-                    {cond.nome}
+                    {cond.label}
                   </option>
                 ))}
               </select>

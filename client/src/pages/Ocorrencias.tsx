@@ -27,12 +27,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { trpc } from "@/lib/trpc";
-
-// Usar dados locais de condominios (sem Improxy)
-function getCondominioLabel(c: any) {
-  if (!c) return "Condomínio desconhecido";
-  return c.nome || `Condomínio ID: ${c.id}`;
-}
+import { useCondominios, formatCondominio } from "@/hooks/useCondominios";
 
 const createOcorrenciaSchema = z.object({
   condominioId: z.number(),
@@ -55,7 +50,7 @@ export default function Ocorrencias() {
   const { data: ocorrencias, isLoading, refetch } = trpc.ocorrencias.list.useQuery({
     limit: 100,
   });
-  const { data: condominios } = trpc.condominios.list.useQuery();
+  const { condominios } = useCondominios();
 
   const createMutation = trpc.ocorrencias.create.useMutation({
     onSuccess: () => {
@@ -261,9 +256,9 @@ export default function Ocorrencias() {
                     className="w-full px-3 py-2 border rounded-md break-words"
                   >
                     <option value="">Selecione um condomínio</option>
-                    {(condominios ?? []).map((c: any) => (
+                    {condominios.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {getCondominioLabel(c)}
+                        {c.label}
                       </option>
                     ))}
                   </select>

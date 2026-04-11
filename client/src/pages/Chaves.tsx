@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
+import { useCondominios } from "@/hooks/useCondominios";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,7 +12,6 @@ import {
 
 export default function Chaves() {
   const [registos, setRegistos] = useState<any[]>([]);
-  const [condominios, setCondominios] = useState<any[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState({
@@ -23,7 +23,7 @@ export default function Chaves() {
   });
 
   const { data: listaRegistos, isLoading } = trpc.chaves.listar.useQuery();
-  const { data: listaCondominios } = trpc.condominios.listar.useQuery();
+  const { condominios } = useCondominios();
   const criarMutation = trpc.chaves.criar.useMutation();
   const atualizarMutation = trpc.chaves.atualizar.useMutation();
   const eliminarMutation = trpc.chaves.eliminar.useMutation();
@@ -31,10 +31,6 @@ export default function Chaves() {
   useEffect(() => {
     if (listaRegistos) setRegistos(listaRegistos);
   }, [listaRegistos]);
-
-  useEffect(() => {
-    if (listaCondominios) setCondominios(listaCondominios);
-  }, [listaCondominios]);
 
   const handleOpenModal = (registo?: any) => {
     if (registo) {
@@ -205,7 +201,7 @@ export default function Chaves() {
                 <option value="">Selecione um condomínio</option>
                 {condominios.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.nome}
+                    {c.label}
                   </option>
                 ))}
               </select>

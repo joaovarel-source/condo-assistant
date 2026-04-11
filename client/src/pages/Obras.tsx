@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
+import { useCondominios, formatCondominio } from "@/hooks/useCondominios";
 
 interface ObraForm {
   condominioId: number;
@@ -62,7 +63,7 @@ export default function Obras() {
   const [searchTerm, setSearchTerm] = useState("");
 
   const { data: obras, isLoading, refetch } = trpc.obras.listar.useQuery();
-  const { data: condominios } = trpc.condominios.list.useQuery();
+  const { condominios } = useCondominios();
   const createMutation = trpc.obras.criar.useMutation();
   const updateMutation = trpc.obras.atualizar.useMutation();
 
@@ -75,10 +76,7 @@ export default function Obras() {
     return dt.toISOString().split("T")[0];
   };
 
-  const condName = (id: number) => {
-    const c = condominios?.find((c: any) => c.id === id);
-    return c ? `${c.improxyCode || ""} - ${c.nome}` : `Cond. ${id}`;
-  };
+  const condName = (id: number) => formatCondominio(id, condominios);
 
   const handleCreate = async () => {
     if (!form.condominioId || !form.descricaoObra) {
@@ -201,11 +199,9 @@ export default function Obras() {
             className="w-full border rounded p-2 text-sm"
           >
             <option value="">Selecione um condomínio</option>
-            {condominios
-              ?.sort((a: any, b: any) => parseInt(a.improxyCode || "0") - parseInt(b.improxyCode || "0"))
-              .map((c: any) => (
-                <option key={c.id} value={c.id}>{c.improxyCode} - {c.nome}</option>
-              ))}
+            {condominios.map((c) => (
+              <option key={c.id} value={c.id}>{c.label}</option>
+            ))}
           </select>
         </div>
       )}

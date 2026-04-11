@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
+import { useCondominios } from "@/hooks/useCondominios";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -45,7 +46,7 @@ export default function Fornecedores() {
     observacoes: "",
   });
 
-  const condominios = trpc.condominios.list.useQuery();
+  const { condominios } = useCondominios();
   const fornecedores = trpc.fornecedores.list.useQuery(
     { condominioId: selectedCondominio! },
     { enabled: !!selectedCondominio }
@@ -85,9 +86,7 @@ export default function Fornecedores() {
     setDeleteId(null);
   };
 
-  const sortedCondominios = (condominios.data || []).sort((a: any, b: any) =>
-    (a.nome || "").localeCompare(b.nome || "")
-  );
+
 
   return (
     <div className="p-6 space-y-6">
@@ -103,9 +102,9 @@ export default function Fornecedores() {
               <SelectValue placeholder="Selecione um condomínio" />
             </SelectTrigger>
             <SelectContent>
-              {sortedCondominios.map((c) => (
+              {condominios.map((c) => (
                 <SelectItem key={c.id} value={c.id.toString()}>
-                  {(c as any).nome || `Condomínio ID: ${c.id}`}
+                  {c.label}
                 </SelectItem>
               ))}
             </SelectContent>

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
+import { useCondominios } from "@/hooks/useCondominios";
 import { toast } from "sonner";
 
 const faturacaoSchema = z.object({
@@ -32,7 +33,7 @@ export default function Faturacao() {
   const [searchTerm, setSearchTerm] = useState("");
 
   const { data: faturacoes, isLoading, refetch } = trpc.faturacao.listar.useQuery();
-  const { data: condominios } = trpc.condominios.listar.useQuery();
+  const { condominios } = useCondominios();
   const createMutation = trpc.faturacao.criar.useMutation();
   const updateMutation = trpc.faturacao.atualizar.useMutation();
   const getDetailQuery = trpc.faturacao.obterPorId.useQuery(selectedFaturacao?.id || 0, {
@@ -162,12 +163,11 @@ export default function Faturacao() {
               <label className="block text-sm font-medium">Condomínio *</label>
               <select {...register("condominioId", { valueAsNumber: true })} className="w-full border rounded p-2">
                 <option value="">Selecione um condomínio</option>
-                {condominios
-                  ?.map((cond: any) => (
-                    <option key={cond.id} value={cond.id}>
-                      {cond.nome || `Condomínio ID: ${cond.id}`}
-                    </option>
-                  ))}
+                {condominios.map((cond) => (
+                  <option key={cond.id} value={cond.id}>
+                    {cond.label}
+                  </option>
+                ))}
               </select>
             </div>
 

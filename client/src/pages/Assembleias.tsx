@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Users, Search, Calendar } from "lucide-react";
 import { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
+import { useCondominios } from "@/hooks/useCondominios";
+import type { CondominioOption } from "@/hooks/useCondominios";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -39,7 +41,7 @@ export default function Assembleias() {
   const [editingAssembleia, setEditingAssembleia] = useState<any>(null);
   
   const { data: assembleias = [], isLoading, refetch } = trpc.assembleias.listar.useQuery();
-  const { data: condominios = [] } = trpc.condominios.list.useQuery();
+  const { condominios } = useCondominios();
   
   const criarMutation = trpc.assembleias.criar.useMutation({
     onSuccess: () => {
@@ -264,7 +266,7 @@ export default function Assembleias() {
   );
 }
 
-function AssembleiaForm({ condominios, onSubmit, initialData, isLoading }: any) {
+function AssembleiaForm({ condominios, onSubmit, initialData, isLoading }: { condominios: CondominioOption[]; onSubmit: (data: AssembleiaFormData) => void; initialData?: any; isLoading?: boolean }) {
   const { register, handleSubmit, formState: { errors }, watch, setValue } = useForm<AssembleiaFormData>({
     resolver: zodResolver(assembleiaSchema),
     defaultValues: initialData ? {
@@ -314,9 +316,9 @@ function AssembleiaForm({ condominios, onSubmit, initialData, isLoading }: any) 
               <SelectValue placeholder="Selecionar condomínio" />
             </SelectTrigger>
             <SelectContent>
-              {condominios.map((c: any) => (
+              {condominios.map((c) => (
                 <SelectItem key={c.id} value={c.id.toString()}>
-                  {c.name || c.nome}
+                  {c.label}
                 </SelectItem>
               ))}
             </SelectContent>

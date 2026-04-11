@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
+import { useCondominios } from "@/hooks/useCondominios";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,7 +27,7 @@ export default function Contratos() {
   const [ficheiroUrl, setFicheiroUrl] = useState("");
 
   // Queries
-  const { data: condominios } = trpc.condominios.listar.useQuery();
+  const { condominios } = useCondominios();
   const { data: contratos, refetch: refetchContratos } = trpc.contratos.listar.useQuery();
   const { data: detalhe } = trpc.contratos.obterPorId.useQuery(editingId || 0, {
     enabled: !!editingId,
@@ -172,9 +173,9 @@ export default function Contratos() {
                 className="w-full border rounded px-3 py-2"
               >
                 <option value="">Selecione um condomínio</option>
-                {condominios?.map((c: any) => (
+                {condominios.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.nome}
+                    {c.label}
                   </option>
                 ))}
               </select>

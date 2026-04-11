@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { trpc } from '@/lib/trpc';
+import { useCondominios } from '@/hooks/useCondominios';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -27,7 +28,7 @@ export default function Relatorios() {
   const [modulosSelecionados, setModulosSelecionados] = useState<string[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
 
-  const { data: condominios } = trpc.condominios.listar.useQuery();
+  const { condominios } = useCondominios();
 
   const generatePDF = trpc.relatorios.generatePDF.useMutation({
     onSuccess: (data) => {
@@ -112,9 +113,9 @@ export default function Relatorios() {
               className="w-full border border-input rounded-md px-3 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-ring"
             >
               <option value="">Selecionar condomínio...</option>
-              {condominios?.map((c: any) => (
+              {condominios.map((c) => (
                 <option key={c.id} value={String(c.id)}>
-                  {c.nome || c.name || `Condomínio ID: ${c.id}`}
+                  {c.label}
                 </option>
               ))}
             </select>

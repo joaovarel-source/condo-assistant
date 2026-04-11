@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Scale, Search, Plus, Edit2, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
+import { useCondominios } from "@/hooks/useCondominios";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -125,7 +126,7 @@ export default function Judicial() {
     }
   };
 
-  const { data: condominios } = trpc.condominios.list.useQuery();
+  const { condominios } = useCondominios();
 
   return (
     <div className="space-y-6">
@@ -258,9 +259,9 @@ export default function Judicial() {
                     <SelectValue placeholder="Selecione um condomínio" />
                   </SelectTrigger>
                   <SelectContent>
-                    {condominios?.map((c: any) => (
+                    {condominios.map((c) => (
                       <SelectItem key={c.id} value={c.id.toString()}>
-                        {c.nome}
+                        {c.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
