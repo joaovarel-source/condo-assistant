@@ -43,17 +43,9 @@ const menuItems = [
   { icon: Briefcase, label: "Contratos", path: "/contratos" },
   { icon: AlertTriangle, label: "Reembolsos", path: "/sinistros-reembolsos" },
   { icon: Key, label: "Chaves", path: "/chaves" },
-  { icon: FileInput, label: "Entrada de Dados", path: "/entrada-dados" },
-  { icon: MessageSquare, label: "Comunicações", path: "/comunicacoes" },
   { icon: AlertCircle, label: "Ocorrências", path: "/ocorrencias" },
-  { icon: Lightbulb, label: "Propostas", path: "/propostas-decisao" },
-  { icon: PenTool, label: "Redigir", path: "/editor-comunicacoes" },
-  { icon: ClipboardPaste, label: "Importação", path: "/gmail-sync" },
-  { icon: Database, label: "Integração Improxy", path: "/improxy-sync" },
   { icon: Activity, label: "Logs de Sincronização", path: "/logs-sincronizacao" },
-  { icon: FileText, label: "Templates", path: "/templates" },
   { icon: FileText, label: "Visitas", path: "/visitas" },
-  { icon: FileText, label: "Relatórios", path: "/relatorios" },
   { icon: Calendar, label: "Calendário", path: "/calendario" },
 ];
 

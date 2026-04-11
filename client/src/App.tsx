@@ -7,15 +7,10 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
-import Comunicacoes from "./pages/Comunicacoes";
 import Ocorrencias from "./pages/Ocorrencias";
 import GmailSync from "./pages/GmailSync";
 import ImproxySyncPage from "./pages/ImproxySyncPage";
-import PropostasDecisao from "./pages/PropostasDecisao";
-import EditorComunicacoes from "@/pages/EditorComunicacoes";
 import SetupWizard from "@/pages/SetupWizard";
-import Relatorios from "./pages/Relatorios";
-import EntradaDados from "./pages/EntradaDados";
 import Condominios from "./pages/Condominios";
 import CondominioDetalhe from "./pages/CondominioDetalhe";
 import Assembleias from "./pages/Assembleias";
@@ -42,14 +37,9 @@ function Router() {
       <Route path={"/login"} component={Login} />
       <Route path={"/setup"} component={SetupWizard} />
       <Route path={"/"} component={Home} />
-      <Route path={"/comunicacoes"} component={Comunicacoes} />
       <Route path={"/ocorrencias"} component={Ocorrencias} />
       <Route path={"/gmail-sync"} component={GmailSync} />
       <Route path={"/improxy-sync"} component={ImproxySyncPage} />
-      <Route path={"/propostas-decisao"} component={PropostasDecisao} />
-      <Route path={"/editor-comunicacoes"} component={EditorComunicacoes} />
-      <Route path={"/entrada-dados"} component={EntradaDados} />
-      <Route path={"/relatorios"} component={Relatorios} />
       <Route path={"/condominios"} component={Condominios} />
       <Route path={"/condominio/:id"} component={CondominioDetalhe} />
       <Route path={"/assembleias"} component={Assembleias} />
@@ -64,7 +54,6 @@ function Router() {
       <Route path={"/sinistros-reembolsos"} component={SinistrosReembolsos} />
       <Route path={"/chaves"} component={Chaves} />
       <Route path={"/visitas"} component={Visitas} />
-      <Route path={"/templates"} component={Templates} />
       <Route path={"/logs-sincronizacao"} component={LogsSincronizacao} />
       <Route path={"/calendario"} component={Calendario} />
       <Route path={"/extintores"} component={Extintores} />
