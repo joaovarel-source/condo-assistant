@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { AlertCircle, CheckCircle2, Clock, Plus, Trash2, Edit2 } from "lucide-react";
 
@@ -149,195 +150,198 @@ export default function Inspecoes() {
               Nova Inspeção
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-2xl">
             <DialogHeader>
               <DialogTitle>{editingId ? "Editar Inspeção" : "Nova Inspeção"}</DialogTitle>
             </DialogHeader>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              {/* Dados Base */}
-              <div className="space-y-3 border-b pb-4">
-                <h3 className="font-semibold text-sm">Dados Base</h3>
-                
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="condominioId">Condomínio *</Label>
-                    <Select
-                      value={form.watch("condominioId")?.toString() || ""}
-                      onValueChange={(val) => form.setValue("condominioId", parseInt(val))}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecionar condomínio" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {condominios.map((c: any) => (
-                          <SelectItem key={c.id} value={c.id.toString()}>
-                            {c.nome}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {form.formState.errors.condominioId && (
-                      <p className="text-red-600 text-sm mt-1">{form.formState.errors.condominioId.message}</p>
-                    )}
+            <div className="max-h-[70vh] overflow-y-auto pr-4">
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                {/* Dados Base */}
+                <div className="space-y-4">
+                  <h3 className="font-semibold text-sm">Dados Base</h3>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="condominioId">Condomínio *</Label>
+                      <Select
+                        value={form.watch("condominioId")?.toString() || ""}
+                        onValueChange={(val) => form.setValue("condominioId", parseInt(val))}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecionar condomínio" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {condominios.map((c: any) => (
+                            <SelectItem key={c.id} value={c.id.toString()}>
+                              {c.nome}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {form.formState.errors.condominioId && (
+                        <p className="text-red-600 text-sm">{form.formState.errors.condominioId.message}</p>
+                      )}
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="tipoInspecao">Tipo de Inspeção *</Label>
+                      <Select
+                        value={form.watch("tipoInspecao") || ""}
+                        onValueChange={(val) => form.setValue("tipoInspecao", val as any)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecionar tipo" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {tiposInspecao.map((tipo) => (
+                            <SelectItem key={tipo} value={tipo}>
+                              {tipoLabel(tipo)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {form.formState.errors.tipoInspecao && (
+                        <p className="text-red-600 text-sm">{form.formState.errors.tipoInspecao.message}</p>
+                      )}
+                    </div>
                   </div>
 
-                  <div>
-                    <Label htmlFor="tipoInspecao">Tipo de Inspeção *</Label>
-                    <Select
-                      value={form.watch("tipoInspecao") || ""}
-                      onValueChange={(val) => form.setValue("tipoInspecao", val as any)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecionar tipo" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {tiposInspecao.map((tipo) => (
-                          <SelectItem key={tipo} value={tipo}>
-                            {tipoLabel(tipo)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {form.formState.errors.tipoInspecao && (
-                      <p className="text-red-600 text-sm mt-1">{form.formState.errors.tipoInspecao.message}</p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="entidadeEmpresa">Entidade/Empresa</Label>
-                    <Input
-                      {...form.register("entidadeEmpresa")}
-                      placeholder="Ex: Empresa de Inspeção XYZ"
-                    />
-                  </div>
-
-                  <div>
-                    <Label htmlFor="tecnico">Técnico</Label>
-                    <Input
-                      {...form.register("tecnico")}
-                      placeholder="Nome do técnico"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Datas */}
-              <div className="space-y-3 border-b pb-4">
-                <h3 className="font-semibold text-sm">Datas</h3>
-                
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="dataUltimaInspecao">Data Última Inspeção</Label>
-                    <Input
-                      type="date"
-                      {...form.register("dataUltimaInspecao", {
-                        setValueAs: (val) => val ? new Date(val) : undefined,
-                      })}
-                    />
-                  </div>
-
-                  <div>
-                    <Label htmlFor="dataProximaInspecao">Data Próxima Inspeção</Label>
-                    <Input
-                      type="date"
-                      {...form.register("dataProximaInspecao", {
-                        setValueAs: (val) => val ? new Date(val) : undefined,
-                      })}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Estado e Resultado */}
-              <div className="space-y-3 border-b pb-4">
-                <h3 className="font-semibold text-sm">Estado e Resultado</h3>
-                
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="estado">Estado</Label>
-                    <Select
-                      value={form.watch("estado") || ""}
-                      onValueChange={(val) => form.setValue("estado", val as any)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecionar estado" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {estados.map((estado) => (
-                          <SelectItem key={estado} value={estado}>
-                            {estadoLabel(estado)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="obrigatoria">
-                      <input
-                        type="checkbox"
-                        {...form.register("obrigatoria")}
-                        className="mr-2"
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="entidadeEmpresa">Entidade/Empresa</Label>
+                      <Input
+                        {...form.register("entidadeEmpresa")}
+                        placeholder="Ex: Empresa de Inspeção XYZ"
                       />
-                      Inspeção Obrigatória
-                    </Label>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="tecnico">Técnico</Label>
+                      <Input
+                        {...form.register("tecnico")}
+                        placeholder="Nome do técnico"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                <div>
-                  <Label htmlFor="resultado">Resultado</Label>
+                {/* Datas */}
+                <div className="space-y-4">
+                  <h3 className="font-semibold text-sm">Datas</h3>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="dataUltimaInspecao">Data Última Inspeção</Label>
+                      <Input
+                        type="date"
+                        {...form.register("dataUltimaInspecao", {
+                          setValueAs: (val) => val ? new Date(val) : undefined,
+                        })}
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="dataProximaInspecao">Data Próxima Inspeção</Label>
+                      <Input
+                        type="date"
+                        {...form.register("dataProximaInspecao", {
+                          setValueAs: (val) => val ? new Date(val) : undefined,
+                        })}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Estado e Resultado */}
+                <div className="space-y-4">
+                  <h3 className="font-semibold text-sm">Estado e Resultado</h3>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="estado">Estado</Label>
+                      <Select
+                        value={form.watch("estado") || ""}
+                        onValueChange={(val) => form.setValue("estado", val as any)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecionar estado" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {estados.map((estado) => (
+                            <SelectItem key={estado} value={estado}>
+                              {estadoLabel(estado)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-2 flex items-end">
+                      <div className="flex items-center gap-2">
+                        <Checkbox
+                          id="obrigatoria"
+                          {...form.register("obrigatoria")}
+                        />
+                        <Label htmlFor="obrigatoria" className="cursor-pointer">
+                          Inspeção Obrigatória
+                        </Label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="resultado">Resultado</Label>
+                    <Textarea
+                      {...form.register("resultado")}
+                      placeholder="Resultado da inspeção"
+                      rows={3}
+                    />
+                  </div>
+                </div>
+
+                {/* Documentação */}
+                <div className="space-y-4">
+                  <h3 className="font-semibold text-sm">Documentação</h3>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="referenciaRelatorio">Referência Relatório</Label>
+                      <Input
+                        {...form.register("referenciaRelatorio")}
+                        placeholder="Ex: REL-2024-001"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="numeroCertificado">Número Certificado</Label>
+                      <Input
+                        {...form.register("numeroCertificado")}
+                        placeholder="Ex: CERT-2024-001"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Observações */}
+                <div className="space-y-4">
+                  <h3 className="font-semibold text-sm">Observações</h3>
                   <Textarea
-                    {...form.register("resultado")}
-                    placeholder="Resultado da inspeção"
+                    {...form.register("observacoes")}
+                    placeholder="Observações adicionais"
                     rows={3}
                   />
                 </div>
-              </div>
 
-              {/* Documentação */}
-              <div className="space-y-3 border-b pb-4">
-                <h3 className="font-semibold text-sm">Documentação</h3>
-                
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="referenciaRelatorio">Referência Relatório</Label>
-                    <Input
-                      {...form.register("referenciaRelatorio")}
-                      placeholder="Ex: REL-2024-001"
-                    />
-                  </div>
-
-                  <div>
-                    <Label htmlFor="numeroCertificado">Número Certificado</Label>
-                    <Input
-                      {...form.register("numeroCertificado")}
-                      placeholder="Ex: CERT-2024-001"
-                    />
-                  </div>
+                <div className="flex gap-2 justify-end pt-4 border-t">
+                  <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
+                    Cancelar
+                  </Button>
+                  <Button type="submit" disabled={criarMutation.isPending || atualizarMutation.isPending}>
+                    {editingId ? "Atualizar" : "Criar"}
+                  </Button>
                 </div>
-              </div>
-
-              {/* Observações */}
-              <div className="space-y-3">
-                <h3 className="font-semibold text-sm">Observações</h3>
-                <Textarea
-                  {...form.register("observacoes")}
-                  placeholder="Observações adicionais"
-                  rows={3}
-                />
-              </div>
-
-              <div className="flex gap-2 justify-end pt-4">
-                <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
-                  Cancelar
-                </Button>
-                <Button type="submit" disabled={criarMutation.isPending || atualizarMutation.isPending}>
-                  {editingId ? "Atualizar" : "Criar"}
-                </Button>
-              </div>
-            </form>
+              </form>
+            </div>
           </DialogContent>
         </Dialog>
       </div>
@@ -377,65 +381,41 @@ export default function Inspecoes() {
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <CardTitle className="text-lg">{tipoLabel(inspecao.tipoInspecao)}</CardTitle>
-                    <CardDescription>
-                      {inspecao.entidadeEmpresa && `${inspecao.entidadeEmpresa} • `}
-                      {inspecao.tecnico && `Técnico: ${inspecao.tecnico}`}
+                    <CardDescription className="mt-1">
+                      {inspecao.entidadeEmpresa || "Sem empresa"} • {inspecao.tecnico || "Sem técnico"}
                     </CardDescription>
                   </div>
-                  <div className="flex gap-2">
-                    {inspecao.estado && (
-                      <Badge variant={inspecao.estado === "concluida" ? "default" : "secondary"}>
-                        {estadoLabel(inspecao.estado)}
-                      </Badge>
-                    )}
-                    {inspecao.obrigatoria && (
-                      <Badge variant="destructive">Obrigatória</Badge>
-                    )}
+                  <div className="flex items-center gap-2">
+                    <span className={`inline-flex items-center gap-1 px-2 py-1 text-xs rounded ${getStatusColor(inspecao.diasAteProxima)}`}>
+                      {getStatusIcon(inspecao.diasAteProxima)}
+                      {inspecao.diasAteProxima !== null ? `${inspecao.diasAteProxima} dias` : "Sem data"}
+                    </span>
+                    <Badge variant="outline">{estadoLabel(inspecao.estado)}</Badge>
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  {inspecao.dataUltimaInspecao && (
-                    <div>
-                      <p className="text-muted-foreground">Última Inspeção</p>
-                      <p className="font-medium">{new Date(inspecao.dataUltimaInspecao).toLocaleDateString('pt-PT')}</p>
-                    </div>
-                  )}
-                  {inspecao.dataProximaInspecao && (
-                    <div className={`p-2 rounded ${getStatusColor(inspecao.diasAteProximaInspecao)}`}>
-                      <p className="text-muted-foreground flex items-center gap-1">
-                        {getStatusIcon(inspecao.diasAteProximaInspecao)}
-                        Próxima Inspeção
-                      </p>
-                      <p className="font-medium">{new Date(inspecao.dataProximaInspecao).toLocaleDateString('pt-PT')}</p>
-                      {inspecao.diasAteProximaInspecao !== null && (
-                        <p className="text-xs mt-1">{inspecao.diasAteProximaInspecao} dias</p>
-                      )}
-                    </div>
-                  )}
-                </div>
-
+              <CardContent className="space-y-2">
+                {inspecao.dataUltimaInspecao && (
+                  <p className="text-sm text-muted-foreground">
+                    <strong>Última:</strong> {new Date(inspecao.dataUltimaInspecao).toLocaleDateString("pt-PT")}
+                  </p>
+                )}
+                {inspecao.dataProximaInspecao && (
+                  <p className="text-sm text-muted-foreground">
+                    <strong>Próxima:</strong> {new Date(inspecao.dataProximaInspecao).toLocaleDateString("pt-PT")}
+                  </p>
+                )}
                 {inspecao.resultado && (
-                  <div className="text-sm border-t pt-3">
-                    <p className="text-muted-foreground">Resultado</p>
-                    <p className="mt-1">{inspecao.resultado}</p>
-                  </div>
+                  <p className="text-sm text-muted-foreground line-clamp-2">
+                    <strong>Resultado:</strong> {inspecao.resultado}
+                  </p>
                 )}
-
-                {inspecao.observacoes && (
-                  <div className="text-sm border-t pt-3">
-                    <p className="text-muted-foreground">Observações</p>
-                    <p className="mt-1">{inspecao.observacoes}</p>
-                  </div>
-                )}
-
-                <div className="flex gap-2 pt-3 border-t">
+                <div className="flex gap-2 pt-2">
                   <Button
                     variant="outline"
                     size="sm"
-                    className="flex-1"
                     onClick={() => handleEdit(inspecao)}
+                    className="flex-1"
                   >
                     <Edit2 className="h-4 w-4 mr-2" />
                     Editar
@@ -443,8 +423,8 @@ export default function Inspecoes() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="flex-1 text-red-600 hover:text-red-700"
                     onClick={() => handleDelete(inspecao.id)}
+                    className="flex-1"
                   >
                     <Trash2 className="h-4 w-4 mr-2" />
                     Eliminar
