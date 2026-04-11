@@ -185,12 +185,10 @@ function DashboardLayoutContent({
                       isActive={isActive}
                       onClick={() => setLocation(item.path)}
                       tooltip={item.label}
-                      className={`h-10 transition-all font-normal`}
+                      className="h-10 px-3 py-2 transition-all font-normal text-sm flex items-center gap-3 hover:bg-accent hover:text-accent-foreground"
                     >
-                      <item.icon
-                        className={`h-4 w-4 ${isActive ? "text-primary" : ""}`}
-                      />
-                      <span>{item.label}</span>
+                      <item.icon className="h-5 w-5 shrink-0" />
+                      <span className="text-sm truncate">{item.label}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 );
