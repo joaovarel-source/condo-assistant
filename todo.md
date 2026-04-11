@@ -212,6 +212,7 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - ✓ Contratos / Avenças - listagem, detalhe, criação, edição com persistência real
 - ✓ Reembolsos de Sinistros - listagem, detalhe
 - ✓ Chaves - grelha operacional (Prédio | Data | Levantou | Entrega | Observações) com CRUD completo e persistência real
+- ✓ Faturação - create/update completo com persistência real
 - ✓ Visitas - listagem, detalhe
 - ✓ Templates de Comunicação - listagem
 - ✓ Logs de Sincronização - listagem

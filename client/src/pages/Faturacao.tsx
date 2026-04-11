@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
 
 const faturacaoSchema = z.object({
   condominioId: z.number(),
@@ -31,7 +32,7 @@ export default function Faturacao() {
   const [searchTerm, setSearchTerm] = useState("");
 
   const { data: faturacoes, isLoading, refetch } = trpc.faturacao.listar.useQuery();
-  const { data: condominios } = trpc.condominios.list.useQuery();
+  const { data: condominios } = trpc.condominios.listar.useQuery();
   const createMutation = trpc.faturacao.criar.useMutation();
   const updateMutation = trpc.faturacao.atualizar.useMutation();
   const getDetailQuery = trpc.faturacao.obterPorId.useQuery(selectedFaturacao?.id || 0, {
@@ -60,6 +61,7 @@ export default function Faturacao() {
       refetch();
     } catch (error: any) {
       console.error("Erro:", error.message);
+      toast.error("Erro ao criar/atualizar faturação: " + error.message);
     }
   };
 
