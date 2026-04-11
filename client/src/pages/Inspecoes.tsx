@@ -150,24 +150,24 @@ export default function Inspecoes() {
               Nova Inspeção
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
+          <DialogContent className="w-full max-w-3xl mx-auto p-0">
+            <DialogHeader className="px-6 pt-6">
               <DialogTitle>{editingId ? "Editar Inspeção" : "Nova Inspeção"}</DialogTitle>
             </DialogHeader>
-            <div className="max-h-[70vh] overflow-y-auto pr-4">
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="px-6 pb-6">
+              <div className="space-y-6 max-h-[calc(100vh-200px)] overflow-y-auto">
                 {/* Dados Base */}
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <h3 className="font-semibold text-sm">Dados Base</h3>
                   
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="condominioId">Condomínio *</Label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <Label htmlFor="condominioId" className="text-xs font-medium">Condomínio *</Label>
                       <Select
                         value={form.watch("condominioId")?.toString() || ""}
                         onValueChange={(val) => form.setValue("condominioId", parseInt(val))}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger className="w-full">
                           <SelectValue placeholder="Selecionar condomínio" />
                         </SelectTrigger>
                         <SelectContent>
@@ -179,17 +179,17 @@ export default function Inspecoes() {
                         </SelectContent>
                       </Select>
                       {form.formState.errors.condominioId && (
-                        <p className="text-red-600 text-sm">{form.formState.errors.condominioId.message}</p>
+                        <p className="text-red-600 text-xs">{form.formState.errors.condominioId.message}</p>
                       )}
                     </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="tipoInspecao">Tipo de Inspeção *</Label>
+                    <div className="space-y-1">
+                      <Label htmlFor="tipoInspecao" className="text-xs font-medium">Tipo de Inspeção *</Label>
                       <Select
                         value={form.watch("tipoInspecao") || ""}
                         onValueChange={(val) => form.setValue("tipoInspecao", val as any)}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger className="w-full">
                           <SelectValue placeholder="Selecionar tipo" />
                         </SelectTrigger>
                         <SelectContent>
@@ -201,23 +201,25 @@ export default function Inspecoes() {
                         </SelectContent>
                       </Select>
                       {form.formState.errors.tipoInspecao && (
-                        <p className="text-red-600 text-sm">{form.formState.errors.tipoInspecao.message}</p>
+                        <p className="text-red-600 text-xs">{form.formState.errors.tipoInspecao.message}</p>
                       )}
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="entidadeEmpresa">Entidade/Empresa</Label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <Label htmlFor="entidadeEmpresa" className="text-xs font-medium">Entidade/Empresa</Label>
                       <Input
+                        className="w-full"
                         {...form.register("entidadeEmpresa")}
                         placeholder="Ex: Empresa de Inspeção XYZ"
                       />
                     </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="tecnico">Técnico</Label>
+                    <div className="space-y-1">
+                      <Label htmlFor="tecnico" className="text-xs font-medium">Técnico</Label>
                       <Input
+                        className="w-full"
                         {...form.register("tecnico")}
                         placeholder="Nome do técnico"
                       />
@@ -226,13 +228,14 @@ export default function Inspecoes() {
                 </div>
 
                 {/* Datas */}
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <h3 className="font-semibold text-sm">Datas</h3>
                   
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="dataUltimaInspecao">Data Última Inspeção</Label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <Label htmlFor="dataUltimaInspecao" className="text-xs font-medium">Data Última Inspeção</Label>
                       <Input
+                        className="w-full"
                         type="date"
                         {...form.register("dataUltimaInspecao", {
                           setValueAs: (val) => val ? new Date(val) : undefined,
@@ -240,9 +243,10 @@ export default function Inspecoes() {
                       />
                     </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="dataProximaInspecao">Data Próxima Inspeção</Label>
+                    <div className="space-y-1">
+                      <Label htmlFor="dataProximaInspecao" className="text-xs font-medium">Data Próxima Inspeção</Label>
                       <Input
+                        className="w-full"
                         type="date"
                         {...form.register("dataProximaInspecao", {
                           setValueAs: (val) => val ? new Date(val) : undefined,
@@ -253,17 +257,17 @@ export default function Inspecoes() {
                 </div>
 
                 {/* Estado e Resultado */}
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <h3 className="font-semibold text-sm">Estado e Resultado</h3>
                   
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="estado">Estado</Label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <Label htmlFor="estado" className="text-xs font-medium">Estado</Label>
                       <Select
                         value={form.watch("estado") || ""}
                         onValueChange={(val) => form.setValue("estado", val as any)}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger className="w-full">
                           <SelectValue placeholder="Selecionar estado" />
                         </SelectTrigger>
                         <SelectContent>
@@ -276,45 +280,48 @@ export default function Inspecoes() {
                       </Select>
                     </div>
 
-                    <div className="space-y-2 flex items-end">
-                      <div className="flex items-center gap-2">
+                    <div className="space-y-1 flex flex-col justify-end">
+                      <div className="flex items-center gap-2 h-10">
                         <Checkbox
                           id="obrigatoria"
                           {...form.register("obrigatoria")}
                         />
-                        <Label htmlFor="obrigatoria" className="cursor-pointer">
+                        <Label htmlFor="obrigatoria" className="text-xs font-medium cursor-pointer">
                           Inspeção Obrigatória
                         </Label>
                       </div>
                     </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="resultado">Resultado</Label>
+                  <div className="space-y-1">
+                    <Label htmlFor="resultado" className="text-xs font-medium">Resultado</Label>
                     <Textarea
+                      className="w-full"
                       {...form.register("resultado")}
                       placeholder="Resultado da inspeção"
-                      rows={3}
+                      rows={2}
                     />
                   </div>
                 </div>
 
                 {/* Documentação */}
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <h3 className="font-semibold text-sm">Documentação</h3>
                   
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="referenciaRelatorio">Referência Relatório</Label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <Label htmlFor="referenciaRelatorio" className="text-xs font-medium">Referência Relatório</Label>
                       <Input
+                        className="w-full"
                         {...form.register("referenciaRelatorio")}
                         placeholder="Ex: REL-2024-001"
                       />
                     </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="numeroCertificado">Número Certificado</Label>
+                    <div className="space-y-1">
+                      <Label htmlFor="numeroCertificado" className="text-xs font-medium">Número Certificado</Label>
                       <Input
+                        className="w-full"
                         {...form.register("numeroCertificado")}
                         placeholder="Ex: CERT-2024-001"
                       />
@@ -323,25 +330,26 @@ export default function Inspecoes() {
                 </div>
 
                 {/* Observações */}
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <h3 className="font-semibold text-sm">Observações</h3>
                   <Textarea
+                    className="w-full"
                     {...form.register("observacoes")}
                     placeholder="Observações adicionais"
-                    rows={3}
+                    rows={2}
                   />
                 </div>
+              </div>
 
-                <div className="flex gap-2 justify-end pt-4 border-t">
-                  <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
-                    Cancelar
-                  </Button>
-                  <Button type="submit" disabled={criarMutation.isPending || atualizarMutation.isPending}>
-                    {editingId ? "Atualizar" : "Criar"}
-                  </Button>
-                </div>
-              </form>
-            </div>
+              <div className="flex gap-2 justify-end pt-6 border-t mt-6">
+                <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
+                  Cancelar
+                </Button>
+                <Button type="submit" disabled={criarMutation.isPending || atualizarMutation.isPending}>
+                  {editingId ? "Atualizar" : "Criar"}
+                </Button>
+              </div>
+            </form>
           </DialogContent>
         </Dialog>
       </div>
