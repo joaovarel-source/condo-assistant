@@ -431,3 +431,12 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [x] Create funcional com persistência na BD
 - [x] Edit funcional com persistência na BD
 - [x] Detalhe mostra dados corretos
+
+### Módulo Contratos / Avenças - Criação Completa
+- [x] Tabela contratos criada na BD (condominioId FK, temContrato, tipoServico, tempoRescisao, ficheiroUrl, nomeFicheiro)
+- [x] Backend CRUD: criar, atualizar, listar, obterPorId
+- [x] Frontend modal com select de condomínio, radio buttons, upload PDF
+- [x] Create funcional com persistência na BD
+- [x] Edit funcional com persistência na BD
+- [x] Listagem com detalhe de cada contrato
+- [x] Select de condomínio persiste valor corretamente

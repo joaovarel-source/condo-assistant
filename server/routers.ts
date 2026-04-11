@@ -129,6 +129,11 @@ export const appRouter = router({
   // Condomínios
   // ============================================
   condominios: router({
+    listar: protectedProcedure.query(async ({ ctx }) => {
+      const db = await getDb();
+      if (!db) throw new Error("Database not available");
+      return await db.select().from(condominios).where(eq(condominios.userId, ctx.user.id));
+    }),
     list: protectedProcedure.query(async ({ ctx }) => {
       // Retornar condomínios locais com dados do Improxy
       const db = await getDb();

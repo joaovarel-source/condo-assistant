@@ -17,6 +17,7 @@ import {
   improxyOcorrencias,
   userSettings,
   syncLog,
+  contratos,
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -737,4 +738,63 @@ export async function getImproxyOcorrenciasByUserId(userId: number) {
   return await db.select().from(improxyOcorrencias)
     .where(eq(improxyOcorrencias.userId, userId))
     .orderBy(desc(improxyOcorrencias.startDate));
+}
+
+// Contratos helpers
+export async function createContrato(data: {
+  condominioId: number;
+  temContrato: boolean;
+  tipoServico: "simples" | "premium";
+  tempoRescisao: "60_dias" | "90_dias";
+  ficheiroUrl?: string;
+  nomeFicheiro?: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(contratos).values({
+    condominioId: data.condominioId,
+    temContrato: data.temContrato,
+    tipoServico: data.tipoServico,
+    tempoRescisao: data.tempoRescisao,
+    ficheiroUrl: data.ficheiroUrl,
+    nomeFicheiro: data.nomeFicheiro,
+  });
+
+  return result;
+}
+
+export async function updateContrato(id: number, data: {
+  temContrato?: boolean;
+  tipoServico?: "simples" | "premium";
+  tempoRescisao?: "60_dias" | "90_dias";
+  ficheiroUrl?: string;
+  nomeFicheiro?: string;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  return await db.update(contratos)
+    .set(data)
+    .where(eq(contratos.id, id));
+}
+
+export async function getContratosByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(contratos)
+    .leftJoin(condominios, eq(contratos.condominioId, condominios.id))
+    .where(eq(condominios.userId, userId))
+    .orderBy(desc(contratos.createdAt));
+}
+
+export async function getContratoByCondominioId(condominioId: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db.select().from(contratos)
+    .where(eq(contratos.condominioId, condominioId));
+
+  return result[0] || null;
 }

@@ -734,3 +734,21 @@ export type Fornecedor = typeof fornecedores.$inferSelect;
 export type InsertFornecedor = typeof fornecedores.$inferInsert;
 
 
+/**
+ * Contratos / Avenças
+ */
+export const contratos = mysqlTable("contratos", {
+  id: int("id").autoincrement().primaryKey(),
+  condominioId: int("condominioId").notNull(),
+  temContrato: boolean("temContrato").default(false).notNull(),
+  tipoServico: mysqlEnum("tipoServico", ["simples", "premium"]).default("simples").notNull(),
+  tempoRescisao: mysqlEnum("tempoRescisao", ["60_dias", "90_dias"]).default("60_dias").notNull(),
+  ficheiroUrl: text("ficheiroUrl"),
+  nomeFicheiro: varchar("nomeFicheiro", { length: 255 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Contrato = typeof contratos.$inferSelect;
+export type InsertContrato = typeof contratos.$inferInsert;
+
