@@ -291,7 +291,7 @@ export const inspecoesRouter = router({
   listar: protectedProcedure.query(async ({ ctx }) => {
     const db = await getDb();
     if (!db) throw new Error("Erro ao conectar à base de dados");
-    return await db.select().from(inspecoes);
+    return await db.select().from(inspecoes).where(isNull(inspecoes.deletedAt));
   }),
 
   obterPorId: protectedProcedure
@@ -306,11 +306,11 @@ export const inspecoesRouter = router({
   criar: protectedProcedure
     .input(z.object({
       condominioId: z.number(),
-      tipoInspecao: z.enum(["gas", "elevadores", "scie_incendio", "eletricidade", "carregamento_ve", "avac_ventilacao", "outros"]),
+      categoria: z.string(),
       entidadeEmpresa: z.string().optional(),
       tecnico: z.string().optional(),
-      dataUltimaInspecao: z.date().optional(),
-      dataProximaInspecao: z.date().optional(),
+      dataUltimaInspecao: z.string().optional(),
+      dataProximaInspecao: z.string().optional(),
       estado: z.enum(["pendente", "concluida", "com_problemas"]).optional(),
       resultado: z.string().optional(),
       observacoes: z.string().optional(),
@@ -322,7 +322,6 @@ export const inspecoesRouter = router({
       const db = await getDb();
       if (!db) throw new Error("Erro ao conectar à base de dados");
       
-      // Validar que condominioId existe na tabela condominios
       const condominio = await db
         .select()
         .from(condominios)
@@ -330,18 +329,16 @@ export const inspecoesRouter = router({
         .limit(1);
       
       if (!condominio.length) {
-        throw new Error(`Condomínio com ID ${input.condominioId} não encontrado. Por favor, selecione um condomínio válido.`);
+        throw new Error(`Condomínio com ID ${input.condominioId} não encontrado.`);
       }
       
-      const localCondominioId = input.condominioId;
-      
       const diasAteProxima = input.dataProximaInspecao 
-        ? Math.ceil((input.dataProximaInspecao.getTime() - Date.now()) / (1000 * 60 * 60 * 24)) 
+        ? Math.ceil((new Date(input.dataProximaInspecao).getTime() - Date.now()) / (1000 * 60 * 60 * 24)) 
         : null;
       
       const result = await db.insert(inspecoes).values({
-        condominioId: localCondominioId,
-        tipoInspecao: input.tipoInspecao,
+        condominioId: input.condominioId,
+        categoria: input.categoria,
         entidadeEmpresa: input.entidadeEmpresa || null,
         tecnico: input.tecnico || null,
         dataUltimaInspecao: input.dataUltimaInspecao || null,
@@ -350,6 +347,7 @@ export const inspecoesRouter = router({
         resultado: input.resultado || null,
         observacoes: input.observacoes || null,
         estado: input.estado || 'pendente',
+        estadoAnalise: 'pendente_externa',
         referenciaRelatorio: input.referenciaRelatorio || null,
         numeroCertificado: input.numeroCertificado || null,
         obrigatoria: input.obrigatoria || false,
@@ -361,11 +359,11 @@ export const inspecoesRouter = router({
     .input(z.object({
       id: z.number(),
       condominioId: z.number().optional(),
-      tipoInspecao: z.enum(["gas", "elevadores", "scie_incendio", "eletricidade", "carregamento_ve", "avac_ventilacao", "outros"]).optional(),
+      categoria: z.string().optional(),
       entidadeEmpresa: z.string().optional(),
       tecnico: z.string().optional(),
-      dataUltimaInspecao: z.date().optional(),
-      dataProximaInspecao: z.date().optional(),
+      dataUltimaInspecao: z.string().optional(),
+      dataProximaInspecao: z.string().optional(),
       estado: z.enum(["pendente", "concluida", "com_problemas"]).optional(),
       resultado: z.string().optional(),
       observacoes: z.string().optional(),
@@ -377,11 +375,12 @@ export const inspecoesRouter = router({
       const db = await getDb();
       if (!db) throw new Error("Erro ao conectar à base de dados");
       
-      const { id, ...updateData } = input;
-      const updateValues: any = { ...updateData };
+      const { id, dataProximaInspecao, ...rest } = input;
+      const updateValues: any = { ...rest };
       
-      if (updateData.dataProximaInspecao) {
-        updateValues.diasAteProximaInspecao = Math.ceil((updateData.dataProximaInspecao.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+      if (dataProximaInspecao) {
+        updateValues.dataProximaInspecao = dataProximaInspecao;
+        updateValues.diasAteProximaInspecao = Math.ceil((new Date(dataProximaInspecao).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
       }
       
       const result = await db.update(inspecoes).set(updateValues).where(eq(inspecoes.id, id));

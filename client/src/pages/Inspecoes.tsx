@@ -1,10 +1,7 @@
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,30 +12,53 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { AlertCircle, CheckCircle2, Clock, Plus, Trash2, Edit2 } from "lucide-react";
 
-const tiposInspecao = ["gas", "elevadores", "scie_incendio", "eletricidade", "carregamento_ve", "avac_ventilacao", "outros"] as const;
+const categorias = [
+  "Gás",
+  "Elevadores",
+  "SCIE Incêndio",
+  "Eletricidade",
+  "Carregamento VE",
+  "AVAC/Ventilação",
+  "Outros",
+];
+
 const estados = ["pendente", "concluida", "com_problemas"];
 
-const inspecaoSchema = z.object({
-  condominioId: z.number().min(1, "Condomínio obrigatório"),
-  tipoInspecao: z.enum(tiposInspecao),
-  entidadeEmpresa: z.string().optional(),
-  tecnico: z.string().optional(),
-  dataUltimaInspecao: z.date().optional(),
-  dataProximaInspecao: z.date().optional(),
-  estado: z.enum(["pendente", "concluida", "com_problemas"] as const).optional(),
-  resultado: z.string().optional(),
-  observacoes: z.string().optional(),
-  referenciaRelatorio: z.string().optional(),
-  numeroCertificado: z.string().optional(),
-  obrigatoria: z.boolean().optional(),
-});
+interface FormData {
+  condominioId: number;
+  categoria: string;
+  entidadeEmpresa: string;
+  tecnico: string;
+  dataUltimaInspecao: string;
+  dataProximaInspecao: string;
+  estado: string;
+  resultado: string;
+  observacoes: string;
+  referenciaRelatorio: string;
+  numeroCertificado: string;
+  obrigatoria: boolean;
+}
 
-type InspecaoForm = z.infer<typeof inspecaoSchema>;
+const emptyForm: FormData = {
+  condominioId: 0,
+  categoria: "",
+  entidadeEmpresa: "",
+  tecnico: "",
+  dataUltimaInspecao: "",
+  dataProximaInspecao: "",
+  estado: "pendente",
+  resultado: "",
+  observacoes: "",
+  referenciaRelatorio: "",
+  numeroCertificado: "",
+  obrigatoria: false,
+};
 
 export default function Inspecoes() {
   const [isOpen, setIsOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [formData, setFormData] = useState<FormData>({ ...emptyForm });
 
   const { data: inspecoes = [], isLoading, refetch } = trpc.inspecoes.listar.useQuery();
   const { data: condominios = [] } = trpc.condominios.list.useQuery();
@@ -46,38 +66,69 @@ export default function Inspecoes() {
   const atualizarMutation = trpc.inspecoes.atualizar.useMutation();
   const deletarMutation = trpc.inspecoes.deletar.useMutation();
 
-  const form = useForm<InspecaoForm>({
-    resolver: zodResolver(inspecaoSchema),
-    defaultValues: {
-      estado: "pendente",
-      obrigatoria: false,
-    },
-  });
+  const setField = (field: keyof FormData, value: any) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
 
-  const onSubmit = async (data: InspecaoForm) => {
+  const onSubmit = async () => {
+    if (!formData.condominioId || formData.condominioId === 0) {
+      toast.error("Selecione um condomínio");
+      return;
+    }
+    if (!formData.categoria) {
+      toast.error("Selecione uma categoria");
+      return;
+    }
+
     try {
+      const payload: any = {
+        condominioId: formData.condominioId,
+        categoria: formData.categoria,
+        estado: (formData.estado || "pendente") as "pendente" | "concluida" | "com_problemas",
+        obrigatoria: formData.obrigatoria,
+      };
+
+      if (formData.entidadeEmpresa) payload.entidadeEmpresa = formData.entidadeEmpresa;
+      if (formData.tecnico) payload.tecnico = formData.tecnico;
+      if (formData.dataUltimaInspecao) payload.dataUltimaInspecao = formData.dataUltimaInspecao;
+      if (formData.dataProximaInspecao) payload.dataProximaInspecao = formData.dataProximaInspecao;
+      if (formData.resultado) payload.resultado = formData.resultado;
+      if (formData.observacoes) payload.observacoes = formData.observacoes;
+      if (formData.referenciaRelatorio) payload.referenciaRelatorio = formData.referenciaRelatorio;
+      if (formData.numeroCertificado) payload.numeroCertificado = formData.numeroCertificado;
+
       if (editingId) {
-        await atualizarMutation.mutateAsync({ id: editingId, ...data });
+        await atualizarMutation.mutateAsync({ id: editingId, ...payload });
         toast.success("Inspeção atualizada com sucesso");
       } else {
-        await criarMutation.mutateAsync(data);
+        await criarMutation.mutateAsync(payload);
         toast.success("Inspeção criada com sucesso");
       }
       setIsOpen(false);
       setEditingId(null);
-      form.reset();
+      setFormData({ ...emptyForm });
       refetch();
     } catch (error: any) {
+      console.error("Erro ao guardar inspeção:", error);
       toast.error(error.message || "Erro ao guardar inspeção");
     }
   };
 
   const handleEdit = (inspecao: any) => {
     setEditingId(inspecao.id);
-    form.reset({
-      ...inspecao,
-      dataUltimaInspecao: inspecao.dataUltimaInspecao ? new Date(inspecao.dataUltimaInspecao) : undefined,
-      dataProximaInspecao: inspecao.dataProximaInspecao ? new Date(inspecao.dataProximaInspecao) : undefined,
+    setFormData({
+      condominioId: inspecao.condominioId,
+      categoria: inspecao.categoria || "",
+      entidadeEmpresa: inspecao.entidadeEmpresa || "",
+      tecnico: inspecao.tecnico || "",
+      dataUltimaInspecao: inspecao.dataUltimaInspecao ? String(inspecao.dataUltimaInspecao).substring(0, 10) : "",
+      dataProximaInspecao: inspecao.dataProximaInspecao ? String(inspecao.dataProximaInspecao).substring(0, 10) : "",
+      estado: inspecao.estado || "pendente",
+      resultado: inspecao.resultado || "",
+      observacoes: inspecao.observacoes || "",
+      referenciaRelatorio: inspecao.referenciaRelatorio || "",
+      numeroCertificado: inspecao.numeroCertificado || "",
+      obrigatoria: inspecao.obrigatoria || false,
     });
     setIsOpen(true);
   };
@@ -95,10 +146,10 @@ export default function Inspecoes() {
   };
 
   const getStatusColor = (dias: number | null | undefined) => {
-    if (!dias) return "bg-gray-100";
-    if (dias < 0) return "bg-red-100";
-    if (dias < 30) return "bg-yellow-100";
-    return "bg-green-100";
+    if (!dias) return "bg-gray-100 text-gray-700";
+    if (dias < 0) return "bg-red-100 text-red-700";
+    if (dias < 30) return "bg-yellow-100 text-yellow-700";
+    return "bg-green-100 text-green-700";
   };
 
   const getStatusIcon = (dias: number | null | undefined) => {
@@ -106,25 +157,6 @@ export default function Inspecoes() {
     if (dias < 0) return <AlertCircle className="h-4 w-4 text-red-600" />;
     if (dias < 30) return <Clock className="h-4 w-4 text-yellow-600" />;
     return <CheckCircle2 className="h-4 w-4 text-green-600" />;
-  };
-
-  const filteredInspecoes = inspecoes.filter((i: any) =>
-    i.tipoInspecao?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    i.tecnico?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    i.entidadeEmpresa?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  const tipoLabel = (tipo: string) => {
-    const labels: Record<string, string> = {
-      gas: "Gás",
-      elevadores: "Elevadores",
-      scie_incendio: "SCIE Incêndio",
-      eletricidade: "Eletricidade",
-      carregamento_ve: "Carregamento VE",
-      avac_ventilacao: "AVAC/Ventilação",
-      outros: "Outros",
-    };
-    return labels[tipo] || tipo;
   };
 
   const estadoLabel = (estado: string) => {
@@ -136,6 +168,17 @@ export default function Inspecoes() {
     return labels[estado] || estado;
   };
 
+  const filteredInspecoes = inspecoes.filter((i: any) =>
+    i.categoria?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    i.tecnico?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    i.entidadeEmpresa?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const getCondominioNome = (condominioId: number) => {
+    const c = condominios.find((c: any) => c.id === condominioId);
+    return c ? (c as any).nome : `ID ${condominioId}`;
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -143,9 +186,12 @@ export default function Inspecoes() {
           <h1 className="text-3xl font-bold tracking-tight">Inspeções</h1>
           <p className="text-muted-foreground mt-2">Gestão de inspeções operacionais</p>
         </div>
-        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <Dialog open={isOpen} onOpenChange={(open) => {
+          setIsOpen(open);
+          if (!open) { setEditingId(null); setFormData({ ...emptyForm }); }
+        }}>
           <DialogTrigger asChild>
-            <Button onClick={() => { setEditingId(null); form.reset(); }}>
+            <Button onClick={() => { setEditingId(null); setFormData({ ...emptyForm }); }}>
               <Plus className="h-4 w-4 mr-2" />
               Nova Inspeção
             </Button>
@@ -154,18 +200,17 @@ export default function Inspecoes() {
             <DialogHeader className="px-6 pt-6">
               <DialogTitle>{editingId ? "Editar Inspeção" : "Nova Inspeção"}</DialogTitle>
             </DialogHeader>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="px-6 pb-6">
-              <div className="space-y-6 max-h-[calc(100vh-200px)] overflow-y-auto">
+            <div className="px-6 pb-6">
+              <div className="space-y-6 max-h-[calc(100vh-200px)] overflow-y-auto pr-2">
                 {/* Dados Base */}
                 <div className="space-y-3">
                   <h3 className="font-semibold text-sm">Dados Base</h3>
-                  
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <Label htmlFor="condominioId" className="text-xs font-medium">Condomínio *</Label>
+                      <Label className="text-xs font-medium">Condomínio *</Label>
                       <Select
-                        value={form.watch("condominioId")?.toString() || ""}
-                        onValueChange={(val) => form.setValue("condominioId", parseInt(val))}
+                        value={formData.condominioId ? formData.condominioId.toString() : ""}
+                        onValueChange={(val) => setField("condominioId", parseInt(val))}
                       >
                         <SelectTrigger className="w-full">
                           <SelectValue placeholder="Selecionar condomínio" />
@@ -178,49 +223,44 @@ export default function Inspecoes() {
                           ))}
                         </SelectContent>
                       </Select>
-                      {form.formState.errors.condominioId && (
-                        <p className="text-red-600 text-xs">{form.formState.errors.condominioId.message}</p>
-                      )}
                     </div>
 
                     <div className="space-y-1">
-                      <Label htmlFor="tipoInspecao" className="text-xs font-medium">Tipo de Inspeção *</Label>
+                      <Label className="text-xs font-medium">Categoria *</Label>
                       <Select
-                        value={form.watch("tipoInspecao") || ""}
-                        onValueChange={(val) => form.setValue("tipoInspecao", val as any)}
+                        value={formData.categoria}
+                        onValueChange={(val) => setField("categoria", val)}
                       >
                         <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Selecionar tipo" />
+                          <SelectValue placeholder="Selecionar categoria" />
                         </SelectTrigger>
                         <SelectContent>
-                          {tiposInspecao.map((tipo) => (
-                            <SelectItem key={tipo} value={tipo}>
-                              {tipoLabel(tipo)}
+                          {categorias.map((cat) => (
+                            <SelectItem key={cat} value={cat}>
+                              {cat}
                             </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
-                      {form.formState.errors.tipoInspecao && (
-                        <p className="text-red-600 text-xs">{form.formState.errors.tipoInspecao.message}</p>
-                      )}
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <Label htmlFor="entidadeEmpresa" className="text-xs font-medium">Entidade/Empresa</Label>
+                      <Label className="text-xs font-medium">Entidade/Empresa</Label>
                       <Input
                         className="w-full"
-                        {...form.register("entidadeEmpresa")}
+                        value={formData.entidadeEmpresa}
+                        onChange={(e) => setField("entidadeEmpresa", e.target.value)}
                         placeholder="Ex: Empresa de Inspeção XYZ"
                       />
                     </div>
-
                     <div className="space-y-1">
-                      <Label htmlFor="tecnico" className="text-xs font-medium">Técnico</Label>
+                      <Label className="text-xs font-medium">Técnico</Label>
                       <Input
                         className="w-full"
-                        {...form.register("tecnico")}
+                        value={formData.tecnico}
+                        onChange={(e) => setField("tecnico", e.target.value)}
                         placeholder="Nome do técnico"
                       />
                     </div>
@@ -230,27 +270,23 @@ export default function Inspecoes() {
                 {/* Datas */}
                 <div className="space-y-3">
                   <h3 className="font-semibold text-sm">Datas</h3>
-                  
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <Label htmlFor="dataUltimaInspecao" className="text-xs font-medium">Data Última Inspeção</Label>
+                      <Label className="text-xs font-medium">Data Última Inspeção</Label>
                       <Input
                         className="w-full"
                         type="date"
-                        {...form.register("dataUltimaInspecao", {
-                          setValueAs: (val) => val ? new Date(val) : undefined,
-                        })}
+                        value={formData.dataUltimaInspecao}
+                        onChange={(e) => setField("dataUltimaInspecao", e.target.value)}
                       />
                     </div>
-
                     <div className="space-y-1">
-                      <Label htmlFor="dataProximaInspecao" className="text-xs font-medium">Data Próxima Inspeção</Label>
+                      <Label className="text-xs font-medium">Data Próxima Inspeção</Label>
                       <Input
                         className="w-full"
                         type="date"
-                        {...form.register("dataProximaInspecao", {
-                          setValueAs: (val) => val ? new Date(val) : undefined,
-                        })}
+                        value={formData.dataProximaInspecao}
+                        onChange={(e) => setField("dataProximaInspecao", e.target.value)}
                       />
                     </div>
                   </div>
@@ -259,13 +295,12 @@ export default function Inspecoes() {
                 {/* Estado e Resultado */}
                 <div className="space-y-3">
                   <h3 className="font-semibold text-sm">Estado e Resultado</h3>
-                  
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <Label htmlFor="estado" className="text-xs font-medium">Estado</Label>
+                      <Label className="text-xs font-medium">Estado</Label>
                       <Select
-                        value={form.watch("estado") || ""}
-                        onValueChange={(val) => form.setValue("estado", val as any)}
+                        value={formData.estado}
+                        onValueChange={(val) => setField("estado", val)}
                       >
                         <SelectTrigger className="w-full">
                           <SelectValue placeholder="Selecionar estado" />
@@ -279,12 +314,12 @@ export default function Inspecoes() {
                         </SelectContent>
                       </Select>
                     </div>
-
                     <div className="space-y-1 flex flex-col justify-end">
                       <div className="flex items-center gap-2 h-10">
                         <Checkbox
                           id="obrigatoria"
-                          {...form.register("obrigatoria")}
+                          checked={formData.obrigatoria}
+                          onCheckedChange={(checked) => setField("obrigatoria", !!checked)}
                         />
                         <Label htmlFor="obrigatoria" className="text-xs font-medium cursor-pointer">
                           Inspeção Obrigatória
@@ -292,12 +327,12 @@ export default function Inspecoes() {
                       </div>
                     </div>
                   </div>
-
                   <div className="space-y-1">
-                    <Label htmlFor="resultado" className="text-xs font-medium">Resultado</Label>
+                    <Label className="text-xs font-medium">Resultado</Label>
                     <Textarea
                       className="w-full"
-                      {...form.register("resultado")}
+                      value={formData.resultado}
+                      onChange={(e) => setField("resultado", e.target.value)}
                       placeholder="Resultado da inspeção"
                       rows={2}
                     />
@@ -307,22 +342,22 @@ export default function Inspecoes() {
                 {/* Documentação */}
                 <div className="space-y-3">
                   <h3 className="font-semibold text-sm">Documentação</h3>
-                  
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-1">
-                      <Label htmlFor="referenciaRelatorio" className="text-xs font-medium">Referência Relatório</Label>
+                      <Label className="text-xs font-medium">Referência Relatório</Label>
                       <Input
                         className="w-full"
-                        {...form.register("referenciaRelatorio")}
+                        value={formData.referenciaRelatorio}
+                        onChange={(e) => setField("referenciaRelatorio", e.target.value)}
                         placeholder="Ex: REL-2024-001"
                       />
                     </div>
-
                     <div className="space-y-1">
-                      <Label htmlFor="numeroCertificado" className="text-xs font-medium">Número Certificado</Label>
+                      <Label className="text-xs font-medium">Número Certificado</Label>
                       <Input
                         className="w-full"
-                        {...form.register("numeroCertificado")}
+                        value={formData.numeroCertificado}
+                        onChange={(e) => setField("numeroCertificado", e.target.value)}
                         placeholder="Ex: CERT-2024-001"
                       />
                     </div>
@@ -334,7 +369,8 @@ export default function Inspecoes() {
                   <h3 className="font-semibold text-sm">Observações</h3>
                   <Textarea
                     className="w-full"
-                    {...form.register("observacoes")}
+                    value={formData.observacoes}
+                    onChange={(e) => setField("observacoes", e.target.value)}
                     placeholder="Observações adicionais"
                     rows={2}
                   />
@@ -345,11 +381,15 @@ export default function Inspecoes() {
                 <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
                   Cancelar
                 </Button>
-                <Button type="submit" disabled={criarMutation.isPending || atualizarMutation.isPending}>
+                <Button
+                  type="button"
+                  onClick={onSubmit}
+                  disabled={criarMutation.isPending || atualizarMutation.isPending}
+                >
                   {editingId ? "Atualizar" : "Criar"}
                 </Button>
               </div>
-            </form>
+            </div>
           </DialogContent>
         </Dialog>
       </div>
@@ -359,7 +399,7 @@ export default function Inspecoes() {
         <CardContent className="pt-6">
           <div className="flex items-center gap-2">
             <Input
-              placeholder="Pesquisar por tipo, técnico ou empresa..."
+              placeholder="Pesquisar por categoria, técnico ou empresa..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="flex-1"
@@ -385,57 +425,47 @@ export default function Inspecoes() {
         <div className="grid gap-4">
           {filteredInspecoes.map((inspecao: any) => (
             <Card key={inspecao.id} className="hover:shadow-lg transition-shadow">
-              <CardHeader>
+              <CardContent className="pt-6">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <CardTitle className="text-lg">{tipoLabel(inspecao.tipoInspecao)}</CardTitle>
-                    <CardDescription className="mt-1">
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-semibold">{inspecao.categoria}</h3>
+                      <Badge variant="outline">{estadoLabel(inspecao.estado)}</Badge>
+                      {inspecao.obrigatoria && <Badge variant="destructive" className="text-xs">Obrigatória</Badge>}
+                    </div>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      {getCondominioNome(inspecao.condominioId)}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
                       {inspecao.entidadeEmpresa || "Sem empresa"} • {inspecao.tecnico || "Sem técnico"}
-                    </CardDescription>
+                    </p>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className={`inline-flex items-center gap-1 px-2 py-1 text-xs rounded ${getStatusColor(inspecao.diasAteProxima)}`}>
-                      {getStatusIcon(inspecao.diasAteProxima)}
-                      {inspecao.diasAteProxima !== null ? `${inspecao.diasAteProxima} dias` : "Sem data"}
+                  <div className="flex items-center gap-1">
+                    <span className={`inline-flex items-center gap-1 px-2 py-1 text-xs rounded ${getStatusColor(inspecao.diasAteProximaInspecao)}`}>
+                      {getStatusIcon(inspecao.diasAteProximaInspecao)}
+                      {inspecao.diasAteProximaInspecao !== null ? `${inspecao.diasAteProximaInspecao} dias` : "Sem data"}
                     </span>
-                    <Badge variant="outline">{estadoLabel(inspecao.estado)}</Badge>
                   </div>
                 </div>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {inspecao.dataUltimaInspecao && (
-                  <p className="text-sm text-muted-foreground">
-                    <strong>Última:</strong> {new Date(inspecao.dataUltimaInspecao).toLocaleDateString("pt-PT")}
-                  </p>
-                )}
-                {inspecao.dataProximaInspecao && (
-                  <p className="text-sm text-muted-foreground">
-                    <strong>Próxima:</strong> {new Date(inspecao.dataProximaInspecao).toLocaleDateString("pt-PT")}
-                  </p>
-                )}
+                <div className="flex gap-4 mt-3 text-sm text-muted-foreground">
+                  {inspecao.dataUltimaInspecao && (
+                    <span><strong>Última:</strong> {new Date(inspecao.dataUltimaInspecao).toLocaleDateString("pt-PT")}</span>
+                  )}
+                  {inspecao.dataProximaInspecao && (
+                    <span><strong>Próxima:</strong> {new Date(inspecao.dataProximaInspecao).toLocaleDateString("pt-PT")}</span>
+                  )}
+                </div>
                 {inspecao.resultado && (
-                  <p className="text-sm text-muted-foreground line-clamp-2">
+                  <p className="text-sm text-muted-foreground mt-1 line-clamp-1">
                     <strong>Resultado:</strong> {inspecao.resultado}
                   </p>
                 )}
-                <div className="flex gap-2 pt-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleEdit(inspecao)}
-                    className="flex-1"
-                  >
-                    <Edit2 className="h-4 w-4 mr-2" />
-                    Editar
+                <div className="flex gap-2 pt-3">
+                  <Button variant="outline" size="sm" onClick={() => handleEdit(inspecao)}>
+                    <Edit2 className="h-4 w-4 mr-1" /> Editar
                   </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleDelete(inspecao.id)}
-                    className="flex-1"
-                  >
-                    <Trash2 className="h-4 w-4 mr-2" />
-                    Eliminar
+                  <Button variant="outline" size="sm" onClick={() => handleDelete(inspecao.id)}>
+                    <Trash2 className="h-4 w-4 mr-1" /> Eliminar
                   </Button>
                 </div>
               </CardContent>
