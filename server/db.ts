@@ -221,7 +221,7 @@ export async function getOcorrenciasByUserId(userId: number, limit = 50, offset 
   if (!db) return [];
 
   return await db.select().from(ocorrencias)
-    .where(and(eq(ocorrencias.userId, userId), eq(ocorrencias.status, 'aberta')))
+    .where(eq(ocorrencias.userId, userId))
     .orderBy(desc(ocorrencias.urgencia), desc(ocorrencias.dataAbertura))
     .limit(limit)
     .offset(offset);

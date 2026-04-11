@@ -28,19 +28,14 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { trpc } from "@/lib/trpc";
 
-// Normalizar dados do Improxy para formato esperado pelo frontend
-function normalizeCondominio(c: any) {
-  return {
-    id: c.id,
-    codigo: c.code ?? "",
-    nome: c.name ?? "Sem nome",
-    morada: c.address ?? "",
-    cidade: c.city ?? "",
-  };
+// Usar dados locais de condominios (sem Improxy)
+function getCondominioLabel(c: any) {
+  if (!c) return "Condomínio desconhecido";
+  return c.nome || `Condomínio ID: ${c.id}`;
 }
 
 const createOcorrenciaSchema = z.object({
-  condominioId: z.number(),
+  condominioId: z.union([z.number(), z.string().transform(v => Number(v))]),
   titulo: z.string().min(1, "Título é obrigatório"),
   descricao: z.string().optional(),
   tipo: z.enum(["obra", "quota", "reclamacao", "fornecedor", "assembleia", "outro"]),
@@ -103,20 +98,24 @@ export default function Ocorrencias() {
     },
   });
 
-  const onSubmit = (data: CreateOcorrenciaInput) => {
+  const onSubmit = (data: any) => {
+    const payload = {
+      ...data,
+      condominioId: Number(data.condominioId),
+    };
     if (editingId) {
       updateMutation.mutate({
         id: editingId,
-        ...data,
+        ...payload,
       });
     } else {
-      createMutation.mutate(data);
+      createMutation.mutate(payload);
     }
   };
 
   const handleEdit = (occ: any) => {
     setEditingId(occ.id);
-    setValue("condominioId", occ.condominioId);
+    setValue("condominioId", occ.condominioId ? String(occ.condominioId) : "" as any);
     setValue("titulo", occ.titulo);
     setValue("descricao", occ.descricao || "");
     setValue("tipo", occ.tipo || "outro");
@@ -126,6 +125,17 @@ export default function Ocorrencias() {
     setValue("dataConclusaoReal", occ.dataConclusaoReal ? new Date(occ.dataConclusaoReal).toISOString().split('T')[0] : "");
     setValue("observacoesExecucao", occ.observacoesExecucao || "");
     setOpen(true);
+    // Atualizar o select manualmente após o modal abrir
+    setTimeout(() => {
+      const selects = document.querySelectorAll('select');
+      if (selects.length > 0) {
+        const condominioSelect = selects[1];
+        if (condominioSelect) {
+          condominioSelect.value = String(occ.condominioId);
+          condominioSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+    }, 100);
   };
 
   const handleNewOcorrencia = () => {
@@ -251,13 +261,11 @@ export default function Ocorrencias() {
                     className="w-full px-3 py-2 border rounded-md break-words"
                   >
                     <option value="">Selecione um condomínio</option>
-                    {(condominios ?? [])
-                      .map(normalizeCondominio)
-                      .map(c => (
-                        <option key={c.id} value={c.id}>
-                          {c.codigo ? `${c.codigo} - ${c.nome}` : c.nome}
-                        </option>
-                      ))}
+                    {(condominios ?? []).map((c: any) => (
+                      <option key={c.id} value={c.id}>
+                        {getCondominioLabel(c)}
+                      </option>
+                    ))}
                   </select>
                   {errors.condominioId && (
                     <p className="text-xs text-red-500 mt-1">{errors.condominioId.message}</p>
