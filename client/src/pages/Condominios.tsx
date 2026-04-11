@@ -28,7 +28,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 const condominioSchema = z.object({
-  codigo: z.string().min(1, "Código obrigatório"),
   nome: z.string().min(1, "Nome obrigatório"),
   morada: z.string().min(1, "Morada obrigatória"),
   nif: z.string().optional(),
@@ -90,11 +89,19 @@ export default function Condominios() {
       return (
         (c.nome ?? "").toLowerCase().includes(searchLower) ||
         (c.cidade ?? "").toLowerCase().includes(searchLower) ||
-        (c.codigo ?? "").toString().toLowerCase().includes(searchLower) ||
+        (c.improxyCode ?? "").toString().toLowerCase().includes(searchLower) ||
         (c.morada ?? "").toLowerCase().includes(searchLower)
       );
     })
-    .sort((a: any, b: any) => (a.codigo ?? "").localeCompare(b.codigo ?? ""));
+    .sort((a: any, b: any) => {
+      // Ativos primeiro
+      if (a.estado === "ativo" && b.estado !== "ativo") return -1;
+      if (a.estado !== "ativo" && b.estado === "ativo") return 1;
+      // Depois ordenar por código numérico
+      const codeA = parseInt(a.improxyCode ?? "0") || 0;
+      const codeB = parseInt(b.improxyCode ?? "0") || 0;
+      return codeA - codeB;
+    });
 
   return (
     <div className="space-y-6">
@@ -126,18 +133,6 @@ export default function Condominios() {
                 <h3 className="font-semibold text-sm">Dados Base</h3>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="codigo">Código *</Label>
-                    <Input
-                      id="codigo"
-                      placeholder="Ex: COND-001"
-                      {...register("codigo")}
-                      className={errors.codigo ? "border-red-500" : ""}
-                    />
-                    {errors.codigo && (
-                      <p className="text-red-500 text-xs mt-1">{String(errors.codigo.message)}</p>
-                    )}
-                  </div>
-                  <div>
                     <Label htmlFor="nome">Nome / Designação *</Label>
                     <Input
                       id="nome"
@@ -149,18 +144,18 @@ export default function Condominios() {
                       <p className="text-red-500 text-xs mt-1">{String(errors.nome.message)}</p>
                     )}
                   </div>
-                </div>
-                <div>
-                  <Label htmlFor="morada">Morada *</Label>
-                  <Input
-                    id="morada"
-                    placeholder="Ex: Rua da Paz, 123"
-                    {...register("morada")}
-                    className={errors.morada ? "border-red-500" : ""}
-                  />
-                  {errors.morada && (
-                    <p className="text-red-500 text-xs mt-1">{String(errors.morada.message)}</p>
-                  )}
+                  <div>
+                    <Label htmlFor="morada">Morada *</Label>
+                    <Input
+                      id="morada"
+                      placeholder="Ex: Rua da Paz, 123"
+                      {...register("morada")}
+                      className={errors.morada ? "border-red-500" : ""}
+                    />
+                    {errors.morada && (
+                      <p className="text-red-500 text-xs mt-1">{String(errors.morada.message)}</p>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -390,9 +385,9 @@ export default function Condominios() {
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <CardTitle className="text-lg">{condominio.nome}</CardTitle>
-                      {condominio.codigo && (
+                      {condominio.improxyCode && (
                         <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
-                          Código: {condominio.codigo}
+                          Código: {condominio.improxyCode}
                         </span>
                       )}
                     </div>

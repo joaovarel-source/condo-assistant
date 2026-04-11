@@ -160,21 +160,32 @@ export const appRouter = router({
         }
       }
       
-      return result;
+      // Ordenar por estado (ativos primeiro) e depois por código numérico
+      return result.sort((a, b) => {
+        // Ativos primeiro
+        if (a.estado === "ativo" && b.estado !== "ativo") return -1;
+        if (a.estado !== "ativo" && b.estado === "ativo") return 1;
+        
+        // Dentro do mesmo estado, ordenar por código numérico
+        const codeA = parseInt(a.improxyCode || "0") || 0;
+        const codeB = parseInt(b.improxyCode || "0") || 0;
+        return codeA - codeB;
+      });
     }),
     get: protectedProcedure
       .input(z.object({ id: z.number() }))
       .query(async ({ ctx, input }) => {
-        // CORRIGIDO: Ler improxyCondominio com localCondominioId mapeado
-        const improxyData = await getImproxyCondominiosByUserId(ctx.user.id);
-        const result = improxyData.find(i => i.id === input.id);
-        if (!result) return undefined;
+        // Usar EXCLUSIVAMENTE condominios.id da tabela local
+        const db = await getDb();
+        if (!db) throw new Error("Database not available");
         
-        const normalized = normalizeImproxyCondominio(result);
-        return {
-          ...normalized,
-          localCondominioId: result.id,
-        };
+        const result = await db
+          .select()
+          .from(condominios)
+          .where(eq(condominios.id, input.id))
+          .limit(1);
+        
+        return result[0] || undefined;
       }),
 
     create: protectedProcedure

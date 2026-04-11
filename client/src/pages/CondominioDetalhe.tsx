@@ -45,12 +45,16 @@ export default function CondominioDetalhe() {
     id: condominioId,
   });
 
-  // Condomínios do Improxy são apenas leitura
-  const updateMutation = {
-    mutateAsync: async () => {
-      toast.info("Condomínios do Improxy são apenas leitura");
-    }
-  } as any;
+  const updateMutation = trpc.condominios.update.useMutation({
+    onSuccess: () => {
+      toast.success("Condomínio atualizado com sucesso!");
+      setEditOpen(false);
+      refetch();
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Erro ao atualizar condomínio");
+    },
+  }) as any;
 
   const {
     register,
@@ -62,18 +66,18 @@ export default function CondominioDetalhe() {
 
   const handleEdit = () => {
     if (condominio) {
-      setValue("nome", condominio.name);
-      setValue("nif", condominio.vatNumber || "");
-      setValue("endereco", condominio.address || "");
-      setValue("cidade", condominio.city || "");
-      setValue("codigoPostal", condominio.zipCode || "");
-      setValue("contactoPrincipal", "");
-      setValue("emailCondominio", "");
-      setValue("telefonePrincipal", "");
-      setValue("numeroFracoes", undefined);
-      setValue("administracaoInterna", false);
-      setValue("estado", "ativo");
-      setValue("notas", "");
+      setValue("nome", condominio.nome || "");
+      setValue("nif", condominio.nif || "");
+      setValue("endereco", condominio.endereco || "");
+      setValue("cidade", condominio.cidade || "");
+      setValue("codigoPostal", condominio.codigoPostal || "");
+      setValue("contactoPrincipal", condominio.contactoPrincipal || "");
+      setValue("emailCondominio", condominio.emailCondominio || "");
+      setValue("telefonePrincipal", condominio.telefonePrincipal || "");
+      setValue("numeroFracoes", condominio.numeroFracoes || undefined);
+      setValue("administracaoInterna", condominio.administracaoInterna || false);
+      setValue("estado", condominio.estado || "ativo");
+      setValue("notas", condominio.notas || "");
       setEditOpen(true);
     }
   };
@@ -138,7 +142,7 @@ export default function CondominioDetalhe() {
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">{condominio.name}</h1>
+            <h1 className="text-3xl font-bold tracking-tight">{condominio.nome}</h1>
             <div className="flex gap-2 mt-2">
               <Badge className="bg-green-100 text-green-800 text-xs">
                 Ativo
@@ -318,15 +322,15 @@ export default function CondominioDetalhe() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-muted-foreground">Endereço</p>
-              <p className="font-medium break-words">{condominio.address || "-"}</p>
+              <p className="font-medium break-words">{condominio.endereco || "-"}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Localidade</p>
-              <p className="font-medium">{condominio.city || "-"}</p>
+              <p className="font-medium">{condominio.cidade || "-"}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Código Postal</p>
-              <p className="font-medium">{condominio.zipCode || "-"}</p>
+              <p className="font-medium">{condominio.codigoPostal || "-"}</p>
             </div>
           </div>
         </CardContent>
@@ -341,12 +345,12 @@ export default function CondominioDetalhe() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm text-muted-foreground">NIF</p>
-              <p className="font-medium">{condominio.vatNumber || "-"}</p>
+              <p className="font-medium">{condominio.nif || "-"}</p>
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Tipo</p>
+              <p className="text-sm text-muted-foreground">Número de Frações</p>
               <p className="font-medium">
-                {condominio.isPremium ? "Premium" : "Standard"}
+                {condominio.numeroFracoes || "-"}
               </p>
             </div>
           </div>
@@ -362,12 +366,16 @@ export default function CondominioDetalhe() {
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-sm text-muted-foreground">Código</p>
-              <p className="font-medium break-words">{condominio.code || "-"}</p>
+              <p className="text-sm text-muted-foreground">Contacto Principal</p>
+              <p className="font-medium break-words">{condominio.contactoPrincipal || "-"}</p>
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">NIF</p>
-              <p className="font-medium break-words">{condominio.vatNumber || "-"}</p>
+              <p className="text-sm text-muted-foreground">Email</p>
+              <p className="font-medium break-words">{condominio.emailCondominio || "-"}</p>
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground">Telefone</p>
+              <p className="font-medium break-words">{condominio.telefonePrincipal || "-"}</p>
             </div>
           </div>
         </CardContent>
@@ -375,18 +383,13 @@ export default function CondominioDetalhe() {
       }
 
       {/* Dados Adicionais */}
-      {condominio && (condominio.isPremium !== undefined || condominio.managers) && (
+      {condominio && condominio.notas && (
         <Card>
           <CardHeader>
-            <CardTitle>Dados Adicionais</CardTitle>
+            <CardTitle>Observações</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <p className="text-sm text-muted-foreground">Tipo de Condomínio</p>
-                <p className="font-medium">{condominio.isPremium ? "Premium" : "Standard"}</p>
-              </div>
-            </div>
+            <p className="text-sm whitespace-pre-wrap">{condominio.notas}</p>
           </CardContent>
         </Card>
       )}
