@@ -1,7 +1,8 @@
 import { protectedProcedure, router } from "../_core/trpc";
 import { z } from "zod";
 import { getDb } from "../db";
-import { assembleias, atas, judicial, sinistros, inspecoes, obras, faturacao, extintores } from "../../drizzle/schema";
+import { syncCondominioFromImproxy } from "../db-sync";
+import { assembleias, atas, judicial, sinistros, inspecoes, obras, faturacao, extintores, improxyCondominios, condominios } from "../../drizzle/schema";
 import { eq, isNull } from "drizzle-orm";
 
 // ============ ASSEMBLEIAS ============
@@ -235,13 +236,37 @@ export const inspecoesRouter = router({
       const db = await getDb();
       if (!db) throw new Error("Erro ao conectar à base de dados");
       
+      // Validar que condominioId existe na tabela condominios
+      const condominio = await db
+        .select()
+        .from(condominios)
+        .where(eq(condominios.id, input.condominioId))
+        .limit(1);
+      
+      if (!condominio.length) {
+        throw new Error(`Condomínio com ID ${input.condominioId} não encontrado. Por favor, selecione um condomínio válido.`);
+      }
+      
+      const localCondominioId = input.condominioId;
+      
       const diasAteProxima = input.dataProximaInspecao 
         ? Math.ceil((input.dataProximaInspecao.getTime() - Date.now()) / (1000 * 60 * 60 * 24)) 
         : null;
       
       const result = await db.insert(inspecoes).values({
-        ...input,
+        condominioId: localCondominioId,
+        tipoInspecao: input.tipoInspecao,
+        entidadeEmpresa: input.entidadeEmpresa || null,
+        tecnico: input.tecnico || null,
+        dataUltimaInspecao: input.dataUltimaInspecao || null,
+        dataProximaInspecao: input.dataProximaInspecao || null,
         diasAteProximaInspecao: diasAteProxima,
+        resultado: input.resultado || null,
+        observacoes: input.observacoes || null,
+        estado: input.estado || 'pendente',
+        referenciaRelatorio: input.referenciaRelatorio || null,
+        numeroCertificado: input.numeroCertificado || null,
+        obrigatoria: input.obrigatoria || false,
       });
       return result;
     }),

@@ -144,7 +144,6 @@ export async function getCondominiosManuaisByUserId(userId: number) {
   return await db.select().from(condominios).where(
     eq(condominios.userId, userId)
   ).orderBy(
-    sql`CAST(${condominios.codigo} AS UNSIGNED)`,
     asc(condominios.nome)
   );
 }
@@ -582,7 +581,6 @@ export async function upsertImproxyCondominio(data: {
     // Create new local condominio
     const insertResult = await db.insert(condominios).values({
       userId: data.userId,
-      codigo: data.code || `IMPROXY-${data.improxyId}`,
       nome: data.name,
       endereco: data.address || undefined,
       cidade: data.city || undefined,

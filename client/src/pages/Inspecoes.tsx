@@ -171,7 +171,7 @@ export default function Inspecoes() {
                       <SelectContent>
                         {condominios.map((c: any) => (
                           <SelectItem key={c.id} value={c.id.toString()}>
-                            {c.name || c.nome}
+                            {c.nome}
                           </SelectItem>
                         ))}
                       </SelectContent>

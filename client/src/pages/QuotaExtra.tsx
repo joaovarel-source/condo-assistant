@@ -85,19 +85,20 @@ export default function QuotaExtra() {
     setValue("observacoes", quota.observacoes || "");
   };
 
-  // Sort by condominio code
+  // Sort by condominio name
   const sortedQuotas = quotas
     ?.sort((a, b) => {
-      const codeA = parseInt(a.condominioCode || "0") || 0;
-      const codeB = parseInt(b.condominioCode || "0") || 0;
-      return codeA - codeB;
+      const condA = condominios?.find(c => c.id === a.condominioId)?.nome || "";
+      const condB = condominios?.find(c => c.id === b.condominioId)?.nome || "";
+      return condA.localeCompare(condB);
     })
-    .filter((quota) =>
-      !searchTerm ||
-      quota.condominioNome?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    .filter((quota) => {
+      const condName = condominios?.find(c => c.id === quota.condominioId)?.nome || "";
+      return !searchTerm ||
+      condName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       quota.descricao?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      quota.motivo?.toLowerCase().includes(searchTerm.toLowerCase())
-    ) || [];
+      quota.motivo?.toLowerCase().includes(searchTerm.toLowerCase());
+    }) || [];
 
   return (
     <div className="space-y-6">
@@ -131,7 +132,7 @@ export default function QuotaExtra() {
               <div className="grid grid-cols-2 gap-4 md:grid-cols-6">
                 <div>
                   <p className="text-sm text-gray-600">Condomínio</p>
-                  <p className="font-semibold">{quota.condominioNome || `Cond. ${quota.condominioId}`}</p>
+                  <p className="font-semibold">{condominios?.find(c => c.id === quota.condominioId)?.nome || `Cond. ${quota.condominioId}`}</p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-600">Descrição</p>
@@ -172,13 +173,11 @@ export default function QuotaExtra() {
                 <option value="">Selecione um condomínio</option>
                 {condominios
                   ?.sort((a, b) => {
-                    const codeA = parseInt(a.code || "0") || 0;
-                    const codeB = parseInt(b.code || "0") || 0;
-                    return codeA - codeB;
+                    return (a.nome || "").localeCompare(b.nome || "");
                   })
                   .map((cond) => (
                     <option key={cond.id} value={cond.id}>
-                      {cond.code} - {cond.nome}
+                      {cond.nome}
                     </option>
                   ))}
               </select>
@@ -279,7 +278,7 @@ export default function QuotaExtra() {
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
                     <p className="text-gray-600">Condomínio</p>
-                    <p className="font-semibold">{getDetailQuery.data.condominioNome}</p>
+                    <p className="font-semibold">{condominios?.find(c => c.id === getDetailQuery.data.condominioId)?.nome || "-"}</p>
                   </div>
                   <div>
                     <p className="text-gray-600">Descrição</p>

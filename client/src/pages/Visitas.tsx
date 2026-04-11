@@ -81,7 +81,7 @@ export default function Visitas() {
   };
 
   const sortedCondominios = (condominios.data || []).sort((a, b) =>
-    (a.codigo || "").localeCompare(b.codigo || "", undefined, { numeric: true })
+    (a.nome || "").localeCompare(b.nome || "", undefined, { numeric: true })
   );
 
   const previousMonth = () => {
@@ -120,7 +120,7 @@ export default function Visitas() {
             <SelectContent>
               {sortedCondominios.map((c) => (
                 <SelectItem key={c.id} value={c.id.toString()}>
-                  {c.codigo} - {c.nome}
+                  {c.nome}
                 </SelectItem>
               ))}
             </SelectContent>

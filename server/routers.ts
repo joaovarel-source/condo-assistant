@@ -5,6 +5,8 @@ import { improxyRouterV3 } from "./improxy-router-v3";
 import { calendarRouter } from "./routers/calendar-router";
 import { ocorrencias, condominios, improxyCondominios } from "../drizzle/schema";
 import { eq, and } from "drizzle-orm";
+import { getDb } from "./db";
+import { syncCondominioFromImproxy } from "./db-sync";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import {
       getCondominiosByUserId,
@@ -42,7 +44,6 @@ import {
 import { ImproxyClient } from "./improxy-axios";
 import { z } from "zod";
 import { getCalendarEvents } from "./calendar-events";
-import { getDb } from "./db";
 import { estadoRouter } from "./routers/estado-router";
 import { estadoCriticasRouter } from "./routers/estado-criticas-router";
 import { assembleiasRouter, atasRouter, judicialRouter, inspecoesRouter, obrasRouter, extintoresRouter } from "./routers/modulos-router";
@@ -52,6 +53,7 @@ import { contratosRouter, sinistrosReembolsosRouter, chavesRouter } from "./rout
 import { quotaExtraRouter } from "./routers/quotaExtra-router";
 import { fornecedoresRouter } from "./routers/fornecedores-router";
 import { visitasRouter } from "./routers/visitas-router";
+import { auditoriaRouter } from "./routers/auditoria-router";
 // Google OAuth removido - usando importação manual de emails
 
 // Normalizar dados de improxyCondominios para compatibilidade com frontend
@@ -62,7 +64,6 @@ function normalizeImproxyCondominio(c: any) {
     endereco: c.address,
     cidade: c.city,
     codigoPostal: c.zipCode,
-    codigo: c.code,
   };
 }
 
@@ -129,31 +130,57 @@ export const appRouter = router({
   // ============================================
   condominios: router({
     list: protectedProcedure.query(async ({ ctx }) => {
-      // UNIFICADO: Ler de improxyCondominios (fonte principal)
-      // Isto garante que os dados sincronizados do Improxy aparecem na aplicação
-      const data = await getImproxyCondominiosByUserId(ctx.user.id);
-      // Normalizar nomes de campos para compatibilidade com frontend
-      return data.map(normalizeImproxyCondominio);
+      // Retornar condomínios locais com dados do Improxy
+      const db = await getDb();
+      if (!db) throw new Error("Database not available");
+      
+      const improxyData = await getImproxyCondominiosByUserId(ctx.user.id);
+      const result = [];
+      
+      for (const improxy of improxyData) {
+        try {
+          // improxy.localCondominioId é o mapeamento para condominios.id
+          if (!improxy.localCondominioId) {
+            console.warn(`Improxy ${improxy.id} sem localCondominioId`);
+            continue;
+          }
+          
+          const localData = await db.select().from(condominios).where(eq(condominios.id, improxy.localCondominioId)).limit(1);
+          if (localData.length > 0) {
+            // Retornar dados locais com informações do Improxy
+            result.push({
+              ...localData[0],
+              improxyId: improxy.id,
+              improxyName: improxy.name,
+              improxyCode: improxy.code,
+            });
+          }
+        } catch (error) {
+          console.error(`Erro ao processar condomínio Improxy ${improxy.id}:`, error);
+        }
+      }
+      
+      return result;
     }),
-
     get: protectedProcedure
       .input(z.object({ id: z.number() }))
       .query(async ({ ctx, input }) => {
-        // UNIFICADO: Ler de improxyCondominios (fonte principal)
-        const db = await getDb();
-        if (!db) throw new Error('Erro ao conectar a base de dados');
-        const result = await db.select().from(improxyCondominios)
-          .where(and(eq(improxyCondominios.id, input.id), eq(improxyCondominios.userId, ctx.user.id)))
-          .limit(1);
-        if (result.length === 0) return undefined;
-        return normalizeImproxyCondominio(result[0]);
+        // CORRIGIDO: Ler improxyCondominio com localCondominioId mapeado
+        const improxyData = await getImproxyCondominiosByUserId(ctx.user.id);
+        const result = improxyData.find(i => i.id === input.id);
+        if (!result) return undefined;
+        
+        const normalized = normalizeImproxyCondominio(result);
+        return {
+          ...normalized,
+          localCondominioId: result.id,
+        };
       }),
 
     create: protectedProcedure
       .input(z.object({
-        codigo: z.string().min(1),
         nome: z.string().min(1),
-        morada: z.string().min(1),
+        morada: z.string().optional(),
         nif: z.string().optional(),
         endereco: z.string().optional(),
         cidade: z.string().optional(),
@@ -162,7 +189,6 @@ export const appRouter = router({
         emailCondominio: z.string().optional(),
         telefonePrincipal: z.string().optional(),
         numeroFracoes: z.number().optional(),
-        zonas: z.number().optional(),
         seguroColetivo: z.boolean().optional(),
         iban: z.string().optional(),
         gestor: z.string().optional(),
@@ -187,7 +213,6 @@ export const appRouter = router({
     update: protectedProcedure
       .input(z.object({
         id: z.number(),
-        codigo: z.string().optional(),
         nome: z.string().optional(),
         morada: z.string().optional(),
         nif: z.string().optional(),
@@ -566,7 +591,6 @@ export const appRouter = router({
           endereco: c.address || '',
           cidade: c.city || '',
           codigoPostal: c.zipCode || '',
-          codigo: c.code || '',
           email: '',
           telefone: '',
           fracoes: 0,
@@ -911,6 +935,7 @@ export const appRouter = router({
         return await getCalendarEvents(ctx.user.id, input.startDate, input.endDate);
       }),
   }),
+  auditoria: auditoriaRouter,
 });
 
 export type AppRouter = typeof appRouter;

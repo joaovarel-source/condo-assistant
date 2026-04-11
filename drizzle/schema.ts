@@ -35,7 +35,6 @@ export type InsertUser = typeof users.$inferInsert;
 export const condominios = mysqlTable("condominios", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId").notNull(),
-  codigo: varchar("codigo", { length: 20 }).notNull().unique(),
   nome: varchar("nome", { length: 255 }).notNull(),
   nif: varchar("nif", { length: 20 }),
   morada: text("morada"),
