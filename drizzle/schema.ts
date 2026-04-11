@@ -752,3 +752,17 @@ export const contratos = mysqlTable("contratos", {
 export type Contrato = typeof contratos.$inferSelect;
 export type InsertContrato = typeof contratos.$inferInsert;
 
+
+export const chavesRegistos = mysqlTable("chaves_registos", {
+  id: int("id").autoincrement().primaryKey(),
+  condominioId: int("condominioId").notNull(),
+  data: date("data"),
+  levantou: varchar("levantou", { length: 255 }),
+  entrega: varchar("entrega", { length: 255 }),
+  observacoes: text("observacoes"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type ChaveRegisto = typeof chavesRegistos.$inferSelect;
+export type InsertChaveRegisto = typeof chavesRegistos.$inferInsert;

@@ -18,6 +18,7 @@ import {
   userSettings,
   syncLog,
   contratos,
+  chavesRegistos,
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -797,4 +798,57 @@ export async function getContratoByCondominioId(condominioId: number) {
     .where(eq(contratos.condominioId, condominioId));
 
   return result[0] || null;
+}
+
+
+export async function createChaveRegisto(data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(chavesRegistos).values(data);
+  return result;
+}
+
+export async function updateChaveRegisto(id: number, data: any) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.update(chavesRegistos)
+    .set(data)
+    .where(eq(chavesRegistos.id, id));
+  
+  return result;
+}
+
+export async function deleteChaveRegisto(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.delete(chavesRegistos)
+    .where(eq(chavesRegistos.id, id));
+  
+  return result;
+}
+
+export async function listChavesRegistos(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  // Join com condominios para filtrar por userId
+  const result = await db.select({
+    id: chavesRegistos.id,
+    condominioId: chavesRegistos.condominioId,
+    condominioNome: condominios.nome,
+    data: chavesRegistos.data,
+    levantou: chavesRegistos.levantou,
+    entrega: chavesRegistos.entrega,
+    observacoes: chavesRegistos.observacoes,
+    createdAt: chavesRegistos.createdAt,
+    updatedAt: chavesRegistos.updatedAt,
+  })
+    .from(chavesRegistos)
+    .innerJoin(condominios, eq(chavesRegistos.condominioId, condominios.id))
+    .where(eq(condominios.userId, userId));
+  
+  return result;
 }

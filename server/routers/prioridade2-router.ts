@@ -83,12 +83,11 @@ export const sinistrosReembolsosRouter = router({
     }),
 });
 
-// ============ CHAVES ============
+// ============ CHAVES REGISTOS ============
 export const chavesRouter = router({
   listar: protectedProcedure.query(async ({ ctx }) => {
-    const db = await getDb();
-    if (!db) throw new Error("Erro ao conectar à base de dados");
-    return await db.select().from(chaves);
+    const { listChavesRegistos } = await import("../db");
+    return await listChavesRegistos(ctx.user.id);
   }),
 
   obterPorId: protectedProcedure
@@ -96,7 +95,43 @@ export const chavesRouter = router({
     .query(async ({ ctx, input }) => {
       const db = await getDb();
       if (!db) throw new Error("Erro ao conectar à base de dados");
-      const result = await db.select().from(chaves).where(eq(chaves.id, input)).limit(1);
+      const { chavesRegistos } = await import("../../drizzle/schema");
+      const result = await db.select().from(chavesRegistos).where(eq(chavesRegistos.id, input)).limit(1);
       return result[0] || null;
+    }),
+
+  criar: protectedProcedure
+    .input(z.object({
+      condominioId: z.number(),
+      data: z.string().optional(),
+      levantou: z.string().optional(),
+      entrega: z.string().optional(),
+      observacoes: z.string().optional(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const { createChaveRegisto } = await import("../db");
+      return await createChaveRegisto(input);
+    }),
+
+  atualizar: protectedProcedure
+    .input(z.object({
+      id: z.number(),
+      condominioId: z.number().optional(),
+      data: z.string().optional(),
+      levantou: z.string().optional(),
+      entrega: z.string().optional(),
+      observacoes: z.string().optional(),
+    }))
+    .mutation(async ({ ctx, input }) => {
+      const { updateChaveRegisto } = await import("../db");
+      const { id, ...data } = input;
+      return await updateChaveRegisto(id, data);
+    }),
+
+  eliminar: protectedProcedure
+    .input(z.number())
+    .mutation(async ({ ctx, input }) => {
+      const { deleteChaveRegisto } = await import("../db");
+      return await deleteChaveRegisto(input);
     }),
 });
