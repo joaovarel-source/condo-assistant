@@ -498,3 +498,9 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [x] Adicionar procedure listAll no backend com filtros opcionais
 - [x] Testar criar fornecedor: Limpeza Profissional ABC (Condomínio 0017, Limpeza, tel 210123456, email limpeza@abc.pt) - sucesso
 - [x] Listagem agrupada por categoria: Construção Civil (joaquim), Limpeza (Limpeza Profissional ABC) - funcional
+
+### Módulo Ocorrências - Corrigir Estado e UI
+- [x] Diagnosticar schema, BD real, router, Ocorrencias.tsx
+- [x] Corrigir persistência de estado (enum, validação, mapping)
+- [x] Reorganizar UI em 3 blocos por estado (Pendente, Em curso, Finalizado)
+- [x] Testado: criar ocorrência com estado em_curso, 3 blocos visíveis, persistência confirmada

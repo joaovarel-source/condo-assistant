@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -46,7 +46,6 @@ type CreateOcorrenciaInput = z.infer<typeof createOcorrenciaSchema>;
 export default function Ocorrencias() {
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [filterEstado, setFilterEstado] = useState<string>("");
   const { data: ocorrencias, isLoading, refetch } = trpc.ocorrencias.list.useQuery({
     limit: 100,
   });
@@ -98,6 +97,7 @@ export default function Ocorrencias() {
       ...data,
       condominioId: Number(data.condominioId),
     };
+
     if (editingId) {
       updateMutation.mutate({
         id: editingId,
@@ -120,17 +120,6 @@ export default function Ocorrencias() {
     setValue("dataConclusaoReal", occ.dataConclusaoReal ? new Date(occ.dataConclusaoReal).toISOString().split('T')[0] : "");
     setValue("observacoesExecucao", occ.observacoesExecucao || "");
     setOpen(true);
-    // Atualizar o select manualmente após o modal abrir
-    setTimeout(() => {
-      const selects = document.querySelectorAll('select');
-      if (selects.length > 0) {
-        const condominioSelect = selects[1];
-        if (condominioSelect) {
-          condominioSelect.value = String(occ.condominioId);
-          condominioSelect.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-      }
-    }, 100);
   };
 
   const handleNewOcorrencia = () => {
@@ -186,23 +175,84 @@ export default function Ocorrencias() {
     }
   };
 
-  // Separar ocorrências ativas e finalizadas, ordenar por prazo
-  const sortedOcorrencias = ocorrencias ? [...ocorrencias].sort((a, b) => {
-    // Ativas primeiro, finalizadas no fim
-    const aFinalized = a.estadoExecucao === 'finalizada';
-    const bFinalized = b.estadoExecucao === 'finalizada';
-    if (aFinalized !== bFinalized) return aFinalized ? 1 : -1;
-    
-    // Dentro de cada grupo, ordenar por prazoConclusao (mais urgentes primeiro)
-    if (a.prazoConclusao && b.prazoConclusao) {
-      return new Date(a.prazoConclusao).getTime() - new Date(b.prazoConclusao).getTime();
-    }
-    return 0;
-  }) : [];
+  // Group by estado
+  const groupedOcorrencias = {
+    pendente: (ocorrencias || []).filter(o => o.estadoExecucao === 'pendente').sort((a, b) => {
+      if (a.prazoConclusao && b.prazoConclusao) {
+        return new Date(a.prazoConclusao).getTime() - new Date(b.prazoConclusao).getTime();
+      }
+      return 0;
+    }),
+    em_curso: (ocorrencias || []).filter(o => o.estadoExecucao === 'em_curso').sort((a, b) => {
+      if (a.prazoConclusao && b.prazoConclusao) {
+        return new Date(a.prazoConclusao).getTime() - new Date(b.prazoConclusao).getTime();
+      }
+      return 0;
+    }),
+    finalizada: (ocorrencias || []).filter(o => o.estadoExecucao === 'finalizada').sort((a, b) => {
+      if (a.dataConclusaoReal && b.dataConclusaoReal) {
+        return new Date(b.dataConclusaoReal).getTime() - new Date(a.dataConclusaoReal).getTime();
+      }
+      return 0;
+    }),
+  };
 
-  const filteredOcorrencias = filterEstado
-    ? sortedOcorrencias.filter(o => o.estadoExecucao === filterEstado)
-    : sortedOcorrencias;
+  const renderOcorrenciaCard = (occ: any) => (
+    <div
+      key={occ.id}
+      className="flex flex-col gap-2 p-4 border rounded-lg hover:bg-accent/50 transition-colors break-words"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1">
+            <AlertCircle className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+            <p className="font-medium text-sm break-words">{occ.titulo}</p>
+          </div>
+          {occ.descricao && (
+            <p className="text-xs text-muted-foreground mb-2 line-clamp-2 break-words">
+              {occ.descricao}
+            </p>
+          )}
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => handleEdit(occ)}
+          className="ml-2 flex-shrink-0"
+        >
+          <Edit2 className="h-4 w-4" />
+        </Button>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Badge className={`text-xs ${getTypeColor(occ.tipo)}`}>
+          {occ.tipo || "outro"}
+        </Badge>
+        <Badge className={`text-xs ${getUrgencyColor(occ.urgencia)}`}>
+          {occ.urgencia || "media"}
+        </Badge>
+      </div>
+      <div className="text-xs text-muted-foreground space-y-1">
+        <p>
+          Aberta em:{" "}
+          {occ.dataAbertura
+            ? new Date(occ.dataAbertura).toLocaleDateString("pt-PT")
+            : "Data desconhecida"}
+        </p>
+        {occ.prazoConclusao && (
+          <p>
+            Prazo:{" "}
+            {new Date(occ.prazoConclusao).toLocaleDateString("pt-PT")}
+          </p>
+        )}
+        {occ.dataConclusaoReal && (
+          <p>
+            Finalizada em:{" "}
+            {new Date(occ.dataConclusaoReal).toLocaleDateString("pt-PT")}
+          </p>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <div className="space-y-6">
@@ -222,7 +272,6 @@ export default function Ocorrencias() {
               Descricao: (o.descricao || '').substring(0, 200),
               Tipo: o.tipo || '',
               Urgencia: o.urgencia || '',
-              Status: o.status || '',
               EstadoExecucao: o.estadoExecucao || '',
               Responsavel: o.responsavel || '',
               DataAbertura: o.dataAbertura ? new Date(o.dataAbertura).toLocaleDateString('pt-PT') : '',
@@ -239,7 +288,7 @@ export default function Ocorrencias() {
                 Nova Ocorrencia
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
               <DialogHeader>
                 <DialogTitle>
                   {editingId ? "Editar Ocorrência" : "Criar Nova Ocorrência"}
@@ -248,7 +297,7 @@ export default function Ocorrencias() {
                   {editingId ? "Altere os dados da ocorrência" : "Registre um novo problema ou incidente"}
                 </DialogDescription>
               </DialogHeader>
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 px-6">
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 px-6 flex-1 overflow-y-auto">
                 <div>
                   <label className="text-sm font-medium mb-2 block">Condomínio *</label>
                   <select
@@ -362,7 +411,7 @@ export default function Ocorrencias() {
                   </div>
                 </div>
 
-                <div className="flex gap-2 justify-end pt-4 border-t">
+                <div className="flex gap-2 justify-end pt-4 border-t flex-shrink-0">
                   <Button variant="outline" onClick={() => {
                     setOpen(false);
                     setEditingId(null);
@@ -379,111 +428,88 @@ export default function Ocorrencias() {
         </div>
       </div>
 
-      {/* Filtros */}
-      <Card>
-        <CardContent className="pt-6">
-          <div className="flex gap-2 items-center">
-            <label className="text-sm font-medium">Filtrar por Estado de Execução:</label>
-            <select
-              value={filterEstado}
-              onChange={(e) => setFilterEstado(e.target.value)}
-              className="px-3 py-2 border rounded-md text-sm"
-            >
-              <option value="">Todos</option>
-              <option value="pendente">Pendente</option>
-              <option value="em_curso">Em Curso</option>
-              <option value="finalizada">Finalizada</option>
-            </select>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Ocorrências List */}
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            {filteredOcorrencias?.length || 0} Ocorrências
-          </CardTitle>
-          <CardDescription>
-            Problemas que precisam de resolução
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <div className="space-y-3">
-              {[1, 2, 3, 4, 5].map(i => (
-                <Skeleton key={i} className="h-20 w-full" />
-              ))}
-            </div>
-          ) : filteredOcorrencias && filteredOcorrencias.length > 0 ? (
-            <div className="space-y-3">
-              {filteredOcorrencias.map(occ => (
-                <div
-                  key={occ.id}
-                  className="flex flex-col gap-2 p-4 border rounded-lg hover:bg-accent/50 transition-colors break-words"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
-                        <AlertCircle className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                        <p className="font-medium text-sm break-words">{occ.titulo}</p>
-                      </div>
-                      {occ.descricao && (
-                        <p className="text-xs text-muted-foreground mb-2 line-clamp-2 break-words">
-                          {occ.descricao}
-                        </p>
-                      )}
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleEdit(occ)}
-                      className="ml-2 flex-shrink-0"
-                    >
-                      <Edit2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Badge className={`text-xs ${getTypeColor(occ.tipo)}`}>
-                      {occ.tipo || "outro"}
-                    </Badge>
-                    <Badge className={`text-xs ${getUrgencyColor(occ.urgencia)}`}>
-                      {occ.urgencia || "media"}
-                    </Badge>
-                    <Badge className={`text-xs ${getEstadoExecucaoColor(occ.estadoExecucao)}`}>
-                      {occ.estadoExecucao || "pendente"}
-                    </Badge>
-                  </div>
-                  <div className="text-xs text-muted-foreground space-y-1">
-                    <p>
-                      Aberta em:{" "}
-                      {occ.dataAbertura
-                        ? new Date(occ.dataAbertura).toLocaleDateString("pt-PT")
-                        : "Data desconhecida"}
-                    </p>
-                    {occ.prazoConclusao && (
-                      <p>
-                        Prazo:{" "}
-                        {new Date(occ.prazoConclusao).toLocaleDateString("pt-PT")}
-                      </p>
-                    )}
-                    {occ.dataConclusaoReal && (
-                      <p>
-                        Finalizada em:{" "}
-                        {new Date(occ.dataConclusaoReal).toLocaleDateString("pt-PT")}
-                      </p>
-                    )}
-                  </div>
+      {/* 3 Blocos por Estado */}
+      {isLoading ? (
+        <div className="space-y-3">
+          {[1, 2, 3, 4, 5].map(i => (
+            <Skeleton key={i} className="h-20 w-full" />
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {/* PENDENTE */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <span className="w-3 h-3 bg-gray-400 rounded-full"></span>
+                Pendente ({groupedOcorrencias.pendente.length})
+              </CardTitle>
+              <CardDescription>
+                Ocorrências aguardando início
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {groupedOcorrencias.pendente.length > 0 ? (
+                <div className="space-y-3">
+                  {groupedOcorrencias.pendente.map(renderOcorrenciaCard)}
                 </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground text-center py-8">
-              Nenhuma ocorrência encontrada.
-            </p>
-          )}
-        </CardContent>
-      </Card>
+              ) : (
+                <p className="text-sm text-muted-foreground text-center py-8">
+                  Nenhuma ocorrência pendente.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* EM CURSO */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <span className="w-3 h-3 bg-blue-400 rounded-full"></span>
+                Em Curso ({groupedOcorrencias.em_curso.length})
+              </CardTitle>
+              <CardDescription>
+                Ocorrências em progresso
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {groupedOcorrencias.em_curso.length > 0 ? (
+                <div className="space-y-3">
+                  {groupedOcorrencias.em_curso.map(renderOcorrenciaCard)}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground text-center py-8">
+                  Nenhuma ocorrência em curso.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* FINALIZADO */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <span className="w-3 h-3 bg-green-400 rounded-full"></span>
+                Finalizado ({groupedOcorrencias.finalizada.length})
+              </CardTitle>
+              <CardDescription>
+                Ocorrências resolvidas
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {groupedOcorrencias.finalizada.length > 0 ? (
+                <div className="space-y-3">
+                  {groupedOcorrencias.finalizada.map(renderOcorrenciaCard)}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground text-center py-8">
+                  Nenhuma ocorrência finalizada.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }
