@@ -766,3 +766,24 @@ export const chavesRegistos = mysqlTable("chaves_registos", {
 
 export type ChaveRegisto = typeof chavesRegistos.$inferSelect;
 export type InsertChaveRegisto = typeof chavesRegistos.$inferInsert;
+
+
+/**
+ * Anexos PDF - Tabela centralizada para ficheiros PDF de todos os módulos
+ */
+export const anexosPdf = mysqlTable("anexos_pdf", {
+  id: int("id").autoincrement().primaryKey(),
+  modulo: varchar("modulo", { length: 50 }).notNull(),
+  registoId: int("registoId").notNull(),
+  condominioId: int("condominioId"),
+  nomeFicheiro: varchar("nomeFicheiro", { length: 500 }).notNull(),
+  fileKey: varchar("fileKey", { length: 500 }).notNull(),
+  url: text("url").notNull(),
+  mimeType: varchar("mimeType", { length: 100 }).default("application/pdf"),
+  tamanho: int("tamanho").default(0),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type AnexoPdf = typeof anexosPdf.$inferSelect;
+export type InsertAnexoPdf = typeof anexosPdf.$inferInsert;

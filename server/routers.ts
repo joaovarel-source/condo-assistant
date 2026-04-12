@@ -55,6 +55,7 @@ import { fornecedoresRouter } from "./routers/fornecedores-router";
 import { visitasRouter } from "./routers/visitas-router";
 import { auditoriaRouter } from "./routers/auditoria-router";
 import { relatoriosRouter } from "./routers/relatorios-router";
+import { anexosRouter } from "./routers/anexos-router";
 // Google OAuth removido - usando importação manual de emails
 
 // Normalizar dados de improxyCondominios para compatibilidade com frontend
@@ -71,6 +72,7 @@ function normalizeImproxyCondominio(c: any) {
 export const appRouter = router({
   system: systemRouter,
   calendar: calendarRouter,
+  anexos: anexosRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {

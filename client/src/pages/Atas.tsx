@@ -3,6 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { FileCheck, Search, Calendar } from "lucide-react";
 import { useState } from "react";
+import { AnexosPdf } from "@/components/AnexosPdf";
 import { trpc } from "@/lib/trpc";
 
 export default function Atas() {
@@ -96,6 +97,7 @@ export default function Atas() {
                     Editar
                   </Button>
                 </div>
+                <AnexosPdf modulo="atas" registoId={ata.id} condominioId={ata.condominioId} />
               </CardContent>
             </Card>
           ))}

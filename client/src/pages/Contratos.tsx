@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AnexosPdf } from "@/components/AnexosPdf";
 import { trpc } from "@/lib/trpc";
 import { useCondominios } from "@/hooks/useCondominios";
 import { Button } from "@/components/ui/button";
@@ -236,6 +237,10 @@ export default function Contratos() {
                 {isEditing ? "Atualizar" : "Criar"} Contrato
               </Button>
             </div>
+
+            {editingId && editingId > 0 && (
+              <AnexosPdf modulo="contratos" registoId={editingId} condominioId={condominioId ? Number(condominioId) : undefined} />
+            )}
           </div>
         </DialogContent>
       </Dialog>

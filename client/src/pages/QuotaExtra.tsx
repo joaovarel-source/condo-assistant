@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AnexosPdf } from "@/components/AnexosPdf";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -444,6 +445,8 @@ export default function QuotaExtra() {
                   <p className="font-semibold whitespace-pre-wrap">{selectedQuota.observacoes || "-"}</p>
                 </div>
               </div>
+
+              <AnexosPdf modulo="quotaExtra" registoId={selectedQuota.id} condominioId={selectedQuota.condominioId} />
 
               <div className="flex gap-2 justify-end">
                 <Button variant="outline" onClick={() => setSelectedQuota(null)}>

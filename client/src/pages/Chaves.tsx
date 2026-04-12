@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { AnexosPdf } from "@/components/AnexosPdf";
 import { trpc } from "@/lib/trpc";
 import { useCondominios } from "@/hooks/useCondominios";
 import { Button } from "@/components/ui/button";
@@ -250,6 +251,10 @@ export default function Chaves() {
               />
             </div>
           </div>
+
+          {editingId && editingId > 0 && (
+            <AnexosPdf modulo="chaves" registoId={editingId} condominioId={formData.condominioId ? Number(formData.condominioId) : undefined} />
+          )}
 
           <DialogFooter>
             <Button variant="outline" onClick={handleCloseModal}>

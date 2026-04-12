@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AnexosPdf } from "@/components/AnexosPdf";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -337,6 +338,8 @@ export default function Extintores() {
                   <p className="text-sm whitespace-pre-wrap">{selectedExtintor.observacoes}</p>
                 </div>
               )}
+
+              <AnexosPdf modulo="extintores" registoId={selectedExtintor.id} condominioId={selectedExtintor.condominioId} />
             </div>
           </DialogContent>
         </Dialog>

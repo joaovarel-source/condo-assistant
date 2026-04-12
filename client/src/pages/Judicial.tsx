@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Scale, Search, Plus, Edit2, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { AnexosPdf } from "@/components/AnexosPdf";
 import { trpc } from "@/lib/trpc";
 import { useCondominios } from "@/hooks/useCondominios";
 import { useForm } from "react-hook-form";
@@ -365,6 +366,10 @@ export default function Judicial() {
                 {editingId ? "Guardar alterações" : "Criar processo"}
               </Button>
             </div>
+
+            {editingId && editingId > 0 && (
+              <AnexosPdf modulo="judicial" registoId={editingId} condominioId={condominioIdWatch || undefined} />
+            )}
           </form>
         </DialogContent>
       </Dialog>

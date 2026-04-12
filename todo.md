@@ -443,3 +443,13 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [x] Select de condomínio persiste valor corretamente
 
 - [x] Módulo Relatórios PDF - geração de PDF por condomínio com seleção de módulos, download automático
+
+
+### Upload PDF Reutilizável - 9 Módulos
+- [x] Tabela anexos_pdf centralizada na BD
+- [x] Backend reutilizável (upload, listar, download, remover) via S3
+- [x] Componente frontend reutilizável AnexosPdf.tsx (upload/listagem/download/remover)
+- [x] Integrar em Contratos, Faturação, Atas, Extintores, Inspeções, Judicial, Obras, Sinistros, Quota Extra
+- [x] Teste real no browser (Contratos, Faturação, Obras, Inspeções - upload, persistência BD, listagem, download)
+- [x] Bug corrigido: Faturacao.tsx passava objecto em vez de .id no registoId
+- [x] Zero erros TypeScript

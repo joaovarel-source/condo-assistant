@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AnexosPdf } from "@/components/AnexosPdf";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -312,6 +313,10 @@ export default function Faturacao() {
                 <h3 className="font-bold mb-2">Observações</h3>
                 <p className="text-sm whitespace-pre-wrap">{getDetailQuery.data.observacoes || "-"}</p>
               </div>
+
+              {selectedFaturacao && (
+                <AnexosPdf modulo="faturacao" registoId={selectedFaturacao?.id} condominioId={getDetailQuery.data?.condominioId} />
+              )}
 
               <div className="flex gap-2 justify-end">
                 <Button variant="outline" onClick={() => setSelectedFaturacao(null)}>

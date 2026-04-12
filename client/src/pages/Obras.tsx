@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AnexosPdf } from "@/components/AnexosPdf";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -403,6 +404,9 @@ export default function Obras() {
           <div className="max-h-[70vh] overflow-y-auto px-1">
             {renderForm(true)}
           </div>
+          {editId && editId > 0 && (
+            <AnexosPdf modulo="obras" registoId={editId} condominioId={form.condominioId || undefined} />
+          )}
           <div className="flex gap-2 justify-end pt-2">
             <Button variant="outline" onClick={() => setIsEditOpen(false)}>Cancelar</Button>
             <Button onClick={handleUpdate} disabled={updateMutation.isPending}>

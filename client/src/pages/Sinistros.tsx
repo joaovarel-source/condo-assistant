@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { AlertTriangle, Search, X } from "lucide-react";
 import { useState } from "react";
+import { AnexosPdf } from "@/components/AnexosPdf";
 import { trpc } from "@/lib/trpc";
 import { useCondominios } from "@/hooks/useCondominios";
 import { useForm } from "react-hook-form";
@@ -448,6 +449,8 @@ export default function Sinistros() {
                   </div>
                 )}
               </div>
+
+              <AnexosPdf modulo="sinistros" registoId={getDetailQuery.data.id} condominioId={getDetailQuery.data.condominioId} />
             </div>
           )}
         </DialogContent>
