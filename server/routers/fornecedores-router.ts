@@ -29,6 +29,32 @@ const CATEGORIAS = [
 ];
 
 export const fornecedoresRouter = router({
+  listAll: protectedProcedure
+    .input(z.object({ categoria: z.string().optional(), condominioId: z.number().optional() }).optional())
+    .query(async ({ input }) => {
+      const db = await getDb();
+      if (!db) return [];
+      const conditions = [];
+      if (input?.categoria) {
+        conditions.push(eq(fornecedores.categoria, input.categoria));
+      }
+      if (input?.condominioId) {
+        conditions.push(eq(fornecedores.condominioId, input.condominioId));
+      }
+      if (conditions.length > 0) {
+        return await db
+          .select()
+          .from(fornecedores)
+          .where(and(...conditions))
+          .orderBy(fornecedores.categoria);
+      } else {
+        return await db
+          .select()
+          .from(fornecedores)
+          .orderBy(fornecedores.categoria);
+      }
+    }),
+
   list: protectedProcedure
     .input(z.object({ condominioId: z.number() }))
     .query(async ({ input }) => {

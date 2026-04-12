@@ -483,3 +483,18 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [x] Actualizar router backend (criar/atualizar com dataAssembleia e tipo)
 - [x] Reescrever Atas.tsx: formulário com condominioId+dataAssembleia+tipo+observacoes, listagem com badge Ordinária/Extraordinária, AnexosPdf no modal de edição e no detalhe
 - [x] Testado: criar ata (id=30001, condominioId=210003, dataAssembleia=2026-04-12, tipo=ordinaria) + upload PDF (id=90002, S3 URL válida) + fechar/reabrir modal + PDF persiste
+
+### Módulo Fornecedores - Reorganizar por Categoria
+- [ ] Diagnosticar Fornecedores.tsx e router
+- [ ] Remover condomínio como eixo principal de listagem
+- [ ] Organizar por categoria (agrupamento ou ordenação)
+- [ ] Adicionar filtro por categoria no topo
+- [ ] Testar fluxo completo no browser
+
+### Módulo Fornecedores - Reorganizar
+- [x] Remover condomínio como filtro principal (agora categoria é o eixo principal)
+- [x] Organizar listagem por categoria (agrupado com título de categoria, tabelas por categoria)
+- [x] Adicionar filtros: categoria (obrigatório), condomínio (opcional), pesquisa por nome
+- [x] Adicionar procedure listAll no backend com filtros opcionais
+- [x] Testar criar fornecedor: Limpeza Profissional ABC (Condomínio 0017, Limpeza, tel 210123456, email limpeza@abc.pt) - sucesso
+- [x] Listagem agrupada por categoria: Construção Civil (joaquim), Limpeza (Limpeza Profissional ABC) - funcional
