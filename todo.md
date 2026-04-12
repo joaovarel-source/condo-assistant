@@ -458,3 +458,8 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [x] Integrar componente AnexosPdf no módulo Atas (já estava integrado na linha 100)
 - [x] Corrigir filtro de pesquisa que escondia atas (a.condominio?.nome não existia)
 - [x] Testar upload, persistência BD, listagem após reload, download no browser
+
+### Upload PDF em Extintores
+- [x] Diagnosticar integração AnexosPdf no módulo Extintores (já estava correcta: linha 342, modulo=extintores, registoId=selectedExtintor.id)
+- [x] Sem correção de código necessária
+- [x] Testado: upload, persistência BD (id=60002, modulo=extintores, registoId=1), fechar/reabrir modal, PDF persiste, download funcional
