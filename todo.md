@@ -469,3 +469,9 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [x] Usar flex layout com flex-1 para conteúdo scrollável
 - [x] Footer (botões) com flex-shrink-0 para permanecer visível
 - [x] Testado: scroll funciona, botão Atualizar acessível após scroll
+
+### Scroll e Upload PDF no Modal de Extintores
+- [x] Corrigir layout do modal (max-h-[90vh], flex flex-col, overflow-y-auto no conteúdo, footer flex-shrink-0)
+- [x] AnexosPdf adicionado no modal de edição (editingId, modulo=extintores, registoId=editingId)
+- [x] Modal de detalhe também corrigido (max-h-[90vh], overflow-y-auto)
+- [x] Testado: scroll funciona, botão Atualizar visível, upload PDF funcional, persistência confirmada após reabrir modal

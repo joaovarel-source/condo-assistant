@@ -152,54 +152,60 @@ export default function Extintores() {
               <Plus className="w-4 h-4 mr-2" /> Novo Extintor
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-w-lg max-h-[90vh] flex flex-col">
             <DialogHeader>
               <DialogTitle>{editingId ? "Editar Extintor" : "Novo Extintor"}</DialogTitle>
             </DialogHeader>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              <div>
-                <label className="text-sm font-medium">Condomínio *</label>
-                <select {...register("condominioId", { valueAsNumber: true })} className="w-full border rounded px-3 py-2">
-                  <option value="">Selecione um condomínio</option>
-                  {condominios.map((c) => (
-                    <option key={c.id} value={c.id}>{c.label}</option>
-                  ))}
-                </select>
-                {errors.condominioId && <p className="text-red-500 text-xs">{errors.condominioId.message}</p>}
+            <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 overflow-hidden">
+              <div className="flex-1 overflow-y-auto space-y-4 px-1">
+                <div>
+                  <label className="text-sm font-medium">Condomínio *</label>
+                  <select {...register("condominioId", { valueAsNumber: true })} className="w-full border rounded px-3 py-2">
+                    <option value="">Selecione um condomínio</option>
+                    {condominios.map((c) => (
+                      <option key={c.id} value={c.id}>{c.label}</option>
+                    ))}
+                  </select>
+                  {errors.condominioId && <p className="text-red-500 text-xs">{errors.condominioId.message}</p>}
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium">Válida Até *</label>
+                  <input type="date" {...register("validaAte", { valueAsDate: true })} className="w-full border rounded px-3 py-2" />
+                  {errors.validaAte && <p className="text-red-500 text-xs">{errors.validaAte.message}</p>}
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium">Tipo</label>
+                  <Input {...register("tipo")} placeholder="Ex: Extintor CO2" />
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium">Empresa</label>
+                  <Input {...register("empresa")} placeholder="Ex: Empresa de Manutenção" />
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium">Contactos</label>
+                  <Input {...register("contactos")} placeholder="Ex: 212 345 678" />
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium">Técnico</label>
+                  <Input {...register("tecnico")} placeholder="Nome do técnico" />
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium">Observações</label>
+                  <Textarea {...register("observacoes")} placeholder="Observações adicionais" rows={3} />
+                </div>
+
+                {editingId && (
+                  <AnexosPdf modulo="extintores" registoId={editingId} condominioId={watch("condominioId") || undefined} />
+                )}
               </div>
 
-              <div>
-                <label className="text-sm font-medium">Válida Até *</label>
-                <input type="date" {...register("validaAte", { valueAsDate: true })} className="w-full border rounded px-3 py-2" />
-                {errors.validaAte && <p className="text-red-500 text-xs">{errors.validaAte.message}</p>}
-              </div>
-
-              <div>
-                <label className="text-sm font-medium">Tipo</label>
-                <Input {...register("tipo")} placeholder="Ex: Extintor CO2" />
-              </div>
-
-              <div>
-                <label className="text-sm font-medium">Empresa</label>
-                <Input {...register("empresa")} placeholder="Ex: Empresa de Manutenção" />
-              </div>
-
-              <div>
-                <label className="text-sm font-medium">Contactos</label>
-                <Input {...register("contactos")} placeholder="Ex: 212 345 678" />
-              </div>
-
-              <div>
-                <label className="text-sm font-medium">Técnico</label>
-                <Input {...register("tecnico")} placeholder="Nome do técnico" />
-              </div>
-
-              <div>
-                <label className="text-sm font-medium">Observações</label>
-                <Textarea {...register("observacoes")} placeholder="Observações adicionais" rows={3} />
-              </div>
-
-              <div className="flex gap-2">
+              <div className="flex gap-2 pt-3 flex-shrink-0">
                 <Button type="submit" disabled={criarMutation.isPending || atualizarMutation.isPending}>
                   {editingId ? "Atualizar" : "Guardar"}
                 </Button>
@@ -281,11 +287,11 @@ export default function Extintores() {
 
       {showDetail && selectedExtintor && (
         <Dialog open={showDetail} onOpenChange={setShowDetail}>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
             <DialogHeader>
               <DialogTitle>Detalhe do Extintor</DialogTitle>
             </DialogHeader>
-            <div className="space-y-6">
+            <div className="flex-1 overflow-y-auto space-y-6 px-1">
               <div>
                 <h3 className="font-semibold mb-2">Dados Base</h3>
                 <div className="grid grid-cols-2 gap-4 text-sm">
