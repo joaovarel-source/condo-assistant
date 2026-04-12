@@ -453,3 +453,8 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [x] Teste real no browser (Contratos, Faturação, Obras, Inspeções - upload, persistência BD, listagem, download)
 - [x] Bug corrigido: Faturacao.tsx passava objecto em vez de .id no registoId
 - [x] Zero erros TypeScript
+
+### Upload PDF em Atas
+- [x] Integrar componente AnexosPdf no módulo Atas (já estava integrado na linha 100)
+- [x] Corrigir filtro de pesquisa que escondia atas (a.condominio?.nome não existia)
+- [x] Testar upload, persistência BD, listagem após reload, download no browser

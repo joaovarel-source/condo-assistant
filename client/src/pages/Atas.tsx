@@ -10,9 +10,12 @@ export default function Atas() {
   const [searchTerm, setSearchTerm] = useState("");
   const { data: atas, isLoading } = trpc.atas.listar.useQuery();
 
-  const filteredAtas = atas?.filter((a: any) =>
-    a.condominio?.nome.toLowerCase().includes(searchTerm.toLowerCase())
-  ) || [];
+  const filteredAtas = searchTerm
+    ? atas?.filter((a: any) =>
+        (a.observacoes || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        String(a.condominioId).includes(searchTerm)
+      ) || []
+    : atas || [];
 
   return (
     <div className="space-y-6">
