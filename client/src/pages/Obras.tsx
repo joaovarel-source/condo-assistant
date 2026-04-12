@@ -379,14 +379,14 @@ export default function Obras() {
 
       {/* Create Dialog */}
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
           <DialogHeader>
             <DialogTitle>Nova Obra</DialogTitle>
           </DialogHeader>
-          <div className="max-h-[70vh] overflow-y-auto px-1">
+          <div className="flex-1 overflow-y-auto px-1">
             {renderForm(false)}
           </div>
-          <div className="flex gap-2 justify-end pt-2">
+          <div className="flex gap-2 justify-end pt-2 flex-shrink-0">
             <Button variant="outline" onClick={() => setIsCreateOpen(false)}>Cancelar</Button>
             <Button onClick={handleCreate} disabled={createMutation.isPending}>
               {createMutation.isPending ? "Criando..." : "Criar Obra"}
@@ -397,17 +397,17 @@ export default function Obras() {
 
       {/* Edit Dialog */}
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
           <DialogHeader>
             <DialogTitle>Editar Obra</DialogTitle>
           </DialogHeader>
-          <div className="max-h-[70vh] overflow-y-auto px-1">
+          <div className="flex-1 overflow-y-auto px-1">
             {renderForm(true)}
           </div>
           {editId && editId > 0 && (
             <AnexosPdf modulo="obras" registoId={editId} condominioId={form.condominioId || undefined} />
           )}
-          <div className="flex gap-2 justify-end pt-2">
+          <div className="flex gap-2 justify-end pt-2 flex-shrink-0">
             <Button variant="outline" onClick={() => setIsEditOpen(false)}>Cancelar</Button>
             <Button onClick={handleUpdate} disabled={updateMutation.isPending}>
               {updateMutation.isPending ? "Atualizando..." : "Atualizar"}

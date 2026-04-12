@@ -463,3 +463,9 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [x] Diagnosticar integração AnexosPdf no módulo Extintores (já estava correcta: linha 342, modulo=extintores, registoId=selectedExtintor.id)
 - [x] Sem correção de código necessária
 - [x] Testado: upload, persistência BD (id=60002, modulo=extintores, registoId=1), fechar/reabrir modal, PDF persiste, download funcional
+
+### Scroll no Modal de Obras
+- [x] Aumentar max-h de 70vh para 90vh
+- [x] Usar flex layout com flex-1 para conteúdo scrollável
+- [x] Footer (botões) com flex-shrink-0 para permanecer visível
+- [x] Testado: scroll funciona, botão Atualizar acessível após scroll
