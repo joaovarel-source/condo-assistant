@@ -132,6 +132,8 @@ export const atasRouter = router({
       condominioId: z.number(),
       assembleiaId: z.number().optional(),
       dataAta: z.date().optional(),
+      dataAssembleia: z.string().optional(),
+      tipo: z.enum(['ordinaria', 'extraordinaria']).optional(),
       observacoes: z.string().optional(),
       estadoAta: z.string().optional(),
     }))
@@ -142,9 +144,11 @@ export const atasRouter = router({
         condominioId: input.condominioId,
         assembleiaId: input.assembleiaId,
         dataAta: input.dataAta,
+        dataAssembleia: input.dataAssembleia || null,
+        tipo: input.tipo || null,
         observacoes: input.observacoes,
         estadoAta: (input.estadoAta as any) || 'rascunho',
-      });
+      } as any);
       return result;
     }),
 
@@ -152,6 +156,8 @@ export const atasRouter = router({
     .input(z.object({
       id: z.number(),
       dataAta: z.date().optional(),
+      dataAssembleia: z.string().optional(),
+      tipo: z.enum(['ordinaria', 'extraordinaria']).optional(),
       observacoes: z.string().optional(),
       estadoAta: z.enum(['rascunho', 'enviada', 'assinada', 'concluida']).optional(),
     }))
@@ -159,7 +165,7 @@ export const atasRouter = router({
       const db = await getDb();
       if (!db) throw new Error("Erro ao conectar à base de dados");
       const { id, ...dados } = input;
-      await db.update(atas).set(dados).where(eq(atas.id, id));
+      await db.update(atas).set(dados as any).where(eq(atas.id, id));
       return { success: true };
     }),
 });

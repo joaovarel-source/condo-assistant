@@ -415,6 +415,8 @@ export const atas = mysqlTable("atas", {
   deletedAt: timestamp("deletedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  dataAssembleia: date("dataAssembleia"),
+  tipo: mysqlEnum("tipo", ["ordinaria", "extraordinaria"]),
 });
 
 export type Ata = typeof atas.$inferSelect;

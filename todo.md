@@ -475,3 +475,11 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [x] AnexosPdf adicionado no modal de edição (editingId, modulo=extintores, registoId=editingId)
 - [x] Modal de detalhe também corrigido (max-h-[90vh], overflow-y-auto)
 - [x] Testado: scroll funciona, botão Atualizar visível, upload PDF funcional, persistência confirmada após reabrir modal
+
+### Módulo Atas - Completar
+- [x] Verificar campos dataAssembleia e tipo na tabela atas (BD real) - não existiam
+- [x] ALTER TABLE atas ADD COLUMN dataAssembleia DATE NULL, tipo ENUM('ordinaria','extraordinaria') NULL
+- [x] Actualizar schema Drizzle (date + mysqlEnum)
+- [x] Actualizar router backend (criar/atualizar com dataAssembleia e tipo)
+- [x] Reescrever Atas.tsx: formulário com condominioId+dataAssembleia+tipo+observacoes, listagem com badge Ordinária/Extraordinária, AnexosPdf no modal de edição e no detalhe
+- [x] Testado: criar ata (id=30001, condominioId=210003, dataAssembleia=2026-04-12, tipo=ordinaria) + upload PDF (id=90002, S3 URL válida) + fechar/reabrir modal + PDF persiste
