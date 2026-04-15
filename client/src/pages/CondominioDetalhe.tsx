@@ -74,7 +74,7 @@ export default function CondominioDetalhe() {
       setValue("contactoPrincipal", condominio.contactoPrincipal || "");
       setValue("emailCondominio", condominio.emailCondominio || "");
       setValue("telefonePrincipal", condominio.telefonePrincipal || "");
-      setValue("numeroFracoes", condominio.numeroFracoes || undefined);
+      setValue("numeroFracoes", condominio.numeroFracoes ?? undefined);
       setValue("administracaoInterna", condominio.administracaoInterna || false);
       setValue("estado", condominio.estado || "ativo");
       setValue("notas", condominio.notas || "");
@@ -83,10 +83,12 @@ export default function CondominioDetalhe() {
   };
 
   const onSubmit = (data: any) => {
-    updateMutation.mutate({
+    const submitData = {
       id: condominioId,
       ...data,
-    });
+      numeroFracoes: data.numeroFracoes ? parseInt(data.numeroFracoes, 10) : undefined,
+    };
+    updateMutation.mutate(submitData);
   };
 
   if (isLoading) {
@@ -350,7 +352,7 @@ export default function CondominioDetalhe() {
             <div>
               <p className="text-sm text-muted-foreground">Número de Frações</p>
               <p className="font-medium">
-                {condominio.numeroFracoes || "-"}
+                {condominio.numeroFracoes ?? "-"}
               </p>
             </div>
           </div>
