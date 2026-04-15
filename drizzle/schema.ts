@@ -744,6 +744,7 @@ export const contratos = mysqlTable("contratos", {
   condominioId: int("condominioId").notNull(),
   temContrato: boolean("temContrato").default(false).notNull(),
   tipoServico: mysqlEnum("tipoServico", ["simples", "premium"]).default("simples").notNull(),
+  tipoContrato: mysqlEnum("tipoContrato", ["elevadores","bombas_agua","contrato_greathouse","limpeza","eletricidade","manutencao_portoes","desinfestacao","jardinagem","seguros","outros"]),
   tempoRescisao: mysqlEnum("tempoRescisao", ["60_dias", "90_dias"]).default("60_dias").notNull(),
   ficheiroUrl: text("ficheiroUrl"),
   nomeFicheiro: varchar("nomeFicheiro", { length: 255 }),

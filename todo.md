@@ -514,3 +514,10 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [x] Mostrar mensagem "grave primeiro" para novos registos (sem editingId)
 - [x] Testado: editar ocorrência, preencher observacoesExecucao, guardar, reabrir, confirmar persistência
 - [x] Upload PDF funcional no modal de edição (componente AnexosPdf visível)
+
+### Módulo Contratos - tipoContrato + Upload PDF
+- [x] Migração segura: ALTER TABLE contratos ADD COLUMN tipoContrato ENUM(...) NULL (sem DROP tipoServico)
+- [x] Actualizar schema Drizzle (tipoContrato mysqlEnum com 10 valores)
+- [x] Actualizar router backend (criar/atualizar/listar com tipoContrato)
+- [x] Actualizar Contratos.tsx: trocar tipoServico por tipoContrato, AnexosPdf integrado, sem URL.createObjectURL
+- [x] Testado: criar contrato (id=30001, tipoContrato=elevadores) + upload PDF (id=180001, S3 URL válida) + persistência confirmada na BD

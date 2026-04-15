@@ -1,38 +1,55 @@
 import { useState } from "react";
-import { AnexosPdf } from "@/components/AnexosPdf";
+import AnexosPdf from "@/components/AnexosPdf";
 import { trpc } from "@/lib/trpc";
 import { useCondominios } from "@/hooks/useCondominios";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
-const toast = (opts: any) => {
-  if (opts.variant === "destructive") {
-    console.error(opts.title, opts.description);
-  } else {
-    console.log(opts.title, opts.description);
-  }
+type TipoContrato =
+  | "elevadores"
+  | "bombas_agua"
+  | "contrato_greathouse"
+  | "limpeza"
+  | "eletricidade"
+  | "manutencao_portoes"
+  | "desinfestacao"
+  | "jardinagem"
+  | "seguros"
+  | "outros";
+
+const TIPO_CONTRATO_LABELS: Record<TipoContrato, string> = {
+  elevadores: "Elevadores",
+  bombas_agua: "Bombas de Água",
+  contrato_greathouse: "Contrato Greathouse",
+  limpeza: "Limpeza",
+  eletricidade: "Eletricidade",
+  manutencao_portoes: "Manutenção de Portões",
+  desinfestacao: "Desinfestação",
+  jardinagem: "Jardinagem",
+  seguros: "Seguros",
+  outros: "Outros",
 };
 
 export default function Contratos() {
+  const toast = (opts: { title: string; description?: string; variant?: string }) => {
+    if (opts.variant === "destructive") console.error(opts.title, opts.description);
+    else console.log(opts.title, opts.description);
+  };
   const [isOpen, setIsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
 
-  // State para novo contrato
+  // State para formulário
   const [condominioId, setCondominioId] = useState<string>("");
   const [temContrato, setTemContrato] = useState(false);
-  const [tipoServico, setTipoServico] = useState<"simples" | "premium">("simples");
+  const [tipoContrato, setTipoContrato] = useState<TipoContrato | "">("");
   const [tempoRescisao, setTempoRescisao] = useState<"60_dias" | "90_dias">("60_dias");
-  const [nomeFicheiro, setNomeFicheiro] = useState("");
-  const [ficheiroUrl, setFicheiroUrl] = useState("");
 
   // Queries
   const { condominios } = useCondominios();
   const { data: contratos, refetch: refetchContratos } = trpc.contratos.listar.useQuery();
-  const { data: detalhe } = trpc.contratos.obterPorId.useQuery(editingId || 0, {
-    enabled: !!editingId,
-  });
 
   // Mutations
   const criarMutation = trpc.contratos.criar.useMutation();
@@ -43,10 +60,8 @@ export default function Contratos() {
     setEditingId(null);
     setCondominioId("");
     setTemContrato(false);
-    setTipoServico("simples");
+    setTipoContrato("");
     setTempoRescisao("60_dias");
-    setNomeFicheiro("");
-    setFicheiroUrl("");
     setIsOpen(true);
   };
 
@@ -55,27 +70,9 @@ export default function Contratos() {
     setEditingId(contrato.id);
     setCondominioId(String(contrato.condominioId));
     setTemContrato(contrato.temContrato);
-    setTipoServico(contrato.tipoServico);
-    setTempoRescisao(contrato.tempoRescisao);
-    setNomeFicheiro(contrato.nomeFicheiro || "");
-    setFicheiroUrl(contrato.ficheiroUrl || "");
+    setTipoContrato(contrato.tipoContrato || "");
+    setTempoRescisao(contrato.tempoRescisao || "60_dias");
     setIsOpen(true);
-  };
-
-  const handleUploadPDF = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (file.type !== "application/pdf") {
-      toast({ title: "Erro", description: "Apenas ficheiros PDF são aceites", variant: "destructive" });
-      return;
-    }
-
-    // Simular upload - em produção usar S3
-    const url = URL.createObjectURL(file);
-    setFicheiroUrl(url);
-    setNomeFicheiro(file.name);
-    toast({ title: "Sucesso", description: "PDF carregado com sucesso" });
   };
 
   const handleSubmit = async () => {
@@ -89,21 +86,27 @@ export default function Contratos() {
         await atualizarMutation.mutateAsync({
           id: editingId,
           temContrato,
-          tipoServico,
+          tipoContrato: tipoContrato || undefined,
           tempoRescisao,
-          ficheiroUrl: ficheiroUrl || undefined,
-          nomeFicheiro: nomeFicheiro || undefined,
         });
         toast({ title: "Sucesso", description: "Contrato atualizado" });
       } else {
-        await criarMutation.mutateAsync({
+        const result = await criarMutation.mutateAsync({
           condominioId: Number(condominioId),
           temContrato,
-          tipoServico,
+          tipoServico: "simples", // campo legado mantido com valor padrão
+          tipoContrato: tipoContrato || undefined,
           tempoRescisao,
-          ficheiroUrl: ficheiroUrl || undefined,
-          nomeFicheiro: nomeFicheiro || undefined,
         });
+        // Após criar, mudar para modo edição para permitir anexar PDFs
+        const newId = (result as any)?.insertId;
+        if (newId) {
+          setIsEditing(true);
+          setEditingId(newId);
+          toast({ title: "Contrato criado", description: "Pode agora anexar PDFs ao contrato." });
+          refetchContratos();
+          return; // mantém modal aberto em modo edição
+        }
         toast({ title: "Sucesso", description: "Contrato criado" });
       }
       setIsOpen(false);
@@ -116,7 +119,10 @@ export default function Contratos() {
   return (
     <div className="p-6">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Contratos / Avenças</h1>
+        <div>
+          <h1 className="text-3xl font-bold">Contratos / Avenças</h1>
+          <p className="text-muted-foreground mt-1">Gestão de contratos por tipo de serviço</p>
+        </div>
         <Button onClick={handleAbrirModal}>+ Novo Contrato</Button>
       </div>
 
@@ -125,53 +131,54 @@ export default function Contratos() {
           <Card key={c.id}>
             <CardHeader>
               <CardTitle className="flex justify-between items-center">
-                <span>{c.condominioNome}</span>
-                <Button variant="outline" size="sm" onClick={() => handleEditar(c)}>
-                  Editar
-                </Button>
+                <span>{c.condominioNome || `Condomínio #${c.condominioId}`}</span>
+                <div className="flex gap-2 items-center">
+                  {c.tipoContrato && (
+                    <Badge variant="secondary">
+                      {TIPO_CONTRATO_LABELS[c.tipoContrato as TipoContrato] || c.tipoContrato}
+                    </Badge>
+                  )}
+                  <Button variant="outline" size="sm" onClick={() => handleEditar(c)}>
+                    Editar
+                  </Button>
+                </div>
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-sm text-gray-600">Estado</p>
+                  <p className="text-sm text-muted-foreground">Estado</p>
                   <p className="font-semibold">{c.temContrato ? "Com Contrato" : "Sem Contrato"}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600">Tipo</p>
-                  <p className="font-semibold capitalize">{c.tipoServico}</p>
+                  <p className="text-sm text-muted-foreground">Tempo de Rescisão</p>
+                  <p className="font-semibold">{c.tempoRescisao?.replace("_", " ") || "-"}</p>
                 </div>
-                <div>
-                  <p className="text-sm text-gray-600">Tempo Rescisão</p>
-                  <p className="font-semibold">{c.tempoRescisao.replace("_", " ")}</p>
-                </div>
-                {c.ficheiroUrl && (
-                  <div>
-                    <p className="text-sm text-gray-600">Ficheiro</p>
-                    <a href={c.ficheiroUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
-                      {c.nomeFicheiro || "Ver PDF"}
-                    </a>
-                  </div>
-                )}
               </div>
             </CardContent>
           </Card>
         ))}
+        {(!contratos || contratos.length === 0) && (
+          <div className="text-center py-12 text-muted-foreground">
+            Nenhum contrato registado. Clique em "Novo Contrato" para começar.
+          </div>
+        )}
       </div>
 
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent>
-          <DialogHeader>
+      <Dialog open={isOpen} onOpenChange={(open) => { if (!open) { setIsOpen(false); refetchContratos(); } }}>
+        <DialogContent className="max-h-[90vh] flex flex-col">
+          <DialogHeader className="flex-shrink-0">
             <DialogTitle>{isEditing ? "Editar Contrato" : "Novo Contrato"}</DialogTitle>
           </DialogHeader>
 
-          <div className="space-y-4">
+          <div className="flex-1 overflow-y-auto space-y-4 pr-1">
             <div>
               <label className="block text-sm font-medium mb-2">Condomínio *</label>
               <select
                 value={condominioId}
                 onChange={(e) => setCondominioId(e.target.value)}
-                className="w-full border rounded px-3 py-2"
+                disabled={isEditing}
+                className="w-full border rounded px-3 py-2 bg-background"
               >
                 <option value="">Selecione um condomínio</option>
                 {condominios.map((c) => (
@@ -187,7 +194,7 @@ export default function Contratos() {
               <select
                 value={temContrato ? "sim" : "nao"}
                 onChange={(e) => setTemContrato(e.target.value === "sim")}
-                className="w-full border rounded px-3 py-2"
+                className="w-full border rounded px-3 py-2 bg-background"
               >
                 <option value="nao">Não</option>
                 <option value="sim">Sim</option>
@@ -195,14 +202,16 @@ export default function Contratos() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">Tipo de Serviço</label>
+              <label className="block text-sm font-medium mb-2">Tipo de Contrato</label>
               <select
-                value={tipoServico}
-                onChange={(e) => setTipoServico(e.target.value as "simples" | "premium")}
-                className="w-full border rounded px-3 py-2"
+                value={tipoContrato}
+                onChange={(e) => setTipoContrato(e.target.value as TipoContrato | "")}
+                className="w-full border rounded px-3 py-2 bg-background"
               >
-                <option value="simples">Simples</option>
-                <option value="premium">Premium</option>
+                <option value="">Selecione o tipo</option>
+                {(Object.entries(TIPO_CONTRATO_LABELS) as [TipoContrato, string][]).map(([val, label]) => (
+                  <option key={val} value={val}>{label}</option>
+                ))}
               </select>
             </div>
 
@@ -211,36 +220,36 @@ export default function Contratos() {
               <select
                 value={tempoRescisao}
                 onChange={(e) => setTempoRescisao(e.target.value as "60_dias" | "90_dias")}
-                className="w-full border rounded px-3 py-2"
+                className="w-full border rounded px-3 py-2 bg-background"
               >
                 <option value="60_dias">60 dias</option>
                 <option value="90_dias">90 dias</option>
               </select>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium mb-2">Upload PDF</label>
-              <input
-                type="file"
-                accept=".pdf"
-                onChange={handleUploadPDF}
-                className="w-full border rounded px-3 py-2"
-              />
-              {nomeFicheiro && <p className="text-sm text-gray-600 mt-2">Ficheiro: {nomeFicheiro}</p>}
-            </div>
-
-            <div className="flex gap-2 justify-end">
-              <Button variant="outline" onClick={() => setIsOpen(false)}>
-                Cancelar
-              </Button>
-              <Button onClick={handleSubmit} disabled={criarMutation.isPending || atualizarMutation.isPending}>
-                {isEditing ? "Atualizar" : "Criar"} Contrato
-              </Button>
-            </div>
-
-            {editingId && editingId > 0 && (
-              <AnexosPdf modulo="contratos" registoId={editingId} condominioId={condominioId ? Number(condominioId) : undefined} />
+            {/* Anexos PDF - só visível quando o contrato já existe */}
+            {editingId && editingId > 0 ? (
+              <div className="border-t pt-4">
+                <AnexosPdf
+                  modulo="contratos"
+                  registoId={editingId}
+                  condominioId={condominioId ? Number(condominioId) : undefined}
+                />
+              </div>
+            ) : (
+              <div className="border rounded p-3 bg-muted/30 text-sm text-muted-foreground">
+                Grave primeiro o contrato para poder anexar PDFs.
+              </div>
             )}
+          </div>
+
+          <div className="flex-shrink-0 flex gap-2 justify-end pt-4 border-t">
+            <Button variant="outline" onClick={() => { setIsOpen(false); refetchContratos(); }}>
+              {isEditing ? "Fechar" : "Cancelar"}
+            </Button>
+            <Button onClick={handleSubmit} disabled={criarMutation.isPending || atualizarMutation.isPending}>
+              {isEditing ? "Atualizar" : "Criar"} Contrato
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
