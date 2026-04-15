@@ -204,3 +204,5 @@ export function AnexosPdf({ modulo, registoId, condominioId, readOnly = false }:
     </div>
   );
 }
+
+export default AnexosPdf;

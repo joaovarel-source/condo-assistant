@@ -381,6 +381,10 @@ export const appRouter = router({
         descricao: z.string().optional(),
         tipo: z.enum(["obra", "quota", "reclamacao", "fornecedor", "assembleia", "outro"]).optional(),
         urgencia: z.enum(["baixa", "media", "alta", "critica"]).optional(),
+        estadoExecucao: z.enum(["pendente", "em_curso", "finalizada"]).optional(),
+        prazoConclusao: z.string().optional().transform(v => v ? new Date(v) : undefined),
+        dataConclusaoReal: z.string().optional().transform(v => v ? new Date(v) : undefined),
+        observacoesExecucao: z.string().optional(),
       }))
       .mutation(async ({ ctx, input }) => {
         const result = await createOcorrencia({
@@ -416,6 +420,10 @@ export const appRouter = router({
         tipo: z.enum(["obra", "quota", "reclamacao", "fornecedor", "assembleia", "outro"]).optional(),
         urgencia: z.enum(["baixa", "media", "alta", "critica"]).optional(),
         status: z.enum(["aberta", "em_progresso", "resolvida", "fechada"]).optional(),
+        estadoExecucao: z.enum(["pendente", "em_curso", "finalizada"]).optional(),
+        prazoConclusao: z.string().optional().transform(v => v ? new Date(v) : undefined),
+        dataConclusaoReal: z.string().optional().transform(v => v ? new Date(v) : undefined),
+        observacoesExecucao: z.string().optional(),
       }))
       .mutation(async ({ ctx, input }) => {
         const { id, ...updateData } = input;

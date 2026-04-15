@@ -504,3 +504,13 @@ Sistema 100% manual, determinístico e auditável para gestão de condomínios e
 - [x] Corrigir persistência de estado (enum, validação, mapping)
 - [x] Reorganizar UI em 3 blocos por estado (Pendente, Em curso, Finalizado)
 - [x] Testado: criar ocorrência com estado em_curso, 3 blocos visíveis, persistência confirmada
+
+
+### Módulo Ocorrências - Corrigir Estado, Upload PDF e Persistência
+- [x] Diagnosticar: schema, BD real, router, Ocorrencias.tsx
+- [x] Corrigir router.update para aceitar estadoExecucao, prazoConclusao, dataConclusaoReal, observacoesExecucao
+- [x] Reorganizar UI em 3 blocos por estado (Pendente, Em curso, Finalizado)
+- [x] Integrar AnexosPdf no modal de edição (modulo=ocorrencias, registoId=editingId)
+- [x] Mostrar mensagem "grave primeiro" para novos registos (sem editingId)
+- [x] Testado: editar ocorrência, preencher observacoesExecucao, guardar, reabrir, confirmar persistência
+- [x] Upload PDF funcional no modal de edição (componente AnexosPdf visível)

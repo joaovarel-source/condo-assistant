@@ -1,6 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import AnexosPdf from "@/components/AnexosPdf";
 import {
   Dialog,
   DialogContent,
@@ -410,6 +411,18 @@ export default function Ocorrencias() {
                     />
                   </div>
                 </div>
+
+                {editingId && (
+                  <div className="border-t pt-4">
+                    <h4 className="text-sm font-semibold mb-3">Anexos PDF</h4>
+                    <AnexosPdf modulo="ocorrencias" registoId={editingId} />
+                  </div>
+                )}
+                {!editingId && (
+                  <div className="border-t pt-4 bg-blue-50 p-3 rounded-md">
+                    <p className="text-xs text-blue-700">Grave primeiro a ocorrência para anexar PDFs.</p>
+                  </div>
+                )}
 
                 <div className="flex gap-2 justify-end pt-4 border-t flex-shrink-0">
                   <Button variant="outline" onClick={() => {
