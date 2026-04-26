@@ -289,8 +289,8 @@ export default function Ocorrencias() {
                 Nova Ocorrencia
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
-              <DialogHeader>
+            <DialogContent className="max-w-2xl w-[calc(100vw-2rem)] max-h-[90vh] flex flex-col p-0">
+              <DialogHeader className="px-6 pt-6">
                 <DialogTitle>
                   {editingId ? "Editar Ocorrência" : "Criar Nova Ocorrência"}
                 </DialogTitle>
@@ -298,12 +298,20 @@ export default function Ocorrencias() {
                   {editingId ? "Altere os dados da ocorrência" : "Registre um novo problema ou incidente"}
                 </DialogDescription>
               </DialogHeader>
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 px-6 flex-1 overflow-y-auto">
-                <div>
+              {/*
+                Form ocupa o restante do diálogo em coluna; a área de campos
+                rola, e o footer com os botões fica fixo (flex-shrink-0 no fim).
+              */}
+              <form
+                onSubmit={handleSubmit(onSubmit)}
+                className="flex flex-col flex-1 min-h-0"
+              >
+              <div className="space-y-4 px-6 py-4 flex-1 overflow-y-auto">
+                <div className="min-w-0">
                   <label className="text-sm font-medium mb-2 block">Condomínio *</label>
                   <select
                     {...register("condominioId", { valueAsNumber: true })}
-                    className="w-full px-3 py-2 border rounded-md break-words"
+                    className="w-full max-w-full px-3 py-2 border rounded-md truncate"
                   >
                     <option value="">Selecione um condomínio</option>
                     {condominios.map((c) => (
@@ -322,7 +330,7 @@ export default function Ocorrencias() {
                   <Input
                     {...register("titulo")}
                     placeholder="Descrição breve da ocorrência"
-                    className="break-words"
+                    className="w-full max-w-full"
                   />
                   {errors.titulo && (
                     <p className="text-xs text-red-500 mt-1">{errors.titulo.message}</p>
@@ -334,17 +342,17 @@ export default function Ocorrencias() {
                   <Textarea
                     {...register("descricao")}
                     placeholder="Detalhes completos da ocorrência"
-                    rows={4}
-                    className="resize-none break-words"
+                    rows={5}
+                    className="resize-y min-h-[120px] whitespace-pre-wrap break-words"
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="min-w-0">
                     <label className="text-sm font-medium mb-2 block">Tipo *</label>
                     <select
                       {...register("tipo")}
-                      className="w-full px-3 py-2 border rounded-md break-words"
+                      className="w-full max-w-full px-3 py-2 border rounded-md truncate"
                     >
                       <option value="obra">Obra</option>
                       <option value="quota">Quota</option>
@@ -355,11 +363,11 @@ export default function Ocorrencias() {
                     </select>
                   </div>
 
-                  <div>
+                  <div className="min-w-0">
                     <label className="text-sm font-medium mb-2 block">Urgência *</label>
                     <select
                       {...register("urgencia")}
-                      className="w-full px-3 py-2 border rounded-md break-words"
+                      className="w-full max-w-full px-3 py-2 border rounded-md truncate"
                     >
                       <option value="baixa">Baixa</option>
                       <option value="media">Média</option>
@@ -371,12 +379,12 @@ export default function Ocorrencias() {
 
                 <div className="border-t pt-4">
                   <h4 className="text-sm font-semibold mb-3">Execução</h4>
-                  <div className="grid grid-cols-2 gap-4 mb-4">
-                    <div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                    <div className="min-w-0">
                       <label className="text-sm font-medium mb-2 block">Estado de Execução</label>
                       <select
                         {...register("estadoExecucao")}
-                        className="w-full px-3 py-2 border rounded-md break-words"
+                        className="w-full max-w-full px-3 py-2 border rounded-md truncate"
                       >
                         <option value="">Selecione...</option>
                         <option value="pendente">Pendente</option>
@@ -384,21 +392,21 @@ export default function Ocorrencias() {
                         <option value="finalizada">Finalizada</option>
                       </select>
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <label className="text-sm font-medium mb-2 block">Prazo de Conclusão</label>
                       <Input
                         {...register("prazoConclusao")}
                         type="date"
-                        className="break-words"
+                        className="w-full max-w-full"
                       />
                     </div>
                   </div>
-                  <div>
+                  <div className="mb-4">
                     <label className="text-sm font-medium mb-2 block">Data de Conclusão Real</label>
                     <Input
                       {...register("dataConclusaoReal")}
                       type="date"
-                      className="break-words mb-4"
+                      className="w-full max-w-full"
                     />
                   </div>
                   <div>
@@ -406,8 +414,8 @@ export default function Ocorrencias() {
                     <Textarea
                       {...register("observacoesExecucao")}
                       placeholder="Notas sobre o progresso da execução"
-                      rows={3}
-                      className="resize-none break-words"
+                      rows={4}
+                      className="resize-y min-h-[100px] whitespace-pre-wrap break-words"
                     />
                   </div>
                 </div>
@@ -424,17 +432,23 @@ export default function Ocorrencias() {
                   </div>
                 )}
 
-                <div className="flex gap-2 justify-end pt-4 border-t flex-shrink-0">
-                  <Button variant="outline" onClick={() => {
+              </div>
+              {/* Footer fixo: fora do overflow-y-auto para os botões nunca rolarem */}
+              <div className="flex flex-wrap gap-2 justify-end px-6 py-4 border-t bg-background flex-shrink-0">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
                     setOpen(false);
                     setEditingId(null);
-                  }}>
-                    Cancelar
-                  </Button>
-                  <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
-                    {editingId ? (updateMutation.isPending ? "Guardando..." : "Guardar alterações") : (createMutation.isPending ? "Criando..." : "Criar")}
-                  </Button>
-                </div>
+                  }}
+                >
+                  Cancelar
+                </Button>
+                <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
+                  {editingId ? (updateMutation.isPending ? "Guardando..." : "Guardar alterações") : (createMutation.isPending ? "Criando..." : "Criar")}
+                </Button>
+              </div>
               </form>
             </DialogContent>
           </Dialog>
